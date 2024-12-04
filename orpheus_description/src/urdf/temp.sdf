@@ -1,0 +1,1189 @@
+<sdf version='1.7'>
+  <model name='orpheus'>
+    <link name='base_link'>
+      <inertial>
+        <pose>-0.020579 2e-06 0.060002 0 0 -3.14159</pose>
+        <mass>16.4847</mass>
+        <inertia>
+          <ixx>0.471767</ixx>
+          <ixy>4.07296e-06</ixy>
+          <ixz>0.1116</ixz>
+          <iyy>0.982327</iyy>
+          <iyz>3.33457e-05</iyz>
+          <izz>0.872118</izz>
+        </inertia>
+      </inertial>
+      <collision name='base_link_collision'>
+        <pose>0 0 0 0 0 -3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/base_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__tray_connector_bottom_back_right_link_collision_1'>
+        <pose>0.2656 0.13011 -0 -3.14159 0 -3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/tray_connector_bottom_back_right_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__right_side_bar_link_collision_2'>
+        <pose>0.437437 0.16045 -0.0508 1e-06 -0 -3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/right_side_bar_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__back_right_caster_body_link_collision_3'>
+        <pose>0.317425 0.14775 -0.115 1.5708 -1e-06 -1.5708</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/back_right_caster_body_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__back_right_caster_ball_link_collision_4'>
+        <pose>0.317425 0.14775 -0.1078 1.5708 -1e-06 -1.5708</pose>
+        <geometry>
+          <sphere>
+            <radius>0.0254</radius>
+          </sphere>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__right_motor_mount_link_collision_5'>
+        <pose>-0.237562 0.070037 -0.038034 0 -1e-06 -1.5708</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/right_motor_mount_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__right_motor_link_collision_6'>
+        <pose>-0.104062 0.070037 -0.038034 1.5708 -1e-06 -1.5708</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/right_motor_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__KFL001_outer_right_link_collision_7'>
+        <pose>-0.270524 0.16045 -0.0381 -3.14159 -1.5708 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/KFL001_outer_right_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__KFL001_inner_right_link_collision_8'>
+        <pose>-0.270524 0.13505 -0.0381 -1e-06 1.5708 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/KFL001_inner_right_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__tray_connector_bottom_back_left_link_collision_9'>
+        <pose>0.2656 -0.13011 -0 0 0 -3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/tray_connector_bottom_back_left_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__left_side_bar_link_collision_10'>
+        <pose>0.437438 -0.16045 -0.0508 -3.14159 0 -3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/left_side_bar_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__back_left_caster_body_link_collision_11'>
+        <pose>0.317425 -0.14775 -0.115 1.5708 0 1.5708</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/back_left_caster_body_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__back_left_caster_ball_link_collision_12'>
+        <pose>0.317425 -0.14775 -0.1078 1.5708 0 1.5708</pose>
+        <geometry>
+          <sphere>
+            <radius>0.0254</radius>
+          </sphere>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__left_motor_mount_link_collision_13'>
+        <pose>-0.237563 -0.070037 -0.038166 -3.14159 0 1.5708</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/left_motor_mount_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__left_motor_link_collision_14'>
+        <pose>-0.104063 -0.070037 -0.038166 -1.5708 0 1.5708</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/left_motor_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__KFL001_inner_left_link_collision_15'>
+        <pose>-0.270524 -0.13505 -0.0381 -3.14159 -1.5708 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/KFL001_inner_left_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__KFL001_outer_left_link_collision_16'>
+        <pose>-0.270524 -0.16045 -0.0381 -1e-06 1.5708 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/KFL001_outer_left_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__tray_connector_bottom_front_left_link_collision_17'>
+        <pose>-0.150287 -0.16535 -0.0192 1.5708 1.5708 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/tray_connector_bottom_front_left_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__tray_connector_bottom_front_right_link_collision_18'>
+        <pose>-0.150287 0.16535 -0.0192 1.5708 1.5708 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/tray_connector_bottom_front_right_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__back_bracket_link_collision_19'>
+        <pose>-0.133683 -0 0.001588 0 -0 1.5708</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/back_bracket_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__top_tray_link_collision_20'>
+        <pose>0.137905 -0 0.244575 0 -0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/top_tray_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__tray_connector_top_front_right_link_collision_21'>
+        <pose>-0.071245 0.13011 0.244575 0 -0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/tray_connector_top_front_right_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__tray_connector_top_back_right_link_collision_22'>
+        <pose>0.33103 0.13042 0.244575 0 -0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/tray_connector_top_back_right_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__tray_connector_top_front_left_link_collision_23'>
+        <pose>-0.071245 -0.13011 0.244575 -3.14159 -0 -0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/tray_connector_top_front_left_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__tray_connector_top_back_left_link_collision_24'>
+        <pose>0.33103 -0.13042 0.244575 -3.14159 -0 -0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/tray_connector_top_back_left_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__lidar_mount v8_link_collision_25'>
+        <pose>-0.174866 -3.2e-05 0.397688 0 -0 3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/lidar_mount v8_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__lidar_stand_1_link_collision_26'>
+        <pose>-0.146866 0.027968 0.405688 1.5708 -0 3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/lidar_stand_1_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__lidar_base_link_collision_27'>
+        <pose>-0.174866 -3.2e-05 0.424687 1.5708 -0 3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/lidar_base_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__lidar_stand_2_link_collision_28'>
+        <pose>-0.216866 0.019968 0.405687 1.5708 -0 3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/lidar_stand_2_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__lidar_stand_4_link_collision_29'>
+        <pose>-0.216866 -0.020032 0.405687 1.5708 -0 3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/lidar_stand_4_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__lidar_stand_3_link_collision_30'>
+        <pose>-0.146867 -0.028032 0.405687 1.5708 -0 3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/lidar_stand_3_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__motherboard_link_collision_31'>
+        <pose>-0.174866 -3.2e-05 0.414687 1.5708 -0 3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/motherboard_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__connector-1_25-4pin_link_collision_32'>
+        <pose>-0.197066 -0.000157 0.412837 -1.5708 -0 1.5708</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/connector-1_25-4pin_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__bottom-lid_link_collision_33'>
+        <pose>-0.174866 -3.2e-05 0.413687 1.5708 -0 3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/bottom-lid_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__motor_link_collision_34'>
+        <pose>-0.220366 -3.2e-05 0.405187 1.5708 -0 1.5708</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/motor_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__motor-board_link_collision_35'>
+        <pose>-0.220366 -3.2e-05 0.401587 1.5708 -0 2.0044</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/motor-board_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__connector-1_25-3pin_link_collision_36'>
+        <pose>-0.207866 -0.000395 0.399887 3.14159 -0 1.5708</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/connector-1_25-3pin_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__head-base_link_collision_37'>
+        <pose>-0.174866 -3.2e-05 0.427687 1.5708 0 -2.69096</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/head-base_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__head_link_collision_38'>
+        <pose>-0.174866 -3.2e-05 0.449587 -1.5708 -0 2.02142</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/head_collision.stl</uri>
+          </mesh>
+        </geometry>
+        <surface>
+          <contact>
+            <ode/>
+          </contact>
+          <friction>
+            <ode/>
+          </friction>
+        </surface>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__detector-mount_link_collision_39'>
+        <pose>-0.174996 -0.000174 0.430687 1.5708 -0 -1.11796</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/detector-mount_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__laser-mount_link_collision_40'>
+        <pose>-0.174866 -3.2e-05 0.431687 1.5708 -0 -1.12579</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/laser-mount_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__detector_link_collision_41'>
+        <pose>-0.172093 0.020144 0.439687 -1.5708 -1.36674 -1.11796</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/detector_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__laser_link_collision_42'>
+        <pose>-0.169293 -0.025124 0.440687 1.5708 -0.804343 2.15543</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/laser_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__rubber_link_collision_43'>
+        <pose>-0.174866 -3.2e-05 0.427873 3.14159 0 3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/rubber_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='base_link_fixed_joint_lump__wheel_link_collision_44'>
+        <pose>-0.220366 -3.2e-05 0.425687 1.5708 1e-06 -1.44637</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/wheel_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <visual name='base_link_visual'>
+        <pose>0 0 0 0 0 -3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/base.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__tray_connector_bottom_back_right_link_visual_1'>
+        <pose>0.2656 0.13011 -0 -3.14159 0 -3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/tray_connector_bottom_back_right.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__right_side_bar_link_visual_2'>
+        <pose>0.437437 0.16045 -0.0508 1e-06 -0 -3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/right_side_bar.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__back_right_caster_body_link_visual_3'>
+        <pose>0.317425 0.14775 -0.115 1.5708 -1e-06 -1.5708</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/back_right_caster_body.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__back_right_caster_ball_link_visual_4'>
+        <pose>0.317425 0.14775 -0.1078 1.5708 -1e-06 -1.5708</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/back_right_caster_ball.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__right_motor_mount_link_visual_5'>
+        <pose>-0.237562 0.070037 -0.038034 0 -1e-06 -1.5708</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/right_motor_mount.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__right_motor_link_visual_6'>
+        <pose>-0.104062 0.070037 -0.038034 1.5708 -1e-06 -1.5708</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/right_motor.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__KFL001_outer_right_link_visual_7'>
+        <pose>-0.270524 0.16045 -0.0381 -3.14159 -1.5708 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/KFL001_outer_right.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__KFL001_inner_right_link_visual_8'>
+        <pose>-0.270524 0.13505 -0.0381 -1e-06 1.5708 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/KFL001_inner_right.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__tray_connector_bottom_back_left_link_visual_9'>
+        <pose>0.2656 -0.13011 -0 0 0 -3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/tray_connector_bottom_back_left.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__left_side_bar_link_visual_10'>
+        <pose>0.437438 -0.16045 -0.0508 -3.14159 0 -3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/left_side_bar.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__back_left_caster_body_link_visual_11'>
+        <pose>0.317425 -0.14775 -0.115 1.5708 0 1.5708</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/back_left_caster_body.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__back_left_caster_ball_link_visual_12'>
+        <pose>0.317425 -0.14775 -0.1078 1.5708 0 1.5708</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/back_left_caster_ball.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__left_motor_mount_link_visual_13'>
+        <pose>-0.237563 -0.070037 -0.038166 -3.14159 0 1.5708</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/left_motor_mount.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__left_motor_link_visual_14'>
+        <pose>-0.104063 -0.070037 -0.038166 -1.5708 0 1.5708</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/left_motor.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__KFL001_inner_left_link_visual_15'>
+        <pose>-0.270524 -0.13505 -0.0381 -3.14159 -1.5708 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/KFL001_inner_left.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__KFL001_outer_left_link_visual_16'>
+        <pose>-0.270524 -0.16045 -0.0381 -1e-06 1.5708 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/KFL001_outer_left.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__tray_connector_bottom_front_left_link_visual_17'>
+        <pose>-0.150287 -0.16535 -0.0192 1.5708 1.5708 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/tray_connector_bottom_front_left.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__tray_connector_bottom_front_right_link_visual_18'>
+        <pose>-0.150287 0.16535 -0.0192 1.5708 1.5708 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/tray_connector_bottom_front_right.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__back_bracket_link_visual_19'>
+        <pose>-0.133683 -0 0.001588 0 -0 1.5708</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/back_bracket.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__top_tray_link_visual_20'>
+        <pose>0.137905 -0 0.244575 0 -0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/top_tray.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__tray_connector_top_front_right_link_visual_21'>
+        <pose>-0.071245 0.13011 0.244575 0 -0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/tray_connector_top_front_right.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__tray_connector_top_back_right_link_visual_22'>
+        <pose>0.33103 0.13042 0.244575 0 -0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/tray_connector_top_back_right.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__tray_connector_top_front_left_link_visual_23'>
+        <pose>-0.071245 -0.13011 0.244575 -3.14159 -0 -0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/tray_connector_top_front_left.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__tray_connector_top_back_left_link_visual_24'>
+        <pose>0.33103 -0.13042 0.244575 -3.14159 -0 -0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/tray_connector_top_back_left.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__lidar_mount v8_link_visual_25'>
+        <pose>-0.174866 -3.2e-05 0.397688 0 -0 3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/lidar_mount v8.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__lidar_stand_1_link_visual_26'>
+        <pose>-0.146866 0.027968 0.405688 1.5708 -0 3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/lidar_stand_1.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__lidar_base_link_visual_27'>
+        <pose>-0.174866 -3.2e-05 0.424687 1.5708 -0 3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/lidar_base.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__lidar_stand_2_link_visual_28'>
+        <pose>-0.216866 0.019968 0.405687 1.5708 -0 3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/lidar_stand_2.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__lidar_stand_4_link_visual_29'>
+        <pose>-0.216866 -0.020032 0.405687 1.5708 -0 3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/lidar_stand_4.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__lidar_stand_3_link_visual_30'>
+        <pose>-0.146867 -0.028032 0.405687 1.5708 -0 3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/lidar_stand_3.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__motherboard_link_visual_31'>
+        <pose>-0.174866 -3.2e-05 0.414687 1.5708 -0 3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/motherboard.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__connector-1_25-4pin_link_visual_32'>
+        <pose>-0.197066 -0.000157 0.412837 -1.5708 -0 1.5708</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/connector-1_25-4pin.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__bottom-lid_link_visual_33'>
+        <pose>-0.174866 -3.2e-05 0.413687 1.5708 -0 3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/bottom-lid.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__motor_link_visual_34'>
+        <pose>-0.220366 -3.2e-05 0.405187 1.5708 -0 1.5708</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/motor.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__motor-board_link_visual_35'>
+        <pose>-0.220366 -3.2e-05 0.401587 1.5708 -0 2.0044</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/motor-board.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__connector-1_25-3pin_link_visual_36'>
+        <pose>-0.207866 -0.000395 0.399887 3.14159 -0 1.5708</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/connector-1_25-3pin.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__head-base_link_visual_37'>
+        <pose>-0.174866 -3.2e-05 0.427687 1.5708 0 -2.69096</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/head-base.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__head_link_visual_38'>
+        <pose>-0.174866 -3.2e-05 0.449587 -1.5708 -0 2.02142</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/head.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__detector-mount_link_visual_39'>
+        <pose>-0.174996 -0.000174 0.430687 1.5708 -0 -1.11796</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/detector-mount.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__laser-mount_link_visual_40'>
+        <pose>-0.174866 -3.2e-05 0.431687 1.5708 -0 -1.12579</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/laser-mount.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__detector_link_visual_41'>
+        <pose>-0.172093 0.020144 0.439687 -1.5708 -1.36674 -1.11796</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/detector.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__laser_link_visual_42'>
+        <pose>-0.169293 -0.025124 0.440687 1.5708 -0.804343 2.15543</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/laser.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__rubber_link_visual_43'>
+        <pose>-0.174866 -3.2e-05 0.427873 3.14159 0 3.14159</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/rubber.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='base_link_fixed_joint_lump__wheel_link_visual_44'>
+        <pose>-0.220366 -3.2e-05 0.425687 1.5708 1e-06 -1.44637</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/wheel.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <sensor name='gpu_lidar' type='gpu_lidar'>
+        <topic>lidar</topic>
+        <update_rate>10</update_rate>
+        <lidar>
+          <scan>
+            <horizontal>
+              <samples>640</samples>
+              <resolution>1</resolution>
+              <min_angle>-1.39626</min_angle>
+              <max_angle>1.39626</max_angle>
+            </horizontal>
+            <vertical>
+              <samples>16</samples>
+              <resolution>1</resolution>
+              <min_angle>-0.261799</min_angle>
+              <max_angle>0.261799</max_angle>
+            </vertical>
+          </scan>
+          <range>
+            <min>0.08</min>
+            <max>10</max>
+            <resolution>0.01</resolution>
+          </range>
+        </lidar>
+        <visualize>1</visualize>
+        <pose>-0.174866 -3.2e-05 0.449587 -1.5708 -0 2.02143</pose>
+        <alwaysOn>1</alwaysOn>
+      </sensor>
+    </link>
+    <joint name='right_wheel_joint' type='revolute'>
+      <pose relative_to='base_link'>-0.270524 0.20245 -0.0381 -0.440742 -1.5708 2.01154</pose>
+      <parent>base_link</parent>
+      <child>right_wheel_hub_link</child>
+      <axis>
+        <xyz>0 0 1</xyz>
+        <limit>
+          <lower>-1e+16</lower>
+          <upper>1e+16</upper>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='right_wheel_hub_link'>
+      <pose relative_to='right_wheel_joint'>0 0 0 0 -0 0</pose>
+      <inertial>
+        <pose>0 0 -0.007283 0 -0 0</pose>
+        <mass>0.381218</mass>
+        <inertia>
+          <ixx>0.000538424</ixx>
+          <ixy>9.17316e-18</ixy>
+          <ixz>-5.61139e-16</ixz>
+          <iyy>0.000538424</iyy>
+          <iyz>-5.85796e-19</iyz>
+          <izz>0.000921356</izz>
+        </inertia>
+      </inertial>
+      <collision name='right_wheel_hub_link_collision'>
+        <pose>0 0 0 0 -0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/right_wheel_hub_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='right_wheel_hub_link_fixed_joint_lump__right_wheel_link_collision_1'>
+        <pose>-0 0 -0.017463 0 -0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.00254</length>
+            <radius>0.0762</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name='right_wheel_hub_link_visual'>
+        <pose>0 0 0 0 -0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/right_wheel_hub.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='right_wheel_hub_link_fixed_joint_lump__right_wheel_link_visual_1'>
+        <pose>-0 0 -0.017463 0 -0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/right_wheel.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <joint name='left_wheel_joint' type='revolute'>
+      <pose relative_to='base_link'>-0.270524 -0.20245 -0.0381 2.38532 1.5708 -2.32707</pose>
+      <parent>base_link</parent>
+      <child>left_wheel_hub_link</child>
+      <axis>
+        <xyz>0 0 -1</xyz>
+        <limit>
+          <lower>-1e+16</lower>
+          <upper>1e+16</upper>
+        </limit>
+        <dynamics>
+          <spring_reference>0</spring_reference>
+          <spring_stiffness>0</spring_stiffness>
+        </dynamics>
+      </axis>
+    </joint>
+    <link name='left_wheel_hub_link'>
+      <pose relative_to='left_wheel_joint'>0 0 0 0 -0 0</pose>
+      <inertial>
+        <pose>0 0 -0.007283 0 -0 0</pose>
+        <mass>0.381218</mass>
+        <inertia>
+          <ixx>0.000538424</ixx>
+          <ixy>9.17316e-18</ixy>
+          <ixz>-5.61067e-16</ixz>
+          <iyy>0.000538424</iyy>
+          <iyz>-5.85796e-19</iyz>
+          <izz>0.000921356</izz>
+        </inertia>
+      </inertial>
+      <collision name='left_wheel_hub_link_collision'>
+        <pose>0 0 0 0 -0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/left_wheel_hub_collision.stl</uri>
+          </mesh>
+        </geometry>
+      </collision>
+      <collision name='left_wheel_hub_link_fixed_joint_lump__left_wheel_link_collision_1'>
+        <pose>-0 0 -0.017463 0 -0 0</pose>
+        <geometry>
+          <cylinder>
+            <length>0.00254</length>
+            <radius>0.0762</radius>
+          </cylinder>
+        </geometry>
+      </collision>
+      <visual name='left_wheel_hub_link_visual'>
+        <pose>0 0 0 0 -0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/left_wheel_hub.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+      <visual name='left_wheel_hub_link_fixed_joint_lump__left_wheel_link_visual_1'>
+        <pose>-0 0 -0.017463 0 -0 0</pose>
+        <geometry>
+          <mesh>
+            <scale>0.001 0.001 0.001</scale>
+            <uri>file:///home/echo/workspaces/capstone/ORPHEUS/install/orpheus_description/share/orpheus_description/src/meshes/left_wheel.stl</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+    <plugin name='ignition::gazebo::systems::JointStatePublisher' filename='ignition-gazebo-joint-state-publisher-system'/>
+    <plugin name='gz::sim::systems::DiffDrive' filename='gz-sim-diff-drive-system'>
+      <left_joint>left_wheel_joint</left_joint>
+      <right_joint>right_wheel_joint</right_joint>
+      <wheel_separation>0.36</wheel_separation>
+      <wheel_radius>0.0762</wheel_radius>
+      <odom_publish_frequency>1</odom_publish_frequency>
+      <topic>cmd_vel</topic>
+    </plugin>
+    <frame name='Ball 2_joint' attached_to='back_right_caster_body_link'>
+      <pose>0 0.0072 0 0 -0 0</pose>
+    </frame>
+    <frame name='back_right_caster_ball_link' attached_to='Ball 2_joint'/>
+    <frame name='Rigid 42_joint' attached_to='right_side_bar_link'>
+      <pose>0.120013 0.0127 -0.0642 1.5708 -0 1.5708</pose>
+    </frame>
+    <frame name='back_right_caster_body_link' attached_to='Rigid 42_joint'/>
+    <frame name='Rigid 45_joint' attached_to='right_motor_mount_link'>
+      <pose>-0 0.1335 0 1.5708 -0 0</pose>
+    </frame>
+    <frame name='right_motor_link' attached_to='Rigid 45_joint'/>
+    <frame name='Rigid 44_joint' attached_to='right_side_bar_link'>
+      <pose>0.675 0.090413 0.012766 0 -0 1.5708</pose>
+    </frame>
+    <frame name='right_motor_mount_link' attached_to='Rigid 44_joint'/>
+    <frame name='Rigid 49_joint' attached_to='right_side_bar_link'>
+      <pose>0.707962 0 0.0127 3.14159 -1.57079 3.14159</pose>
+    </frame>
+    <frame name='KFL001_outer_right_link' attached_to='Rigid 49_joint'/>
+    <frame name='Rigid 47_joint' attached_to='right_wheel_hub_link'>
+      <pose>-0 0 -0.017463 0 -0 0</pose>
+    </frame>
+    <frame name='right_wheel_link' attached_to='Rigid 47_joint'/>
+    <frame name='Rigid 50_joint' attached_to='right_side_bar_link'>
+      <pose>0.707962 0.0254 0.0127 3e-06 1.57079 3.14159</pose>
+    </frame>
+    <frame name='KFL001_inner_right_link' attached_to='Rigid 50_joint'/>
+    <frame name='Rigid 40_joint' attached_to='tray_connector_bottom_back_right_link'>
+      <pose>-0.171838 0.03034 0.0508 -3.14159 -0 0</pose>
+    </frame>
+    <frame name='right_side_bar_link' attached_to='Rigid 40_joint'/>
+    <frame name='Rigid 29_joint' attached_to='base_link'>
+      <pose>0.2656 0.13011 -0 -3.14159 -0 -3.14159</pose>
+    </frame>
+    <frame name='tray_connector_bottom_back_right_link' attached_to='Rigid 29_joint'/>
+    <frame name='Ball 1_joint' attached_to='back_left_caster_body_link'>
+      <pose>0 0.0072 0 0 -0 0</pose>
+    </frame>
+    <frame name='back_left_caster_ball_link' attached_to='Ball 1_joint'/>
+    <frame name='Rigid 41_joint' attached_to='left_side_bar_link'>
+      <pose>0.120013 0.0127 0.0642 -1.5708 0 1.5708</pose>
+    </frame>
+    <frame name='back_left_caster_body_link' attached_to='Rigid 41_joint'/>
+    <frame name='Rigid 46_joint' attached_to='left_motor_mount_link'>
+      <pose>-0 0.1335 0 1.5708 -0 0</pose>
+    </frame>
+    <frame name='left_motor_link' attached_to='Rigid 46_joint'/>
+    <frame name='Rigid 43_joint' attached_to='left_side_bar_link'>
+      <pose>0.675 0.090413 -0.012634 0 -0 1.5708</pose>
+    </frame>
+    <frame name='left_motor_mount_link' attached_to='Rigid 43_joint'/>
+    <frame name='Rigid 51_joint' attached_to='left_side_bar_link'>
+      <pose>0.707962 0.0254 -0.0127 3e-06 1.57079 3.14159</pose>
+    </frame>
+    <frame name='KFL001_inner_left_link' attached_to='Rigid 51_joint'/>
+    <frame name='Rigid 52_joint' attached_to='left_side_bar_link'>
+      <pose>0.707962 0 -0.0127 3.14159 -1.57079 3.14159</pose>
+    </frame>
+    <frame name='KFL001_outer_left_link' attached_to='Rigid 52_joint'/>
+    <frame name='Rigid 48_joint' attached_to='left_wheel_hub_link'>
+      <pose>-0 0 -0.017463 0 -0 0</pose>
+    </frame>
+    <frame name='left_wheel_link' attached_to='Rigid 48_joint'/>
+    <frame name='Rigid 39_joint' attached_to='tray_connector_bottom_back_left_link'>
+      <pose>-0.171838 0.03034 -0.0508 -3.14159 -0 0</pose>
+    </frame>
+    <frame name='left_side_bar_link' attached_to='Rigid 39_joint'/>
+    <frame name='Rigid 30_joint' attached_to='base_link'>
+      <pose>0.2656 -0.13011 -0 0 -0 -3.14159</pose>
+    </frame>
+    <frame name='tray_connector_bottom_back_left_link' attached_to='Rigid 30_joint'/>
+    <frame name='Rigid 31_joint' attached_to='base_link'>
+      <pose>-0.150287 -0.16535 -0.0192 -1.57079 1.57079 3.14159</pose>
+    </frame>
+    <frame name='tray_connector_bottom_front_left_link' attached_to='Rigid 31_joint'/>
+    <frame name='Rigid 32_joint' attached_to='base_link'>
+      <pose>-0.150287 0.16535 -0.0192 -1.57079 1.57079 3.14159</pose>
+    </frame>
+    <frame name='tray_connector_bottom_front_right_link' attached_to='Rigid 32_joint'/>
+    <frame name='Rigid 35_joint' attached_to='top_tray_link'>
+      <pose>-0.20915 0.13011 -0 0 -0 0</pose>
+    </frame>
+    <frame name='tray_connector_top_front_right_link' attached_to='Rigid 35_joint'/>
+    <frame name='Rigid 36_joint' attached_to='top_tray_link'>
+      <pose>0.193125 0.13042 0 0 -0 0</pose>
+    </frame>
+    <frame name='tray_connector_top_back_right_link' attached_to='Rigid 36_joint'/>
+    <frame name='Rigid 37_joint' attached_to='top_tray_link'>
+      <pose>-0.20915 -0.13011 -0 -3.14159 -0 0</pose>
+    </frame>
+    <frame name='tray_connector_top_front_left_link' attached_to='Rigid 37_joint'/>
+    <frame name='Rigid 38_joint' attached_to='top_tray_link'>
+      <pose>0.193125 -0.13042 0 -3.14159 -0 0</pose>
+    </frame>
+    <frame name='tray_connector_top_back_left_link' attached_to='Rigid 38_joint'/>
+    <frame name='Rigid 34_joint' attached_to='back_bracket_link'>
+      <pose>0 -0.271588 0.242988 0 0 -1.5708</pose>
+    </frame>
+    <frame name='top_tray_link' attached_to='Rigid 34_joint'/>
+    <frame name='Rigid 25_joint' attached_to='lidar_base_link'>
+      <pose>0.042 -0.019 0.02 0 -0 0</pose>
+    </frame>
+    <frame name='lidar_stand_2_link' attached_to='Rigid 25_joint'/>
+    <frame name='Rigid 26_joint' attached_to='lidar_base_link'>
+      <pose>0.042 -0.019 -0.02 0 -0 0</pose>
+    </frame>
+    <frame name='lidar_stand_4_link' attached_to='Rigid 26_joint'/>
+    <frame name='Rigid 27_joint' attached_to='lidar_base_link'>
+      <pose>-0.028 -0.019 -0.028 0 -0 0</pose>
+    </frame>
+    <frame name='lidar_stand_3_link' attached_to='Rigid 27_joint'/>
+    <frame name='lidar_rigid 12_joint' attached_to='motherboard_link'>
+      <pose>0.0222 -0.00185 -0.000125 3e-06 -1.57079 3.14159</pose>
+    </frame>
+    <frame name='connector-1_25-4pin_link' attached_to='lidar_rigid 12_joint'/>
+    <frame name='lidar_rigid 13_joint' attached_to='motherboard_link'>
+      <pose>0 -0.001 0 0 -0 0</pose>
+    </frame>
+    <frame name='bottom-lid_link' attached_to='lidar_rigid 13_joint'/>
+    <frame name='lidar_rigid 11_joint' attached_to='lidar_base_link'>
+      <pose>-0 -0.01 0 0 -0 0</pose>
+    </frame>
+    <frame name='motherboard_link' attached_to='lidar_rigid 11_joint'/>
+    <frame name='lidar_rigid 16_joint' attached_to='motor-board_link'>
+      <pose>-0.005581 -0.0017 0.011191 1.5708 -0.433602 0</pose>
+    </frame>
+    <frame name='connector-1_25-3pin_link' attached_to='lidar_rigid 16_joint'/>
+    <frame name='lidar_rigid 15_joint' attached_to='motor_link'>
+      <pose>0 -0.0036 0 0 0.433602 0</pose>
+    </frame>
+    <frame name='motor-board_link' attached_to='lidar_rigid 15_joint'/>
+    <frame name='lidar_rigid 14_joint' attached_to='lidar_base_link'>
+      <pose>0.0455 -0.0195 0 3.14159 -1.57079 3.14159</pose>
+    </frame>
+    <frame name='motor_link' attached_to='lidar_rigid 14_joint'/>
+    <frame name='lidar_rigid 22_joint' attached_to='head_link'>
+      <pose>-7.1e-05 0.0189 0.000178 0 0.002209 -3.14159</pose>
+    </frame>
+    <frame name='detector-mount_link' attached_to='lidar_rigid 22_joint'/>
+    <frame name='lidar_rigid 23_joint' attached_to='head_link'>
+      <pose>-0 0.0179 -0 0 -0.00562 -3.14159</pose>
+    </frame>
+    <frame name='laser-mount_link' attached_to='lidar_rigid 23_joint'/>
+    <frame name='lidar_rigid_1_joint' attached_to='head_link'>
+      <pose>0.016954 0.0099 -0.011284 -3.13943 0.000448 -1.77485</pose>
+    </frame>
+    <frame name='detector_link' attached_to='lidar_rigid_1_joint'/>
+    <frame name='lidar_rigid_2_joint' attached_to='head_link'>
+      <pose>-0.025014 0.0089 0.005911 -3.04478 -0.0928 -0.808842</pose>
+    </frame>
+    <frame name='laser_link' attached_to='lidar_rigid_2_joint'/>
+    <frame name='lidar_rigid_3_joint' attached_to='head-base_link'>
+      <pose>0 0.0219 0 3e-06 -1.57079 3.14159</pose>
+    </frame>
+    <frame name='head_link' attached_to='lidar_rigid_3_joint'/>
+    <frame name='lidar_rigid 6_joint' attached_to='rubber_link'>
+      <pose>0.0455 -0 0.002186 -1.5708 -0 -1.69522</pose>
+    </frame>
+    <frame name='wheel_link' attached_to='lidar_rigid 6_joint'/>
+    <frame name='lidar_rigid_5_joint' attached_to='head-base_link'>
+      <pose>-0 0.000186 0 1.5708 -0.450629 0</pose>
+    </frame>
+    <frame name='rubber_link' attached_to='lidar_rigid_5_joint'/>
+    <frame name='lidar_rigid_4_joint' attached_to='lidar_base_link'>
+      <pose>-0 0.003 0 0 0.450629 0</pose>
+    </frame>
+    <frame name='head-base_link' attached_to='lidar_rigid_4_joint'/>
+    <frame name='Rigid 24_joint' attached_to='lidar_stand_1_link'>
+      <pose>0.028 0.019 -0.028 0 -0 0</pose>
+    </frame>
+    <frame name='lidar_base_link' attached_to='Rigid 24_joint'/>
+    <frame name='Rigid 57_joint' attached_to='lidar_mount v8_link'>
+      <pose>-0.028 -0.028 0.008 1.5708 -0 0</pose>
+    </frame>
+    <frame name='lidar_stand_1_link' attached_to='Rigid 57_joint'/>
+    <frame name='Rigid 56_joint' attached_to='back_bracket_link'>
+      <pose>-3.2e-05 0.041184 0.3961 0 -0 1.5708</pose>
+    </frame>
+    <frame name='lidar_mount v8_link' attached_to='Rigid 56_joint'/>
+    <frame name='Rigid 33_joint' attached_to='base_link'>
+      <pose>-0.133683 -0 0.001588 0 -0 1.5708</pose>
+    </frame>
+    <frame name='back_bracket_link' attached_to='Rigid 33_joint'/>
+  </model>
+</sdf>

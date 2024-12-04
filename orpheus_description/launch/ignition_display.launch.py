@@ -99,13 +99,23 @@ def generate_launch_description():
             # Clock (IGN -> ROS2)
             "/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock",
             # Joint states (IGN -> ROS2)
-            "/world/empty/model/orpheus/joint_state@sensor_msgs/msg/JointState@gz.msgs.Model",
+            "/joint_states@sensor_msgs/msg/JointState@gz.msgs.Model",
             # CMD VEL (ROS2 -> IGN)
             "/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist",
+            # ODOM (IGN -> ROS2)
+            "/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry",
+            # LIDAR (IGN -> ROS2)
+            "/lidar@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan",
+            # LIDAR POINTCLOUD (IGN -> ROS2)
+            "/lidar/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked",
+            # TF (IGN -> ROS2)
+            "/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V"
         ],
         remappings=[
-            ("/world/empty/model/orpheus/joint_state", "joint_states"),
+            ("/world/basic_world/model/orpheus/joint_state", "joint_states"),
             ("/model/orpheus/cmd_vel", "cmd_vel"),
+            ("/model/orpheus/odometry", "odom"),
+            ("/model/orpheus/tf", "tf"),
         ],
         output="screen",
     )

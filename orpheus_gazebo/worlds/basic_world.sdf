@@ -4,7 +4,6 @@
     <physics name="1ms" type="ignored">
       <max_step_size>0.001</max_step_size>
       <real_time_factor>1</real_time_factor>
-      <real_time_update_rate>1000</real_time_update_rate>
     </physics>
     <plugin
       filename="libignition-gazebo-physics-system.so"
@@ -18,7 +17,12 @@
       filename="libignition-gazebo-scene-broadcaster-system.so"
       name="ignition::gazebo::systems::SceneBroadcaster">
     </plugin>
-
+    <plugin
+      filename="ignition-gazebo-sensors-system"
+      name="ignition::gazebo::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    
     <!--light-->
     <light type="directional" name="sun">
       <cast_shadows>true</cast_shadows>
@@ -46,7 +50,10 @@
           </geometry>
           <surface>
             <friction>
-              <ode/>
+              <ode>
+                <mu>100</mu>
+                <mu2>50</mu2>
+              </ode>
             </friction>
             <bounce/>
             <contact/>
