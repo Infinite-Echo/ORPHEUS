@@ -69,7 +69,7 @@ def generate_launch_description():
         executable="rviz2",
         arguments=[
             "-d",
-            os.path.join(pkg_share, "rviz", "sparke_description_config.rviz"),
+            os.path.join(pkg_share, "rviz", "orpheus.rviz"),
         ],
         condition=IfCondition(LaunchConfiguration("rviz")),
     )
@@ -97,19 +97,19 @@ def generate_launch_description():
         executable="parameter_bridge",
         arguments=[
             # Clock (IGN -> ROS2)
-            "/clock@rosgraph_msgs/msg/Clock[gz.msgs.Clock",
+            "/clock@rosgraph_msgs/msg/Clock@gz.msgs.Clock",
             # Joint states (IGN -> ROS2)
             "/joint_states@sensor_msgs/msg/JointState@gz.msgs.Model",
             # CMD VEL (ROS2 -> IGN)
             "/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist",
             # ODOM (IGN -> ROS2)
-            "/odom@nav_msgs/msg/Odometry[gz.msgs.Odometry",
+            "/odom@nav_msgs/msg/Odometry@gz.msgs.Odometry",
             # LIDAR (IGN -> ROS2)
-            "/lidar@sensor_msgs/msg/LaserScan[gz.msgs.LaserScan",
-            # LIDAR POINTCLOUD (IGN -> ROS2)
-            "/lidar/points@sensor_msgs/msg/PointCloud2[gz.msgs.PointCloudPacked",
+            "/scan@sensor_msgs/msg/LaserScan@gz.msgs.LaserScan",
+            # # LIDAR POINTCLOUD (IGN -> ROS2)
+            "/scan/points@sensor_msgs/msg/PointCloud2@gz.msgs.PointCloudPacked",
             # TF (IGN -> ROS2)
-            "/tf@tf2_msgs/msg/TFMessage[gz.msgs.Pose_V"
+            "/tf@tf2_msgs/msg/TFMessage@gz.msgs.Pose_V"
         ],
         remappings=[
             ("/world/basic_world/model/orpheus/joint_state", "joint_states"),
@@ -118,6 +118,36 @@ def generate_launch_description():
             ("/model/orpheus/tf", "tf"),
         ],
         output="screen",
+    )
+
+    lidar_tf_repub = Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        arguments=[
+            '--x', '0',
+            '--y', '0',
+            '--z', '0',
+            '--yaw', '0',
+            '--pitch', '0',
+            '--roll', '0',
+            '--frame-id', 'lidar_base_link',
+            '--child-frame-id', 'orpheus/base_link/gpu_lidar'
+        ],
+    )
+
+    base_footprint_pub = Node(
+        package='tf2_ros',
+        executable='static_transform_publisher',
+        arguments=[
+            '--x', '0',
+            '--y', '0',
+            '--z', '0',
+            '--yaw', '0',
+            '--pitch', '0',
+            '--roll', '0',
+            '--frame-id', 'base_link',
+            '--child-frame-id', 'base_footprint'
+        ],
     )
 
     return LaunchDescription(
@@ -139,7 +169,9 @@ def generate_launch_description():
             spawn,
             bridge,
             robot_state_publisher,
-            # joint_state_publisher,
+            lidar_tf_repub,
+            base_footprint_pub,
             rviz,
+            # joint_state_publisher,
         ]
     )
