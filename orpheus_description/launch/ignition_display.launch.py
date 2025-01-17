@@ -34,7 +34,7 @@ def generate_launch_description():
     default_model_path = os.path.join(pkg_share, "src/urdf/orpheus.xacro")
     pkg_ros_gz_sim = get_package_share_directory("ros_gz_sim")
     orpheus_gz_pkg_share = get_package_share_directory("orpheus_gazebo")
-    default_world_path = os.path.join(orpheus_gz_pkg_share, "worlds/basic_world.sdf")
+    default_world_path = os.path.join(orpheus_gz_pkg_share, "worlds/depot_world.sdf")
 
     # Setup to launch the simulator and Gazebo world
     gz_sim = IncludeLaunchDescription(
@@ -112,7 +112,7 @@ def generate_launch_description():
             "/tf@tf2_msgs/msg/TFMessage@gz.msgs.Pose_V"
         ],
         remappings=[
-            ("/world/basic_world/model/orpheus/joint_state", "joint_states"),
+            ("/world/depot_world/model/orpheus/joint_state", "joint_states"),
             ("/model/orpheus/cmd_vel", "cmd_vel"),
             ("/model/orpheus/odometry", "odom"),
             ("/model/orpheus/tf", "tf"),
@@ -130,7 +130,7 @@ def generate_launch_description():
             '--yaw', '0',
             '--pitch', '0',
             '--roll', '0',
-            '--frame-id', 'lidar_base_link',
+            '--frame-id', 'lidar_dummy_link',
             '--child-frame-id', 'orpheus/base_link/gpu_lidar'
         ],
     )

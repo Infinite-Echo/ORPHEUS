@@ -6,14 +6,13 @@ from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, ExecuteProcess, IncludeLaunchDescription
 from launch.conditions import IfCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration, PythonExpression, Command
+from launch.substitutions import LaunchConfiguration, PythonExpression, Command, PathJoinSubstitution
 from launch_ros.actions import Node
 
 
 def generate_launch_description():
     # Get the launch directory
     bringup_dir = get_package_share_directory('orpheus_bringup')
-    gazebo_dir = get_package_share_directory('orpheus_gazebo')
     robot_description_dir = get_package_share_directory('orpheus_description')
     pkg_ros_gz_sim = get_package_share_directory("ros_gz_sim")
     launch_dir = os.path.join(bringup_dir, 'launch')
@@ -50,7 +49,7 @@ def generate_launch_description():
 
     declare_slam_cmd = DeclareLaunchArgument(
         'slam',
-        default_value='False',
+        default_value='True',
         description='Whether run a SLAM')
 
     declare_map_yaml_cmd = DeclareLaunchArgument(
@@ -66,7 +65,7 @@ def generate_launch_description():
 
     declare_params_file_cmd = DeclareLaunchArgument(
         'params_file',
-        default_value=os.path.join(bringup_dir, 'params', 'nav2_params.yaml'),
+        default_value=os.path.join(bringup_dir, 'params', 'orpheus_nav2_params.yaml'),
         description='Full path to the ROS2 parameters file to use for all launched nodes')
 
     declare_autostart_cmd = DeclareLaunchArgument(
@@ -84,7 +83,7 @@ def generate_launch_description():
     declare_rviz_config_file_cmd = DeclareLaunchArgument(
         'rviz_config_file',
         default_value=os.path.join(
-            bringup_dir, 'rviz', 'nav2_default_view.rviz'),
+            bringup_dir, 'rviz', 'orpheus.rviz'),
         description='Full path to the RVIZ config file to use')
 
     declare_use_simulator_cmd = DeclareLaunchArgument(
@@ -109,7 +108,7 @@ def generate_launch_description():
 
     declare_world_cmd = DeclareLaunchArgument(
         'world',
-        default_value=os.path.join(gazebo_dir, 'worlds', 'basic_world.sdf'),
+        default_value=os.path.join(bringup_dir, 'worlds', 'depot_world.sdf'),
         description='Full path to world model file to load')
 
     declare_robot_name_cmd = DeclareLaunchArgument(
@@ -127,7 +126,7 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             os.path.join(pkg_ros_gz_sim, "launch", "gz_sim.launch.py")
         ),
-        launch_arguments={"gz_args": f"-r {world}"}.items(),
+        launch_arguments={"gz_args": f"-r {os.path.join(bringup_dir, 'worlds', 'depot_world.sdf')}"}.items(),
     )
 
     robot_description = Command(["xacro ", robot_urdf])
@@ -149,11 +148,11 @@ def generate_launch_description():
             "-name",
             "orpheus",
             "-x",
-            "0.0",
+            "-12.0",
+            "-y",
+            "6.0",
             "-z",
-            "1.0",
-            "-Y",
-            "0.0",
+            "0.15",
             "-topic",
             "/robot_description",
         ],
@@ -177,15 +176,28 @@ def generate_launch_description():
             # # LIDAR POINTCLOUD (IGN -> ROS2)
             "/scan/points@sensor_msgs/msg/PointCloud2@gz.msgs.PointCloudPacked",
             # TF (IGN -> ROS2)
-            "/tf@tf2_msgs/msg/TFMessage@gz.msgs.Pose_V"
+            "/tf@tf2_msgs/msg/TFMessage@gz.msgs.Pose_V",
+            # IMU LEFT (IGN -> ROS2)
+            "/imu_left@sensor_msgs/msg/Imu@gz.msgs.IMU",
+            # IMU RIGHT (IGN -> ROS2)
+            "/imu_right@sensor_msgs/msg/Imu@gz.msgs.IMU"
         ],
         remappings=[
-            ("/world/basic_world/model/orpheus/joint_state", "joint_states"),
+            ("/world/depot_world/model/orpheus/joint_state", "joint_states"),
             ("/model/orpheus/cmd_vel", "cmd_vel"),
             ("/model/orpheus/odometry", "odom"),
             ("/model/orpheus/tf", "tf"),
         ],
         output="screen",
+    )
+
+    joint_state_pub = Node(
+        package='joint_state_publisher',
+        executable='joint_state_publisher',
+        name='joint_state_publisher',
+        parameters=[{'use_sim_time': use_sim_time,
+                     'robot_description': robot_description}],
+        output=['screen']
     )
 
     lidar_tf_repub = Node(
@@ -209,13 +221,28 @@ def generate_launch_description():
         arguments=[
             '--x', '0',
             '--y', '0',
-            '--z', '0',
+            '--z', '-0.135',
             '--yaw', '0',
             '--pitch', '0',
             '--roll', '0',
             '--frame-id', 'base_link',
             '--child-frame-id', 'base_footprint'
         ],
+    )
+
+    imu_repub = Node(
+        package='imu_cov_republisher',
+        executable='imu_cov_republisher',
+        name='imu_cov_republisher_node',
+        arguments=[],
+    )
+
+    robot_localization_node = Node(
+         package='robot_localization',
+         executable='ekf_node',
+         name='ekf_filter_node',
+         output='screen',
+         parameters=[os.path.join(bringup_dir, 'params/ekf.yaml')]
     )
 
     rviz_cmd = IncludeLaunchDescription(
@@ -260,11 +287,14 @@ def generate_launch_description():
     ld.add_action(gz_sim)
     ld.add_action(spawn)
     ld.add_action(bridge)
-    ld.add_action(lidar_tf_repub)
-    ld.add_action(base_footprint_pub)
 
     # Add the actions to launch all of the navigation nodes
     ld.add_action(start_robot_state_publisher_cmd)
+    ld.add_action(joint_state_pub)
+    # ld.add_action(imu_repub)
+    ld.add_action(robot_localization_node)
+    # ld.add_action(lidar_tf_repub)
+    # ld.add_action(base_footprint_pub)
     ld.add_action(rviz_cmd)
     ld.add_action(bringup_cmd)
 

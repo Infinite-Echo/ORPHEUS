@@ -24,6 +24,20 @@
     </collision>
   </link>
 
+  <link name="base_footprint">
+    <inertial>
+      <origin xyz="0 0 0" rpy="0 0 0"/>
+      <mass value="0.0"/>
+      <inertia ixx="0.0" ixy="0.0" ixz="0.0" iyy="0.0" iyz="0.0" izz="0.0"/>
+    </inertial>
+  </link>
+
+  <joint name="base_joint" type="fixed">
+    <parent link="base_link"/>
+    <child link="base_footprint"/>
+    <origin xyz="0.0 0.0 -0.135" rpy="0 0 0"/>
+  </joint>
+
   <link name="tray_connector_bottom_back_right_link">
     <inertial>
       <origin xyz="-1.5029018216e-15 2.1886040039e-02 1.6447444130e-02" rpy="0.0 0.0 0.0"/>
@@ -310,7 +324,7 @@
   </link>
 
   <joint name="Rigid 47_joint" type="fixed">
-    <origin xyz="-4.8849813084e-17 0.0000000000e+00 -1.7462500000e-02" rpy="-0.0 0.0 0.0"/>
+    <origin xyz="-4.8849813084e-17 0.0000000000e+00 -1.7462500000e-02" rpy="0.0 0.0 0.0"/>
     <parent link="right_wheel_hub_link"/>
     <child link="right_wheel_link"/>
   </joint>
@@ -1484,6 +1498,20 @@
 
     </collision>
   </link>
+
+  <link name="lidar_dummy_link">
+    <inertial>
+      <origin xyz="0 0 0" rpy="${pi/2} 0 ${pi/2}"/>
+      <mass value="0.0"/>
+      <inertia ixx="0.0" ixy="0.0" ixz="0.0" iyy="0.0" iyz="0.0" izz="0.0"/>
+    </inertial>
+  </link>
+
+  <joint name="lidar_dummy_joint" type="fixed">
+    <origin xyz="0 0 0" rpy="1.57 0.0 0.0"/>
+    <parent link="lidar_base_link"/>
+    <child link="lidar_dummy_link"/>
+  </joint>
 
   <joint name="Rigid 25_joint" type="fixed">
     <origin xyz="4.2000000000e-02 -1.9000000000e-02 2.0000000000e-02" rpy="0.0 0.0 -0.0"/>
