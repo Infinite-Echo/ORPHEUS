@@ -5,19 +5,19 @@
   <xacro:include filename="$(find ${package_name})/src/urdf/gazebo.xacro"/>
   <link name="base_link">
     <inertial>
-      <origin xyz="8.8944481358e-04 -3.9795108965e-16 1.5996933644e-03" rpy="0.0 0.0 3.141593"/>
+      <origin xyz="-8.8944481358e-04 2.4871943103e-17 1.5996933644e-03" rpy="0.0 0.0 0.0"/>
       <mass value="2.8705169432e+00"/>
-      <inertia ixx="2.7188909072e-02" iyy="1.1073923264e-01" izz="1.3787067863e-01" ixy="2.1830471555e-17" iyz="-1.9166144427e-18" ixz="2.0577075243e-06"/>
+      <inertia ixx="2.7188909072e-02" iyy="1.1073923264e-01" izz="1.3787067863e-01" ixy="5.7109917050e-16" iyz="1.1537464096e-17" ixz="-2.0577075243e-06"/>
     </inertial>
     <visual>
-      <origin xyz="0.0000000000e+00 0.0000000000e+00 0.0000000000e+00" rpy="0.0 0.0 3.141593"/>
+      <origin xyz="0.0000000000e+00 0.0000000000e+00 0.0000000000e+00" rpy="0.0 0.0 0.0"/>
       <geometry>
         <mesh filename="file://$(find ${package_name})/src/meshes/base.stl" scale="0.001 0.001 0.001"/>
       </geometry>
-      <material name="Steel,_Paint_Finish,_Dark_Gray"/>
+      <material name="Steel"/>
     </visual>
     <collision>
-      <origin xyz="0.0000000000e+00 0.0000000000e+00 0.0000000000e+00" rpy="0.0 0.0 3.141593"/>
+      <origin xyz="0.0000000000e+00 0.0000000000e+00 0.0000000000e+00" rpy="0.0 0.0 0.0"/>
       <geometry>
         <mesh filename="file://$(find ${package_name})/src/meshes/base_collision.stl" scale="0.001 0.001 0.001"/>
       </geometry>
@@ -35,182 +35,26 @@
   <joint name="base_joint" type="fixed">
     <parent link="base_link"/>
     <child link="base_footprint"/>
-    <origin xyz="0.0 0.0 -0.135" rpy="0 0 0"/>
+    <origin xyz="0.0 0.0 -0.141" rpy="0 0 0"/>
   </joint>
 
-  <link name="tray_connector_bottom_back_right_link">
+  <link name="back_bracket_body_link">
     <inertial>
-      <origin xyz="-1.5029018216e-15 2.1886040039e-02 1.6447444130e-02" rpy="0.0 0.0 0.0"/>
-      <mass value="4.3730308889e-02"/>
-      <inertia ixx="1.0384246702e-05" iyy="1.4496923036e-05" izz="1.5906110184e-05" ixy="7.0107037728e-19" iyz="-5.0376905903e-07" ixz="-2.2098077484e-19"/>
+      <origin xyz="-1.1828593312e-02 1.7417345053e-16 2.0947229428e-01" rpy="0.0 0.0 0.0"/>
+      <mass value="1.2297281911e+00"/>
+      <inertia ixx="2.2709593612e-02" iyy="1.8136184325e-02" izz="4.8695565219e-03" ixy="2.4641542724e-18" iyz="-6.3654874518e-17" ixz="1.0544555879e-06"/>
     </inertial>
     <visual>
       <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector_bottom_back_right.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Sunlu_PETG"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector_bottom_back_right_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Sunlu_PETG' in existing_contact_coefficients}">
-        <xacro:insert_block name="Sunlu_PETG_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="Rigid 29_joint" type="fixed">
-    <origin xyz="2.6560000000e-01 1.3011000000e-01 -3.5527136788e-17" rpy="3.141593 0.0 3.141593"/>
-    <parent link="base_link"/>
-    <child link="tray_connector_bottom_back_right_link"/>
-  </joint>
-
-  <link name="right_side_bar_link">
-    <inertial>
-      <origin xyz="3.0763040397e-01 1.2700000000e-02 1.1755635473e-01" rpy="0.0 0.0 0.0"/>
-      <mass value="1.7403797796e+00"/>
-      <inertia ixx="2.2665179697e-02" iyy="1.0409873687e-01" izz="8.1763763033e-02" ixy="1.9949319974e-17" iyz="-4.3368086899e-18" ixz="1.0732264907e-02"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/right_side_bar.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Steel,_Paint_Finish,_Dark_Gray"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/right_side_bar_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Steel,_Paint_Finish,_Dark_Gray' in existing_contact_coefficients}">
-        <xacro:insert_block name="Steel,_Paint_Finish,_Dark_Gray_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="Rigid 40_joint" type="fixed">
-    <origin xyz="-1.7183750000e-01 3.0340000000e-02 5.0800000000e-02" rpy="3.141593 0.0 0.0"/>
-    <parent link="tray_connector_bottom_back_right_link"/>
-    <child link="right_side_bar_link"/>
-  </joint>
-
-  <link name="back_right_caster_body_link">
-    <inertial>
-      <origin xyz="1.5886847334e-09 2.1634550124e-02 2.4426123622e-08" rpy="0.0 0.0 0.0"/>
-      <mass value="1.0972125912e-01"/>
-      <inertia ixx="6.7946058068e-05" iyy="6.5343866490e-05" izz="6.7946171809e-05" ixy="6.7751924188e-13" iyz="-1.1455058803e-11" ixz="4.5085573681e-13"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/back_right_caster_body.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Plastic,_Opaque_Black"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/back_right_caster_body_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Plastic,_Opaque_Black' in existing_contact_coefficients}">
-        <xacro:insert_block name="Plastic,_Opaque_Black_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="Rigid 42_joint" type="fixed">
-    <origin xyz="1.2001250000e-01 1.2700000000e-02 -6.4200000000e-02" rpy="1.570796 -0.0 1.570796"/>
-    <parent link="right_side_bar_link"/>
-    <child link="back_right_caster_body_link"/>
-  </joint>
-
-  <link name="back_right_caster_ball_link">
-    <inertial>
-      <origin xyz="0.0000000000e+00 0.0000000000e+00 0.0000000000e+00" rpy="0.0 0.0 0.0"/>
-      <mass value="6.2308254296e-02"/>
-      <inertia ixx="1.5577063574e-05" iyy="1.5577063574e-05" izz="1.5577063574e-05" ixy="-5.4114934755e-21" iyz="-5.4114934755e-21" ixz="-5.4114934755e-21"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0000000000e+00 0.0000000000e+00 0.0000000000e+00" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/back_right_caster_ball.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Plastic,_Opaque_White"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0000000000e+00 0.0000000000e+00 0.0000000000e+00" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <!-- <mesh filename="file://$(find ${package_name})/src/meshes/back_right_caster_ball_collision.stl" scale="0.001 0.001 0.001"/> -->
-        <sphere radius="0.0254"/>
-      </geometry>
-      <xacro:if value="${'Plastic,_Opaque_White' in existing_contact_coefficients}">
-        <xacro:insert_block name="Plastic,_Opaque_White_contact_coefficients"/>
-      </xacro:if>
-    </collision>
-  </link>
-
-  <joint name="Ball 2_joint" type="fixed">
-    <origin xyz="0.0000000000e+00 7.2000000000e-03 0.0000000000e+00" rpy="0.0 0.0 0.0"/>
-    <parent link="back_right_caster_body_link"/>
-    <child link="back_right_caster_ball_link"/>
-
-  </joint>
-
-  <link name="right_motor_mount_link">
-    <inertial>
-      <origin xyz="-4.1333478415e-02 1.9928558359e-02 -7.2883509414e-05" rpy="0.0 0.0 0.0"/>
-      <mass value="1.2153914269e-01"/>
-      <inertia ixx="8.8380508588e-05" iyy="1.8281873579e-04" izz="1.6839144478e-04" ixy="2.9255621231e-05" iyz="-1.4058126337e-08" ixz="3.7921574709e-08"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/right_motor_mount.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Sunlu_PETG"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/right_motor_mount_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Sunlu_PETG' in existing_contact_coefficients}">
-        <xacro:insert_block name="Sunlu_PETG_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="Rigid 44_joint" type="fixed">
-    <origin xyz="6.7500000000e-01 9.0413057136e-02 1.2765557136e-02" rpy="0.0 0.0 1.570796"/>
-    <parent link="right_side_bar_link"/>
-    <child link="right_motor_mount_link"/>
-  </joint>
-
-  <link name="right_motor_link">
-    <inertial>
-      <origin xyz="1.3748238030e-14 -3.5598752020e-18 6.2952533957e-02" rpy="0.0 0.0 0.0"/>
-      <mass value="2.5069465233e+00"/>
-      <inertia ixx="3.9004363550e-03" iyy="3.9004363549e-03" izz="9.9113800484e-04" ixy="-3.5697667045e-19" iyz="-5.6181464920e-19" ixz="-2.4238476201e-15"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/right_motor.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="file://$(find ${package_name})/src/meshes/back_bracket_body.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="Steel"/>
     </visual>
     <collision>
       <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/right_motor_collision.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="file://$(find ${package_name})/src/meshes/back_bracket_body_collision.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <xacro:if value="${'Steel' in existing_contact_coefficients}">
         <xacro:insert_block name="Steel_contact_coefficients"/>
@@ -219,337 +63,29 @@
     </collision>
   </link>
 
-  <joint name="Rigid 45_joint" type="fixed">
-    <origin xyz="-8.8817841970e-18 1.3350000000e-01 0.0000000000e+00" rpy="1.570796 0.0 0.0"/>
-    <parent link="right_motor_mount_link"/>
-    <child link="right_motor_link"/>
-  </joint>
-
-  <link name="KFL001_outer_right_link">
-    <inertial>
-      <origin xyz="4.0383024140e-08 -5.6682274176e-03 2.9471250787e-08" rpy="0.0 0.0 0.0"/>
-      <mass value="8.7966722702e-02"/>
-      <inertia ixx="1.6396925677e-05" iyy="2.3512867024e-05" izz="9.1948749027e-06" ixy="2.4093272019e-11" iyz="1.2787172975e-11" ixz="1.2735181499e-10"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/KFL001_outer_right.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Steel,_Paint_Finish,_Dark_Gray"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/KFL001_outer_right_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Steel,_Paint_Finish,_Dark_Gray' in existing_contact_coefficients}">
-        <xacro:insert_block name="Steel,_Paint_Finish,_Dark_Gray_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="Rigid 49_joint" type="fixed">
-    <origin xyz="7.0796150000e-01 0.0000000000e+00 1.2700000000e-02" rpy="0.0 -1.570796 0.0"/>
-    <parent link="right_side_bar_link"/>
-    <child link="KFL001_outer_right_link"/>
-  </joint>
-
-  <link name="right_wheel_hub_link">
-    <inertial>
-      <origin xyz="2.6455198151e-13 0.0000000000e+00 7.4444445607e-03" rpy="0.0 0.0 0.0"/>
-      <mass value="1.5581137384e-01"/>
-      <inertia ixx="3.0016291891e-05" iyy="3.0016291639e-05" izz="4.4016712943e-05" ixy="0.0000000000e+00" iyz="0.0000000000e+00" ixz="3.8381628201e-17"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0000000000e+00 0.0000000000e+00 0.0000000000e+00" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/right_wheel_hub.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Steel,_Paint_Finish,_Dark_Gray"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0000000000e+00 0.0000000000e+00 0.0000000000e+00" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/right_wheel_hub_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Steel,_Paint_Finish,_Dark_Gray' in existing_contact_coefficients}">
-        <xacro:insert_block name="Steel,_Paint_Finish,_Dark_Gray_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="right_wheel_joint" type="continuous">
-    <origin xyz="3.5527136788e-17 -4.2000000000e-02 0.0000000000e+00" rpy="-1.570796 0.0 -0.0"/>
-    <parent link="KFL001_outer_right_link"/>
-    <child link="right_wheel_hub_link"/>
-
-    <axis xyz="0.0 0.0 1.0"/>
-  </joint>
-
-  <link name="right_wheel_link">
-    <inertial>
-      <origin xyz="3.5981286627e-15 3.7222020648e-17 -1.0856422689e-16" rpy="0.0 0.0 0.0"/>
-      <mass value="2.2540658668e-01"/>
-      <inertia ixx="4.5125534085e-04" iyy="4.5125534085e-04" izz="8.7733964227e-04" ixy="9.1731635621e-18" iyz="-6.7120708991e-19" ixz="-6.1527316575e-19"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/right_wheel.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="NinjaFlex_TPU"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <!-- <mesh filename="file://$(find ${package_name})/src/meshes/right_wheel_collision.stl" scale="0.001 0.001 0.001"/> -->
-        <cylinder radius="0.0762" length="0.00254"/>
-      </geometry>
-      <xacro:if value="${'NinjaFlex_TPU' in existing_contact_coefficients}">
-        <xacro:insert_block name="NinjaFlex_TPU_contact_coefficients"/>
-      </xacro:if>
-      <!-- <surface>
-        <friction>
-          <ode>
-            <mu>100</mu>
-            <mu2>50</mu2>
-          </ode>
-        </friction>
-      </surface> -->
-
-    </collision>
-  </link>
-
-  <joint name="Rigid 47_joint" type="fixed">
-    <origin xyz="-4.8849813084e-17 0.0000000000e+00 -1.7462500000e-02" rpy="0.0 0.0 0.0"/>
-    <parent link="right_wheel_hub_link"/>
-    <child link="right_wheel_link"/>
-  </joint>
-
-  <link name="KFL001_inner_right_link">
-    <inertial>
-      <origin xyz="4.0383024140e-08 -5.6682274176e-03 2.9471250787e-08" rpy="0.0 0.0 0.0"/>
-      <mass value="8.7966722702e-02"/>
-      <inertia ixx="1.6396925677e-05" iyy="2.3512867024e-05" izz="9.1948749027e-06" ixy="2.4093272019e-11" iyz="1.2787172975e-11" ixz="1.2735181499e-10"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/KFL001_inner_right.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Steel,_Paint_Finish,_Dark_Gray"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/KFL001_inner_right_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Steel,_Paint_Finish,_Dark_Gray' in existing_contact_coefficients}">
-        <xacro:insert_block name="Steel,_Paint_Finish,_Dark_Gray_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="Rigid 50_joint" type="fixed">
-    <origin xyz="7.0796150000e-01 2.5400000000e-02 1.2700000000e-02" rpy="3.141593 1.570796 0.0"/>
-    <parent link="right_side_bar_link"/>
-    <child link="KFL001_inner_right_link"/>
-  </joint>
-
-  <link name="tray_connector_bottom_back_left_link">
-    <inertial>
-      <origin xyz="-1.4869135043e-15 2.1886040039e-02 -1.6447444130e-02" rpy="0.0 0.0 0.0"/>
-      <mass value="4.3730308889e-02"/>
-      <inertia ixx="1.0384246702e-05" iyy="1.4496923036e-05" izz="1.5906110184e-05" ixy="7.3035600961e-19" iyz="5.0376905903e-07" ixz="2.5842333232e-19"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector_bottom_back_left.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Sunlu_PETG"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector_bottom_back_left_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Sunlu_PETG' in existing_contact_coefficients}">
-        <xacro:insert_block name="Sunlu_PETG_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="Rigid 30_joint" type="fixed">
-    <origin xyz="2.6560000000e-01 -1.3011000000e-01 -3.5527136788e-17" rpy="0.0 0.0 3.141593"/>
+  <joint name="Rigid 27_joint" type="fixed">
+    <origin xyz="1.3288900000e-01 1.4906181055e-17 1.5875000000e-03" rpy="0.0 0.0 3.141593"/>
     <parent link="base_link"/>
-    <child link="tray_connector_bottom_back_left_link"/>
+    <child link="back_bracket_body_link"/>
   </joint>
 
-  <link name="left_side_bar_link">
+  <link name="top_tray_body_link">
     <inertial>
-      <origin xyz="3.0763040397e-01 1.2700000000e-02 -1.1755635473e-01" rpy="0.0 0.0 0.0"/>
-      <mass value="1.7403797796e+00"/>
-      <inertia ixx="2.2665179697e-02" iyy="1.0409873687e-01" izz="8.1763763033e-02" ixy="-3.4694469520e-18" iyz="-9.1072982489e-18" ixz="-1.0732264907e-02"/>
+      <origin xyz="-3.2620573840e-03 2.6390028581e-11 1.6451298121e-03" rpy="0.0 0.0 0.0"/>
+      <mass value="2.2069737482e+00"/>
+      <inertia ixx="2.0566487474e-02" iyy="5.0343346340e-02" izz="7.0864001195e-02" ixy="1.5232596820e-11" iyz="-5.3284151974e-13" ixz="-3.6936316469e-06"/>
     </inertial>
     <visual>
       <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/left_side_bar.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Steel,_Paint_Finish,_Dark_Gray"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/left_side_bar_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Steel,_Paint_Finish,_Dark_Gray' in existing_contact_coefficients}">
-        <xacro:insert_block name="Steel,_Paint_Finish,_Dark_Gray_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="Rigid 39_joint" type="fixed">
-    <origin xyz="-1.7183750000e-01 3.0340000000e-02 -5.0800000000e-02" rpy="3.141593 0.0 0.0"/>
-    <parent link="tray_connector_bottom_back_left_link"/>
-    <child link="left_side_bar_link"/>
-  </joint>
-
-  <link name="back_left_caster_body_link">
-    <inertial>
-      <origin xyz="-7.2779765555e-09 2.1634630324e-02 -4.1695480747e-08" rpy="0.0 0.0 0.0"/>
-      <mass value="1.0972178945e-01"/>
-      <inertia ixx="6.7946514984e-05" iyy="6.5344218381e-05" izz="6.7946457189e-05" ixy="8.5141890169e-12" iyz="2.5684445025e-11" ixz="-2.4394627675e-11"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/back_left_caster_body.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Plastic,_Opaque_Black"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/back_left_caster_body_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Plastic,_Opaque_Black' in existing_contact_coefficients}">
-        <xacro:insert_block name="Plastic,_Opaque_Black_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="Rigid 41_joint" type="fixed">
-    <origin xyz="1.2001250000e-01 1.2700000000e-02 6.4200000000e-02" rpy="-1.570796 0.0 1.570796"/>
-    <parent link="left_side_bar_link"/>
-    <child link="back_left_caster_body_link"/>
-  </joint>
-
-  <link name="back_left_caster_ball_link">
-    <inertial>
-      <origin xyz="0.0000000000e+00 0.0000000000e+00 0.0000000000e+00" rpy="0.0 0.0 0.0"/>
-      <mass value="6.2308254296e-02"/>
-      <inertia ixx="1.5577063574e-05" iyy="1.5577063574e-05" izz="1.5577063574e-05" ixy="-5.4114934755e-21" iyz="-5.4114934755e-21" ixz="-5.4114934755e-21"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0000000000e+00 0.0000000000e+00 0.0000000000e+00" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/back_left_caster_ball.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Plastic,_Opaque_White"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0000000000e+00 0.0000000000e+00 0.0000000000e+00" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <!-- <mesh filename="file://$(find ${package_name})/src/meshes/back_left_caster_ball_collision.stl" scale="0.001 0.001 0.001"/> -->
-        <sphere radius="0.0254"/>
-      </geometry>
-      <xacro:if value="${'Plastic,_Opaque_White' in existing_contact_coefficients}">
-        <xacro:insert_block name="Plastic,_Opaque_White_contact_coefficients"/>
-      </xacro:if>
-      <!-- <surface>
-        <friction>
-          <ode>
-            <mu>0.001</mu>
-            <mu2>0.001</mu2>
-          </ode>
-        </friction>
-        <contact>
-          <ode>
-            <kp>1e4</kp>
-            <kd>1</kd>
-            <max_vel>0.01</max_vel>
-            <min_depth>0.001</min_depth>
-          </ode>
-        </contact>
-      </surface> -->
-
-    </collision>
-  </link>
-
-  <joint name="Ball 1_joint" type="fixed">
-    <origin xyz="0.0000000000e+00 7.2000000000e-03 0.0000000000e+00" rpy="0.0 0.0 0.0"/>
-    <parent link="back_left_caster_body_link"/>
-    <child link="back_left_caster_ball_link"/>
-
-  </joint>
-
-  <link name="left_motor_mount_link">
-    <inertial>
-      <origin xyz="-4.1333478415e-02 1.9928558359e-02 -7.2883509414e-05" rpy="0.0 0.0 0.0"/>
-      <mass value="1.2153914269e-01"/>
-      <inertia ixx="8.8380508588e-05" iyy="1.8281873579e-04" izz="1.6839144478e-04" ixy="2.9255621231e-05" iyz="-1.4058126337e-08" ixz="3.7921574709e-08"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/left_motor_mount.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Sunlu_PETG"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/left_motor_mount_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Sunlu_PETG' in existing_contact_coefficients}">
-        <xacro:insert_block name="Sunlu_PETG_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="Rigid 43_joint" type="fixed">
-    <origin xyz="6.7500000000e-01 9.0413057136e-02 -1.2634442864e-02" rpy="0.0 0.0 1.570796"/>
-    <parent link="left_side_bar_link"/>
-    <child link="left_motor_mount_link"/>
-  </joint>
-
-  <link name="left_motor_link">
-    <inertial>
-      <origin xyz="1.3748238030e-14 -3.5598752020e-18 6.2952533957e-02" rpy="0.0 0.0 0.0"/>
-      <mass value="2.5069465233e+00"/>
-      <inertia ixx="3.9004363550e-03" iyy="3.9004363549e-03" izz="9.9113800484e-04" ixy="-3.5697667045e-19" iyz="-5.6181464920e-19" ixz="-2.4238476201e-15"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/left_motor.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="file://$(find ${package_name})/src/meshes/top_tray_body.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <material name="Steel"/>
     </visual>
     <collision>
       <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/left_motor_collision.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="file://$(find ${package_name})/src/meshes/top_tray_body_collision.stl" scale="0.001 0.001 0.001"/>
       </geometry>
       <xacro:if value="${'Steel' in existing_contact_coefficients}">
         <xacro:insert_block name="Steel_contact_coefficients"/>
@@ -558,946 +94,104 @@
     </collision>
   </link>
 
-  <joint name="Rigid 46_joint" type="fixed">
-    <origin xyz="-8.8817841970e-18 1.3350000000e-01 0.0000000000e+00" rpy="1.570796 0.0 0.0"/>
-    <parent link="left_motor_mount_link"/>
-    <child link="left_motor_link"/>
+  <joint name="Rigid 12_joint" type="fixed">
+    <origin xyz="2.7079400000e-01 -3.1000000000e-04 2.4288750000e-01" rpy="0.0 0.0 0.0"/>
+    <parent link="back_bracket_body_link"/>
+    <child link="top_tray_body_link"/>
   </joint>
 
-  <link name="KFL001_inner_left_link">
+  <link name="lidar_mount_link">
     <inertial>
-      <origin xyz="4.0383024140e-08 -5.6682274176e-03 2.9471250787e-08" rpy="0.0 0.0 0.0"/>
-      <mass value="8.7966722702e-02"/>
-      <inertia ixx="1.6396925677e-05" iyy="2.3512867024e-05" izz="9.1948749027e-06" ixy="2.4093272019e-11" iyz="1.2787172975e-11" ixz="1.2735181499e-10"/>
+      <origin xyz="-3.8986155888e-03 -3.2705677352e-05 -2.1119485276e-02" rpy="0.0 0.0 0.0"/>
+      <mass value="2.2532952463e+00"/>
+      <inertia ixx="1.6540667730e-03" iyy="2.0071298562e-03" izz="2.7296145640e-03" ixy="-4.5557509837e-09" iyz="-2.1120862725e-09" ixz="-3.3205904179e-04"/>
     </inertial>
     <visual>
       <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/KFL001_inner_left.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="file://$(find ${package_name})/src/meshes/lidar_mount.stl" scale="0.001 0.001 0.001"/>
       </geometry>
-      <material name="Steel,_Paint_Finish,_Dark_Gray"/>
+      <material name="Steel"/>
     </visual>
     <collision>
       <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/KFL001_inner_left_collision.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="file://$(find ${package_name})/src/meshes/lidar_mount_collision.stl" scale="0.001 0.001 0.001"/>
       </geometry>
-      <xacro:if value="${'Steel,_Paint_Finish,_Dark_Gray' in existing_contact_coefficients}">
-        <xacro:insert_block name="Steel,_Paint_Finish,_Dark_Gray_contact_coefficients"/>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
       </xacro:if>
 
     </collision>
   </link>
 
-  <joint name="Rigid 51_joint" type="fixed">
-    <origin xyz="7.0796150000e-01 2.5400000000e-02 -1.2700000000e-02" rpy="3.141593 1.570796 0.0"/>
-    <parent link="left_side_bar_link"/>
-    <child link="KFL001_inner_left_link"/>
+  <joint name="Rigid 13_joint" type="fixed">
+    <origin xyz="-4.1977485265e-02 -3.2294547181e-05 3.9610000763e-01" rpy="0.0 0.0 -3.141593"/>
+    <parent link="back_bracket_body_link"/>
+    <child link="lidar_mount_link"/>
   </joint>
 
-  <link name="KFL001_outer_left_link">
+  <link name="rplidar_front_right_stand_link">
     <inertial>
-      <origin xyz="4.0383024140e-08 -5.6682274176e-03 2.9471250787e-08" rpy="0.0 0.0 0.0"/>
-      <mass value="8.7966722702e-02"/>
-      <inertia ixx="1.6396925677e-05" iyy="2.3512867024e-05" izz="9.1948749027e-06" ixy="2.4093272019e-11" iyz="1.2787172975e-11" ixz="1.2735181499e-10"/>
+      <origin xyz="-1.1996547398e-18 2.4999999998e-03 -1.7748891875e-14" rpy="0.0 0.0 0.0"/>
+      <mass value="3.6323995790e-03"/>
+      <inertia ixx="1.9640997065e-07" iyy="1.4444985190e-08" izz="1.9640997069e-07" ixy="-1.0894063428e-23" iyz="-1.0894048335e-23" ixz="7.7343021553e-35"/>
     </inertial>
     <visual>
       <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/KFL001_outer_left.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="file://$(find ${package_name})/src/meshes/rplidar_front_right_stand.stl" scale="0.001 0.001 0.001"/>
       </geometry>
-      <material name="Steel,_Paint_Finish,_Dark_Gray"/>
+      <material name="Steel"/>
     </visual>
     <collision>
       <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/KFL001_outer_left_collision.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="file://$(find ${package_name})/src/meshes/rplidar_front_right_stand_collision.stl" scale="0.001 0.001 0.001"/>
       </geometry>
-      <xacro:if value="${'Steel,_Paint_Finish,_Dark_Gray' in existing_contact_coefficients}">
-        <xacro:insert_block name="Steel,_Paint_Finish,_Dark_Gray_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="Rigid 52_joint" type="fixed">
-    <origin xyz="7.0796150000e-01 0.0000000000e+00 -1.2700000000e-02" rpy="0.0 -1.570796 0.0"/>
-    <parent link="left_side_bar_link"/>
-    <child link="KFL001_outer_left_link"/>
-  </joint>
-
-  <link name="left_wheel_hub_link">
-    <inertial>
-      <origin xyz="2.6455198151e-13 0.0000000000e+00 7.4444445607e-03" rpy="0.0 0.0 0.0"/>
-      <mass value="1.5581137384e-01"/>
-      <inertia ixx="3.0016291891e-05" iyy="3.0016291639e-05" izz="4.4016712943e-05" ixy="0.0000000000e+00" iyz="0.0000000000e+00" ixz="3.8381628201e-17"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0000000000e+00 0.0000000000e+00 0.0000000000e+00" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/left_wheel_hub.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Steel,_Paint_Finish,_Dark_Gray"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0000000000e+00 0.0000000000e+00 0.0000000000e+00" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/left_wheel_hub_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Steel,_Paint_Finish,_Dark_Gray' in existing_contact_coefficients}">
-        <xacro:insert_block name="Steel,_Paint_Finish,_Dark_Gray_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="left_wheel_joint" type="continuous">
-    <origin xyz="0.0000000000e+00 -4.2000000000e-02 0.0000000000e+00" rpy="-1.570796 0.0 0.0"/>
-    <parent link="KFL001_outer_left_link"/>
-    <child link="left_wheel_hub_link"/>
-
-    <axis xyz="0.0 0.0 -1.0"/>
-  </joint>
-
-  <link name="left_wheel_link">
-    <inertial>
-      <origin xyz="3.5981286627e-15 3.7222020648e-17 -1.0856422689e-16" rpy="0.0 0.0 0.0"/>
-      <mass value="2.2540658668e-01"/>
-      <inertia ixx="4.5125534085e-04" iyy="4.5125534085e-04" izz="8.7733964227e-04" ixy="9.1731635621e-18" iyz="-6.7120708991e-19" ixz="-6.1527316575e-19"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/left_wheel.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="NinjaFlex_TPU"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <!-- <mesh filename="file://$(find ${package_name})/src/meshes/left_wheel_collision.stl" scale="0.001 0.001 0.001"/> -->
-        <cylinder radius="0.0762" length="0.00254"/>
-      </geometry>
-      <xacro:if value="${'NinjaFlex_TPU' in existing_contact_coefficients}">
-        <xacro:insert_block name="NinjaFlex_TPU_contact_coefficients"/>
-      </xacro:if>
-      <!-- <surface>
-        <friction>
-          <ode>
-            <mu>100</mu>
-            <mu2>50</mu2>
-          </ode>
-        </friction>
-      </surface> -->
-
-    </collision>
-  </link>
-
-  <joint name="Rigid 48_joint" type="fixed">
-    <origin xyz="-1.7763568394e-17 0.0000000000e+00 -1.7462500000e-02" rpy="0.0 0.0 0.0"/>
-    <parent link="left_wheel_hub_link"/>
-    <child link="left_wheel_link"/>
-  </joint>
-
-  <link name="tray_connector_bottom_front_left_link">
-    <inertial>
-      <origin xyz="-3.8791583034e-03 -7.4305590854e-03 -1.6410202567e-02" rpy="0.0 0.0 0.0"/>
-      <mass value="3.2934331195e-02"/>
-      <inertia ixx="7.0483808009e-06" iyy="7.3546935678e-06" izz="5.6186777221e-06" ixy="-3.9763905256e-09" iyz="-6.9517789228e-07" ixz="-1.6861722353e-08"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector_bottom_front_left.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Sunlu_PETG"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector_bottom_front_left_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Sunlu_PETG' in existing_contact_coefficients}">
-        <xacro:insert_block name="Sunlu_PETG_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="Rigid 31_joint" type="fixed">
-    <origin xyz="-1.5028700000e-01 -1.6535000000e-01 -1.9200000000e-02" rpy="1.570796 1.570796 0.0"/>
-    <parent link="base_link"/>
-    <child link="tray_connector_bottom_front_left_link"/>
-  </joint>
-
-  <link name="tray_connector_bottom_front_right_link">
-    <inertial>
-      <origin xyz="-3.8791583034e-03 -7.4305590854e-03 1.6410202567e-02" rpy="0.0 0.0 0.0"/>
-      <mass value="3.2934331195e-02"/>
-      <inertia ixx="7.0483808009e-06" iyy="7.3546935678e-06" izz="5.6186777221e-06" ixy="-3.9763905256e-09" iyz="6.9517789228e-07" ixz="1.6861722353e-08"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector_bottom_front_right.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Sunlu_PETG"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector_bottom_front_right_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Sunlu_PETG' in existing_contact_coefficients}">
-        <xacro:insert_block name="Sunlu_PETG_contact_coefficients"/>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
       </xacro:if>
 
     </collision>
   </link>
 
   <joint name="Rigid 32_joint" type="fixed">
-    <origin xyz="-1.5028700000e-01 1.6535000000e-01 -1.9200000000e-02" rpy="1.570796 1.570796 0.0"/>
-    <parent link="base_link"/>
-    <child link="tray_connector_bottom_front_right_link"/>
-  </joint>
-
-  <link name="back_bracket_link">
-    <inertial>
-      <origin xyz="-2.9017360814e-17 1.1030453686e-02 2.0955000000e-01" rpy="0.0 0.0 0.0"/>
-      <mass value="1.2302175678e+00"/>
-      <inertia ixx="1.8154910867e-02" iyy="2.2729044252e-02" izz="4.8703999586e-03" ixy="-2.1527312780e-19" iyz="4.7704895589e-18" ixz="3.2500940961e-17"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/back_bracket.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Steel,_Paint_Finish,_Dark_Gray"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/back_bracket_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Steel,_Paint_Finish,_Dark_Gray' in existing_contact_coefficients}">
-        <xacro:insert_block name="Steel,_Paint_Finish,_Dark_Gray_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="Rigid 33_joint" type="fixed">
-    <origin xyz="-1.3368275000e-01 -1.4210854715e-16 1.5875000000e-03" rpy="0.0 0.0 1.570796"/>
-    <parent link="base_link"/>
-    <child link="back_bracket_link"/>
-  </joint>
-
-  <link name="top_tray_link">
-    <inertial>
-      <origin xyz="-3.2620593184e-03 -7.2023400928e-10 1.6451299344e-03" rpy="0.0 0.0 0.0"/>
-      <mass value="2.2069737806e+00"/>
-      <inertia ixx="2.0566487561e-02" iyy="5.0343347104e-02" izz="7.0864002040e-02" ixy="-2.0249663924e-10" iyz="1.3234143566e-11" ixz="-3.6935959782e-06"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/top_tray.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Steel,_Paint_Finish,_Dark_Gray"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/top_tray_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Steel,_Paint_Finish,_Dark_Gray' in existing_contact_coefficients}">
-        <xacro:insert_block name="Steel,_Paint_Finish,_Dark_Gray_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="Rigid 34_joint" type="fixed">
-    <origin xyz="1.4210854715e-16 -2.7158775000e-01 2.4298750000e-01" rpy="0.0 0.0 -1.570796"/>
-    <parent link="back_bracket_link"/>
-    <child link="top_tray_link"/>
-  </joint>
-
-  <link name="tray_connector_top_front_right_link">
-    <inertial>
-      <origin xyz="-1.4869135043e-15 2.1886040039e-02 -1.6447444130e-02" rpy="0.0 0.0 0.0"/>
-      <mass value="4.3730308889e-02"/>
-      <inertia ixx="1.0384246702e-05" iyy="1.4496923036e-05" izz="1.5906110184e-05" ixy="7.3035600961e-19" iyz="5.0376905903e-07" ixz="2.5842333232e-19"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector_top_front_right.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Sunlu_PETG"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector_top_front_right_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Sunlu_PETG' in existing_contact_coefficients}">
-        <xacro:insert_block name="Sunlu_PETG_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="Rigid 35_joint" type="fixed">
-    <origin xyz="-2.0915000000e-01 1.3011000000e-01 -7.1054273576e-17" rpy="-0.0 0.0 0.0"/>
-    <parent link="top_tray_link"/>
-    <child link="tray_connector_top_front_right_link"/>
-  </joint>
-
-  <link name="tray_connector_top_back_right_link">
-    <inertial>
-      <origin xyz="-1.4869135043e-15 2.1886040039e-02 -1.6447444130e-02" rpy="0.0 0.0 0.0"/>
-      <mass value="4.3730308889e-02"/>
-      <inertia ixx="1.0384246702e-05" iyy="1.4496923036e-05" izz="1.5906110184e-05" ixy="7.3035600961e-19" iyz="5.0376905903e-07" ixz="2.5842333232e-19"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector_top_back_right.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Sunlu_PETG"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector_top_back_right_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Sunlu_PETG' in existing_contact_coefficients}">
-        <xacro:insert_block name="Sunlu_PETG_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="Rigid 36_joint" type="fixed">
-    <origin xyz="1.9312500000e-01 1.3042000000e-01 0.0000000000e+00" rpy="-0.0 0.0 0.0"/>
-    <parent link="top_tray_link"/>
-    <child link="tray_connector_top_back_right_link"/>
-  </joint>
-
-  <link name="tray_connector_top_front_left_link">
-    <inertial>
-      <origin xyz="-1.5029018216e-15 2.1886040039e-02 1.6447444130e-02" rpy="0.0 0.0 0.0"/>
-      <mass value="4.3730308889e-02"/>
-      <inertia ixx="1.0384246702e-05" iyy="1.4496923036e-05" izz="1.5906110184e-05" ixy="7.0107037728e-19" iyz="-5.0376905903e-07" ixz="-2.2098077484e-19"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector_top_front_left.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Sunlu_PETG"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector_top_front_left_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Sunlu_PETG' in existing_contact_coefficients}">
-        <xacro:insert_block name="Sunlu_PETG_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="Rigid 37_joint" type="fixed">
-    <origin xyz="-2.0915000000e-01 -1.3011000000e-01 -7.1054273576e-17" rpy="3.141593 0.0 0.0"/>
-    <parent link="top_tray_link"/>
-    <child link="tray_connector_top_front_left_link"/>
-  </joint>
-
-  <link name="tray_connector_top_back_left_link">
-    <inertial>
-      <origin xyz="-1.5029018216e-15 2.1886040039e-02 1.6447444130e-02" rpy="0.0 0.0 0.0"/>
-      <mass value="4.3730308889e-02"/>
-      <inertia ixx="1.0384246702e-05" iyy="1.4496923036e-05" izz="1.5906110184e-05" ixy="7.0107037728e-19" iyz="-5.0376905903e-07" ixz="-2.2098077484e-19"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector_top_back_left.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Sunlu_PETG"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector_top_back_left_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Sunlu_PETG' in existing_contact_coefficients}">
-        <xacro:insert_block name="Sunlu_PETG_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="Rigid 38_joint" type="fixed">
-    <origin xyz="1.9312500000e-01 -1.3042000000e-01 0.0000000000e+00" rpy="3.141593 0.0 0.0"/>
-    <parent link="top_tray_link"/>
-    <child link="tray_connector_top_back_left_link"/>
-  </joint>
-
-  <link name="lidar_mount v8_link">
-    <inertial>
-      <origin xyz="-3.8986155888e-03 -3.2705677352e-05 -2.1119485276e-02" rpy="0.0 0.0 0.0"/>
-      <mass value="3.5306409592e-01"/>
-      <inertia ixx="2.5917224596e-04" iyy="3.1449295836e-04" izz="4.2769756862e-04" ixy="-7.1383104586e-10" iyz="-3.3093835863e-10" ixz="-5.2029633300e-05"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/lidar_mount v8.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Sunlu_PETG"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/lidar_mount v8_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Sunlu_PETG' in existing_contact_coefficients}">
-        <xacro:insert_block name="Sunlu_PETG_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="Rigid 56_joint" type="fixed">
-    <origin xyz="-3.2294547136e-05 4.1183735265e-02 3.9610000000e-01" rpy="0.0 0.0 1.570796"/>
-    <parent link="back_bracket_link"/>
-    <child link="lidar_mount v8_link"/>
-  </joint>
-
-  <link name="lidar_stand_1_link">
-    <inertial>
-      <origin xyz="-1.1996547398e-18 2.4999999998e-03 -1.7748891875e-14" rpy="0.0 0.0 0.0"/>
-      <mass value="4.4051521008e-04"/>
-      <inertia ixx="2.3819400262e-08" iyy="1.7517994778e-09" izz="2.3819400267e-08" ixy="-1.3211653992e-24" iyz="-1.3211635688e-24" ixz="9.3796887285e-36"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/lidar_stand_1.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Plastic,_Opaque_Black"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/lidar_stand_1_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Plastic,_Opaque_Black' in existing_contact_coefficients}">
-        <xacro:insert_block name="Plastic,_Opaque_Black_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="Rigid 57_joint" type="fixed">
-    <origin xyz="-2.8000000000e-02 -2.8000000000e-02 8.0000000000e-03" rpy="1.570796 0.0 0.0"/>
-    <parent link="lidar_mount v8_link"/>
-    <child link="lidar_stand_1_link"/>
+    <origin xyz="-2.8000000000e-02 2.8000000000e-02 8.0000000000e-03" rpy="1.570796 0.0 0.0"/>
+    <parent link="lidar_mount_link"/>
+    <child link="rplidar_front_right_stand_link"/>
   </joint>
 
   <link name="lidar_base_link">
     <inertial>
       <origin xyz="6.0653189810e-03 -3.6930637350e-03 2.8877454929e-08" rpy="0.0 0.0 0.0"/>
-      <mass value="1.6134071852e-02"/>
-      <inertia ixx="5.4400286912e-06" iyy="1.4329079093e-05" izz="9.2743476460e-06" ixy="-3.6836117638e-07" iyz="6.6648844346e-12" ixz="1.3005581017e-10"/>
+      <mass value="1.3303830256e-01"/>
+      <inertia ixx="4.4857379439e-05" iyy="1.1815469630e-04" izz="7.6474400232e-05" ixy="-3.0374319691e-06" iyz="5.4957292869e-11" ixz="1.0724139809e-09"/>
     </inertial>
     <visual>
       <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
       <geometry>
         <mesh filename="file://$(find ${package_name})/src/meshes/lidar_base.stl" scale="0.001 0.001 0.001"/>
       </geometry>
-      <material name="Plastic,_Opaque_Black"/>
+      <material name="Steel"/>
     </visual>
     <collision>
       <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
       <geometry>
         <mesh filename="file://$(find ${package_name})/src/meshes/lidar_base_collision.stl" scale="0.001 0.001 0.001"/>
       </geometry>
-      <xacro:if value="${'Plastic,_Opaque_Black' in existing_contact_coefficients}">
-        <xacro:insert_block name="Plastic,_Opaque_Black_contact_coefficients"/>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
       </xacro:if>
 
     </collision>
   </link>
 
-  <joint name="Rigid 24_joint" type="fixed">
-    <origin xyz="2.8000000000e-02 1.9000000000e-02 -2.8000000000e-02" rpy="0.0 0.0 0.0"/>
-    <parent link="lidar_stand_1_link"/>
+  <joint name="lidar_rigid_7_joint" type="fixed">
+    <origin xyz="2.8000000000e-02 1.9000000000e-02 2.8000000000e-02" rpy="0.0 0.0 -0.0"/>
+    <parent link="rplidar_front_right_stand_link"/>
     <child link="lidar_base_link"/>
   </joint>
-
-  <link name="head-base_link">
-    <inertial>
-      <origin xyz="3.0236740066e-06 -5.0639401564e-04 3.0444641448e-05" rpy="0.0 0.0 0.0"/>
-      <mass value="1.1073524887e-02"/>
-      <inertia ixx="3.8349742618e-06" iyy="7.5803861544e-06" izz="3.9842355266e-06" ixy="-4.5071274870e-09" iyz="3.2949336907e-10" ixz="7.3765516317e-09"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/head-base.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Plastic,_Opaque_Black"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/head-base_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Plastic,_Opaque_Black' in existing_contact_coefficients}">
-        <xacro:insert_block name="Plastic,_Opaque_Black_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="lidar_rigid_4_joint" type="fixed">
-    <origin xyz="-4.2632564146e-16 3.0000000000e-03 7.1054273576e-17" rpy="-0.0 0.450629 0.0"/>
-    <parent link="lidar_base_link"/>
-    <child link="head-base_link"/>
-  </joint>
-
-  <link name="head_link">
-    <inertial>
-      <origin xyz="-1.2986229549e-04 5.1928692714e-03 6.0821389538e-04" rpy="0.0 0.0 0.0"/>
-      <mass value="6.4401585534e-03"/>
-      <inertia ixx="2.9679839941e-06" iyy="5.3288698914e-06" izz="2.8694560620e-06" ixy="3.6992994131e-09" iyz="-2.4097025409e-08" ixz="-2.4833443649e-08"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/head.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Plastic,_Opaque_Black"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/head_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Plastic,_Opaque_Black' in existing_contact_coefficients}">
-        <xacro:insert_block name="Plastic,_Opaque_Black_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="lidar_rigid_3_joint" type="fixed">
-    <origin xyz="9.3898222531e-14 2.1900000000e-02 1.7995382962e-13" rpy="3.141593 -1.570796 0.0"/>
-    <parent link="head-base_link"/>
-    <child link="head_link"/>
-  </joint>
-
-  <link name="detector_link">
-    <inertial>
-      <origin xyz="-6.1322444182e-14 2.1116544140e-17 -1.8682302135e-03" rpy="0.0 0.0 0.0"/>
-      <mass value="1.1011513472e-03"/>
-      <inertia ixx="2.5139602341e-08" iyy="2.5139602216e-08" izz="2.6510476653e-08" ixy="1.9024781750e-22" iyz="1.7323008184e-22" ixz="-1.4386170891e-19"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/detector.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Plastic,_Opaque_Black"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/detector_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Plastic,_Opaque_Black' in existing_contact_coefficients}">
-        <xacro:insert_block name="Plastic,_Opaque_Black_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="lidar_rigid_1_joint" type="fixed">
-    <origin xyz="1.6953953873e-02 9.9000000000e-03 -1.1284053040e-02" rpy="-3.139429 0.000448 -1.774853"/>
-    <parent link="head_link"/>
-    <child link="detector_link"/>
-  </joint>
-
-  <link name="laser_link">
-    <inertial>
-      <origin xyz="-4.8382569165e-13 7.7107207817e-15 9.6812545508e-03" rpy="0.0 0.0 0.0"/>
-      <mass value="5.5754479134e-04"/>
-      <inertia ixx="2.1427405443e-08" iyy="2.1256690994e-08" izz="3.1861793912e-09" ixy="-1.9817501790e-24" iyz="2.9798624398e-20" ixz="-7.8537312533e-19"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/laser.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Plastic,_Opaque_Black"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/laser_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Plastic,_Opaque_Black' in existing_contact_coefficients}">
-        <xacro:insert_block name="Plastic,_Opaque_Black_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="lidar_rigid_2_joint" type="fixed">
-    <origin xyz="-2.5014004417e-02 8.9000000000e-03 5.9109714135e-03" rpy="-3.044779 -0.0928 -0.808842"/>
-    <parent link="head_link"/>
-    <child link="laser_link"/>
-  </joint>
-
-  <link name="detector-mount_link">
-    <inertial>
-      <origin xyz="-1.5988634874e-02 8.4646345618e-03 -2.0958927371e-02" rpy="0.0 0.0 0.0"/>
-      <mass value="1.1772049161e-03"/>
-      <inertia ixx="8.9132043555e-08" iyy="9.5974730497e-08" izz="7.4256146986e-08" ixy="-4.3022355594e-10" iyz="-3.1007582220e-09" ixz="1.6413309024e-08"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/detector-mount.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Plastic,_Opaque_Black"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/detector-mount_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Plastic,_Opaque_Black' in existing_contact_coefficients}">
-        <xacro:insert_block name="Plastic,_Opaque_Black_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="lidar_rigid 22_joint" type="fixed">
-    <origin xyz="-7.1411403551e-05 1.8900000000e-02 1.7836106810e-04" rpy="-0.0 0.002209 3.141593"/>
-    <parent link="head_link"/>
-    <child link="detector-mount_link"/>
-  </joint>
-
-  <link name="laser-mount_link">
-    <inertial>
-      <origin xyz="2.0867862957e-02 8.4101438815e-03 -2.1474128696e-02" rpy="0.0 0.0 0.0"/>
-      <mass value="6.7387345338e-04"/>
-      <inertia ixx="3.4542360205e-08" iyy="3.1345170671e-08" izz="2.2374362280e-08" ixy="-2.8016454828e-11" iyz="-1.7809676357e-09" ixz="-7.6027571365e-09"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/laser-mount.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Plastic,_Opaque_Black"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/laser-mount_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Plastic,_Opaque_Black' in existing_contact_coefficients}">
-        <xacro:insert_block name="Plastic,_Opaque_Black_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="lidar_rigid 23_joint" type="fixed">
-    <origin xyz="-1.7910117833e-13 1.7900000000e-02 -9.2352792080e-14" rpy="-0.0 -0.00562 3.141593"/>
-    <parent link="head_link"/>
-    <child link="laser-mount_link"/>
-  </joint>
-
-  <link name="rubber_link">
-    <inertial>
-      <origin xyz="6.1295588513e-03 -2.0890486122e-12 1.9972568928e-14" rpy="0.0 0.0 0.0"/>
-      <mass value="7.2706346918e-04"/>
-      <inertia ixx="4.1724473420e-07" iyy="6.1976111255e-07" izz="1.0366423150e-06" ixy="4.2798445680e-17" iyz="-4.8164405827e-20" ixz="-3.7205626797e-19"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/rubber.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Plastic,_Opaque_Black"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/rubber_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Plastic,_Opaque_Black' in existing_contact_coefficients}">
-        <xacro:insert_block name="Plastic,_Opaque_Black_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="lidar_rigid_5_joint" type="fixed">
-    <origin xyz="-5.2189363942e-14 1.8599540880e-04 1.0921930027e-13" rpy="1.570796 -0.450629 -0.0"/>
-    <parent link="head-base_link"/>
-    <child link="rubber_link"/>
-  </joint>
-
-  <link name="wheel_link">
-    <inertial>
-      <origin xyz="-6.3091134006e-18 1.9130460564e-03 1.7523404742e-13" rpy="0.0 0.0 0.0"/>
-      <mass value="6.7009879349e-04"/>
-      <inertia ixx="1.4049620690e-08" iyy="2.6118576269e-08" izz="1.4049620287e-08" ixy="1.8335467164e-23" iyz="2.8831792912e-19" ixz="5.2846615971e-23"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/wheel.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Plastic,_Opaque_Black"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/wheel_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Plastic,_Opaque_Black' in existing_contact_coefficients}">
-        <xacro:insert_block name="Plastic,_Opaque_Black_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="lidar_rigid 6_joint" type="fixed">
-    <origin xyz="4.5500000000e-02 -3.8804896796e-16 2.1859954088e-03" rpy="-1.570796 -0.0 -1.695218"/>
-    <parent link="rubber_link"/>
-    <child link="wheel_link"/>
-  </joint>
-
-  <link name="motherboard_link">
-    <inertial>
-      <origin xyz="2.6924431031e-03 5.0000000000e-04 2.0453836347e-14" rpy="0.0 0.0 0.0"/>
-      <mass value="2.6721678601e-03"/>
-      <inertia ixx="6.2487755619e-07" iyy="1.2351958794e-06" izz="6.1076368456e-07" ixy="3.2258389528e-20" iyz="2.8242288508e-20" ixz="1.3789495991e-18"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/motherboard.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Plastic,_Opaque_Black"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/motherboard_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Plastic,_Opaque_Black' in existing_contact_coefficients}">
-        <xacro:insert_block name="Plastic,_Opaque_Black_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="lidar_rigid 11_joint" type="fixed">
-    <origin xyz="-2.8421709430e-16 -1.0000000000e-02 3.5527136788e-17" rpy="0.0 -0.0 0.0"/>
-    <parent link="lidar_base_link"/>
-    <child link="motherboard_link"/>
-  </joint>
-
-  <link name="connector-1_25-4pin_link">
-    <inertial>
-      <origin xyz="-1.0425199562e-04 3.1378716893e-04 -7.5465054966e-04" rpy="0.0 0.0 0.0"/>
-      <mass value="5.7734841085e-05"/>
-      <inertia ixx="1.3521489607e-10" iyy="5.8861442063e-10" izz="5.7894432404e-10" ixy="8.4042447075e-13" iyz="-1.4848209334e-11" ixz="2.1214942700e-12"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/connector-1_25-4pin.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Plastic,_Opaque_Black"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/connector-1_25-4pin_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Plastic,_Opaque_Black' in existing_contact_coefficients}">
-        <xacro:insert_block name="Plastic,_Opaque_Black_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="lidar_rigid 12_joint" type="fixed">
-    <origin xyz="2.2200000000e-02 -1.8500000000e-03 -1.2500000000e-04" rpy="3.141593 -1.570796 0.0"/>
-    <parent link="motherboard_link"/>
-    <child link="connector-1_25-4pin_link"/>
-  </joint>
-
-  <link name="bottom-lid_link">
-    <inertial>
-      <origin xyz="3.9584391443e-03 1.4993179865e-03 1.2918644478e-06" rpy="0.0 0.0 0.0"/>
-      <mass value="3.7125662986e-03"/>
-      <inertia ixx="1.2883641455e-06" iyy="2.3501937002e-06" izz="1.0989623376e-06" ixy="-5.1895286998e-08" iyz="-8.3043695222e-12" ixz="-7.3096091660e-11"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/bottom-lid.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Plastic,_Opaque_Black"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/bottom-lid_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Plastic,_Opaque_Black' in existing_contact_coefficients}">
-        <xacro:insert_block name="Plastic,_Opaque_Black_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="lidar_rigid 13_joint" type="fixed">
-    <origin xyz="2.8421709430e-16 -1.0000000000e-03 5.9847959921e-19" rpy="-0.0 0.0 -0.0"/>
-    <parent link="motherboard_link"/>
-    <child link="bottom-lid_link"/>
-  </joint>
-
-  <link name="motor_link">
-    <inertial>
-      <origin xyz="-4.0808338500e-10 8.3194549842e-03 1.5137303097e-09" rpy="0.0 0.0 0.0"/>
-      <mass value="1.4054321197e-02"/>
-      <inertia ixx="1.2784201901e-06" iyy="1.7499555021e-06" izz="1.2978019157e-06" ixy="-4.3841202442e-14" iyz="2.0542715492e-13" ixz="1.5991646635e-13"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/motor.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Plastic,_Opaque_Black"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/motor_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Plastic,_Opaque_Black' in existing_contact_coefficients}">
-        <xacro:insert_block name="Plastic,_Opaque_Black_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="lidar_rigid 14_joint" type="fixed">
-    <origin xyz="4.5500000000e-02 -1.9500000000e-02 1.0658141036e-16" rpy="-0.0 -1.570796 0.0"/>
-    <parent link="lidar_base_link"/>
-    <child link="motor_link"/>
-  </joint>
-
-  <link name="motor-board_link">
-    <inertial>
-      <origin xyz="1.0955152610e-17 8.0000000000e-04 -2.2786717429e-14" rpy="0.0 0.0 0.0"/>
-      <mass value="1.1577372114e-03"/>
-      <inertia ixx="7.8412335338e-08" iyy="1.5633070286e-07" izz="7.8412335400e-08" ixy="7.5042194680e-24" iyz="4.7561954375e-24" ixz="2.1138646389e-22"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/motor-board.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Plastic,_Opaque_Black"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/motor-board_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Plastic,_Opaque_Black' in existing_contact_coefficients}">
-        <xacro:insert_block name="Plastic,_Opaque_Black_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="lidar_rigid 15_joint" type="fixed">
-    <origin xyz="7.0833096333e-17 -3.6000000000e-03 1.4210854715e-16" rpy="-0.0 0.433602 -0.0"/>
-    <parent link="motor_link"/>
-    <child link="motor-board_link"/>
-  </joint>
-
-  <link name="connector-1_25-3pin_link">
-    <inertial>
-      <origin xyz="4.3690180884e-06 -3.2435036237e-04 -1.8756943939e-04" rpy="0.0 0.0 0.0"/>
-      <mass value="5.3137134089e-05"/>
-      <inertia ixx="1.1590901744e-10" iyy="3.5938576120e-10" izz="3.8109756688e-10" ixy="-7.5300239512e-14" iyz="9.0056663483e-12" ixz="3.1150609540e-13"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/connector-1_25-3pin.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Plastic,_Opaque_Black"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/connector-1_25-3pin_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Plastic,_Opaque_Black' in existing_contact_coefficients}">
-        <xacro:insert_block name="Plastic,_Opaque_Black_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
-
-  <joint name="lidar_rigid 16_joint" type="fixed">
-    <origin xyz="-5.5807210431e-03 -1.7000000000e-03 1.1190931832e-02" rpy="1.570796 -0.433602 0.0"/>
-    <parent link="motor-board_link"/>
-    <child link="connector-1_25-3pin_link"/>
-  </joint>
-
-  <link name="lidar_stand_2_link">
-    <inertial>
-      <origin xyz="-1.1996547398e-18 2.4999999998e-03 -1.7748891875e-14" rpy="0.0 0.0 0.0"/>
-      <mass value="4.4051521008e-04"/>
-      <inertia ixx="2.3819400262e-08" iyy="1.7517994778e-09" izz="2.3819400267e-08" ixy="-1.3211653992e-24" iyz="-1.3211635688e-24" ixz="9.3796887285e-36"/>
-    </inertial>
-    <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/lidar_stand_2.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <material name="Plastic,_Opaque_Black"/>
-    </visual>
-    <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
-      <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/lidar_stand_2_collision.stl" scale="0.001 0.001 0.001"/>
-      </geometry>
-      <xacro:if value="${'Plastic,_Opaque_Black' in existing_contact_coefficients}">
-        <xacro:insert_block name="Plastic,_Opaque_Black_contact_coefficients"/>
-      </xacro:if>
-
-    </collision>
-  </link>
 
   <link name="lidar_dummy_link">
     <inertial>
@@ -1513,72 +207,1099 @@
     <child link="lidar_dummy_link"/>
   </joint>
 
+  <link name="bottom-lid_link">
+    <inertial>
+      <origin xyz="3.9584391443e-03 1.4993179865e-03 1.2918644478e-06" rpy="0.0 0.0 0.0"/>
+      <mass value="3.0613072945e-02"/>
+      <inertia ixx="1.0623590906e-05" iyy="1.9379223264e-05" izz="9.0618217960e-06" ixy="-4.2791807031e-07" iyz="-6.8476156249e-11" ixz="-6.0273562976e-10"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/bottom-lid.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/bottom-lid_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="lidar_rigid_1_joint" type="fixed">
+    <origin xyz="0.0000000000e+00 -1.1000000000e-02 1.3444106939e-18" rpy="-0.0 0.0 0.0"/>
+    <parent link="lidar_base_link"/>
+    <child link="bottom-lid_link"/>
+  </joint>
+
+  <link name="motherboard_link">
+    <inertial>
+      <origin xyz="2.6924431031e-03 5.0000000000e-04 2.0453836347e-14" rpy="0.0 0.0 0.0"/>
+      <mass value="2.2034157250e-02"/>
+      <inertia ixx="5.1526143026e-06" iyy="1.0185176107e-05" izz="5.0362341636e-06" ixy="2.6598819777e-19" iyz="2.3288021511e-19" ixz="1.1370540286e-17"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/motherboard.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/motherboard_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="lidar_rigid_2_joint" type="fixed">
+    <origin xyz="-1.0658141036e-16 1.0000000000e-03 0.0000000000e+00" rpy="0.0 -0.0 0.0"/>
+    <parent link="bottom-lid_link"/>
+    <child link="motherboard_link"/>
+  </joint>
+
+  <link name="motor_link">
+    <inertial>
+      <origin xyz="-4.0808338500e-10 8.3194549842e-03 1.5137303097e-09" rpy="0.0 0.0 0.0"/>
+      <mass value="1.1588909810e-01"/>
+      <inertia ixx="1.0541595055e-05" iyy="1.4429780138e-05" izz="1.0701412855e-05" ixy="-3.6150571341e-13" iyz="1.6939108888e-12" ixz="1.3186389295e-12"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/motor.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/motor_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="lidar_rigid_3_joint" type="fixed">
+    <origin xyz="4.5500000000e-02 -1.9500000000e-02 2.3852447795e-18" rpy="-0.0 -1.570796 0.0"/>
+    <parent link="lidar_base_link"/>
+    <child link="motor_link"/>
+  </joint>
+
+  <link name="motor-board_link">
+    <inertial>
+      <origin xyz="1.0955152610e-17 8.0000000000e-04 -2.2786717429e-14" rpy="0.0 0.0 0.0"/>
+      <mass value="9.5464675522e-03"/>
+      <inertia ixx="6.4657230295e-07" iyy="1.2890714469e-06" izz="6.4657230345e-07" ixy="6.1878280277e-23" iyz="3.9218628345e-23" ixz="1.7430501487e-21"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/motor-board.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/motor-board_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="lidar_rigid_4_joint" type="fixed">
+    <origin xyz="1.7000290065e-18 -3.6000000000e-03 3.5527136788e-17" rpy="-0.0 0.433602 -0.0"/>
+    <parent link="motor_link"/>
+    <child link="motor-board_link"/>
+  </joint>
+
+  <link name="rplidar_back_left_stand_link">
+    <inertial>
+      <origin xyz="-1.1996547398e-18 2.4999999998e-03 -1.7748891875e-14" rpy="0.0 0.0 0.0"/>
+      <mass value="3.6323995790e-03"/>
+      <inertia ixx="1.9640997065e-07" iyy="1.4444985190e-08" izz="1.9640997069e-07" ixy="-1.0894063428e-23" iyz="-1.0894048335e-23" ixz="7.7343021553e-35"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/rplidar_back_left_stand.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/rplidar_back_left_stand_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="lidar_rigid_5_joint" type="fixed">
+    <origin xyz="4.2000000000e-02 -1.9000000000e-02 2.0000000000e-02" rpy="0.0 0.0 0.0"/>
+    <parent link="lidar_base_link"/>
+    <child link="rplidar_back_left_stand_link"/>
+  </joint>
+
+  <link name="rplidar_front_left_stand_link">
+    <inertial>
+      <origin xyz="-1.1996547398e-18 2.4999999998e-03 -1.7748891875e-14" rpy="0.0 0.0 0.0"/>
+      <mass value="3.6323995790e-03"/>
+      <inertia ixx="1.9640997065e-07" iyy="1.4444985190e-08" izz="1.9640997069e-07" ixy="-1.0894063428e-23" iyz="-1.0894048335e-23" ixz="7.7343021553e-35"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/rplidar_front_left_stand.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/rplidar_front_left_stand_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="lidar_rigid_6_joint" type="fixed">
+    <origin xyz="-2.8000000000e-02 -1.9000000000e-02 2.8000000000e-02" rpy="0.0 0.0 -0.0"/>
+    <parent link="lidar_base_link"/>
+    <child link="rplidar_front_left_stand_link"/>
+  </joint>
+
+  <link name="rplidar_back_right_stand_link">
+    <inertial>
+      <origin xyz="-1.1996547398e-18 2.4999999998e-03 -1.7748891875e-14" rpy="0.0 0.0 0.0"/>
+      <mass value="3.6323995790e-03"/>
+      <inertia ixx="1.9640997065e-07" iyy="1.4444985190e-08" izz="1.9640997069e-07" ixy="-1.0894063428e-23" iyz="-1.0894048335e-23" ixz="7.7343021553e-35"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/rplidar_back_right_stand.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/rplidar_back_right_stand_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="lidar_rigid_8_joint" type="fixed">
+    <origin xyz="4.2000000000e-02 -1.9000000000e-02 -2.0000000000e-02" rpy="0.0 0.0 0.0"/>
+    <parent link="lidar_base_link"/>
+    <child link="rplidar_back_right_stand_link"/>
+  </joint>
+
+  <link name="head-base_link">
+    <inertial>
+      <origin xyz="3.0236740066e-06 -5.0639401564e-04 3.0444641448e-05" rpy="0.0 0.0 0.0"/>
+      <mass value="9.1310052904e-02"/>
+      <inertia ixx="3.1622424323e-05" iyy="6.2506335412e-05" izz="3.2853202609e-05" ixy="-3.7164864257e-08" iyz="2.7169358689e-09" ixz="6.0825557047e-08"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/head-base.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/head-base_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="lidar_rigid_9_joint" type="fixed">
+    <origin xyz="-5.6843418861e-16 3.0000000000e-03 -3.7296554734e-19" rpy="-0.0 0.450629 0.0"/>
+    <parent link="lidar_base_link"/>
+    <child link="head-base_link"/>
+  </joint>
+
+  <link name="head_link">
+    <inertial>
+      <origin xyz="-1.2986229549e-04 5.1928692714e-03 6.0821389538e-04" rpy="0.0 0.0 0.0"/>
+      <mass value="5.3104248576e-02"/>
+      <inertia ixx="2.4473397431e-05" iyy="4.3940786395e-05" izz="2.3660955973e-05" ixy="3.0503676883e-08" iyz="-1.9869921162e-07" ixz="-2.0477156790e-07"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/head.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/head_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="lidar_rigid_12_joint" type="fixed">
+    <origin xyz="9.4022567509e-14 2.1900000000e-02 1.8011370173e-13" rpy="3.141593 -1.570796 0.0"/>
+    <parent link="head-base_link"/>
+    <child link="head_link"/>
+  </joint>
+
+  <link name="laser_link">
+    <inertial>
+      <origin xyz="-4.8382569165e-13 7.7107207817e-15 9.6812545508e-03" rpy="0.0 0.0 0.0"/>
+      <mass value="4.5974019034e-03"/>
+      <inertia ixx="1.7668606379e-07" iyy="1.7527838687e-07" izz="2.6272592669e-08" ixy="-1.6341112295e-23" iyz="2.4571344698e-19" ixz="-6.4760283969e-18"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/laser.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/laser_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="lidar_rigid_13_joint" type="fixed">
+    <origin xyz="-2.5014004417e-02 8.9000000000e-03 5.9109714135e-03" rpy="-3.044779 -0.0928 -0.808842"/>
+    <parent link="head_link"/>
+    <child link="laser_link"/>
+  </joint>
+
+  <link name="detector_link">
+    <inertial>
+      <origin xyz="-6.1322444182e-14 2.1116544140e-17 -1.8682302135e-03" rpy="0.0 0.0 0.0"/>
+      <mass value="9.0798719281e-03"/>
+      <inertia ixx="2.0729609074e-07" iyy="2.0729608970e-07" izz="2.1860004383e-07" ixy="1.5687451338e-21" iyz="1.4284203177e-21" ixz="-1.1862546376e-18"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/detector.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/detector_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="lidar_rigid_14_joint" type="fixed">
+    <origin xyz="1.6953953873e-02 9.9000000000e-03 -1.1284053040e-02" rpy="-3.139429 0.000448 -1.774853"/>
+    <parent link="head_link"/>
+    <child link="detector_link"/>
+  </joint>
+
+  <link name="detector-mount_link">
+    <inertial>
+      <origin xyz="-1.5988634874e-02 8.4646345618e-03 -2.0958927371e-02" rpy="0.0 0.0 0.0"/>
+      <mass value="9.7069943190e-03"/>
+      <inertia ixx="7.3496485494e-07" iyy="7.9138827143e-07" izz="6.1230121201e-07" ixy="-3.5475366745e-09" iyz="-2.5568226936e-08" ixz="1.3534083596e-07"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/detector-mount.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/detector-mount_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="lidar_rigid_15_joint" type="fixed">
+    <origin xyz="-1.8604623395e-05 1.8156462435e-02 -8.0993391388e-05" rpy="0.017453 0.0 3.141593"/>
+    <parent link="head_link"/>
+    <child link="detector-mount_link"/>
+  </joint>
+
+  <link name="laser-mount_link">
+    <inertial>
+      <origin xyz="2.0867862957e-02 8.4101438815e-03 -2.1474128696e-02" rpy="0.0 0.0 0.0"/>
+      <mass value="5.5566245893e-03"/>
+      <inertia ixx="2.8482933572e-07" iyy="2.5846595564e-07" izz="1.8449447888e-07" ixy="-2.3101803614e-10" iyz="-1.4685499937e-08" ixz="-6.2690802019e-08"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/laser-mount.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/laser-mount_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="lidar_rigid_16_joint" type="fixed">
+    <origin xyz="6.9619711585e-04 1.8195811346e-02 -3.1855347441e-04" rpy="-0.0 0.0 3.141593"/>
+    <parent link="head_link"/>
+    <child link="laser-mount_link"/>
+  </joint>
+
+  <link name="wheel_link">
+    <inertial>
+      <origin xyz="-6.3091134006e-18 1.9130460564e-03 1.7523404742e-13" rpy="0.0 0.0 0.0"/>
+      <mass value="5.5254995052e-03"/>
+      <inertia ixx="1.1585033868e-07" iyy="2.1536851230e-07" izz="1.1585033535e-07" ixy="1.5119056432e-22" iyz="2.3774114954e-18" ixz="4.3576253716e-22"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/wheel.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/wheel_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="lidar_rigid_10_joint" type="fixed">
+    <origin xyz="4.5500000000e-02 1.0000000000e-03 1.7217130499e-18" rpy="-3.141593 1.446375 -3.141593"/>
+    <parent link="lidar_base_link"/>
+    <child link="wheel_link"/>
+  </joint>
+
+  <link name="rubber_link">
+    <inertial>
+      <origin xyz="6.1295588513e-03 -2.0890486122e-12 1.9972568928e-14" rpy="0.0 0.0 0.0"/>
+      <mass value="5.9952187322e-03"/>
+      <inertia ixx="3.4405159280e-06" iyy="5.1104251402e-06" izz="8.5479434588e-06" ixy="3.5290735146e-16" iyz="-3.9715397662e-19" ixz="-3.0679009491e-18"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/rubber.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/rubber_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="lidar_rigid_11_joint" type="fixed">
+    <origin xyz="5.6465854214e-03 2.1859954088e-03 -4.5148267664e-02" rpy="-1.570796 -1.446375 3.141593"/>
+    <parent link="wheel_link"/>
+    <child link="rubber_link"/>
+  </joint>
+
+  <link name="bottom_tray_connector_link">
+    <inertial>
+      <origin xyz="-3.8791583034e-03 -7.4305590854e-03 1.6410202567e-02" rpy="0.0 0.0 0.0"/>
+      <mass value="2.1019065031e-01"/>
+      <inertia ixx="4.4983568526e-05" iyy="4.6938491469e-05" izz="3.5859040747e-05" ixy="-2.5377776932e-08" iyz="4.4367044345e-06" ixz="1.0761343128e-07"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/bottom_tray_connector.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/bottom_tray_connector_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="Rigid 28_joint" type="fixed">
+    <origin xyz="1.5028700000e-01 -1.6545000000e-01 -1.9200000000e-02" rpy="-1.570796 1.570796 0.0"/>
+    <parent link="base_link"/>
+    <child link="bottom_tray_connector_link"/>
+  </joint>
+
+  <link name="tray_connector (1)_link">
+    <inertial>
+      <origin xyz="-1.5029018216e-15 2.1886040039e-02 1.6447444130e-02" rpy="0.0 0.0 0.0"/>
+      <mass value="2.7909180876e-01"/>
+      <inertia ixx="6.6273444402e-05" iyy="9.2521012873e-05" izz="1.0151460565e-04" ixy="4.4743109444e-18" iyz="-3.2151114743e-06" ixz="-1.4103244573e-18"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector (1).stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector (1)_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="Rigid 29_joint" type="fixed">
+    <origin xyz="-2.6560000000e-01 -1.3011000000e-01 0.0000000000e+00" rpy="3.141593 0.0 0.0"/>
+    <parent link="base_link"/>
+    <child link="tray_connector (1)_link"/>
+  </joint>
+
+  <link name="side_bar_link">
+    <inertial>
+      <origin xyz="3.0763040397e-01 1.2700000000e-02 1.1755635473e-01" rpy="0.0 0.0 0.0"/>
+      <mass value="1.7403797796e+00"/>
+      <inertia ixx="2.2665179697e-02" iyy="1.0409873687e-01" izz="8.1763763033e-02" ixy="1.9949319974e-17" iyz="-4.3368086899e-18" ixz="1.0732264907e-02"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/side_bar.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/side_bar_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="Rigid 6_joint" type="fixed">
+    <origin xyz="-1.7183750000e-01 3.0340000000e-02 5.0900000000e-02" rpy="3.141593 0.0 -0.0"/>
+    <parent link="tray_connector (1)_link"/>
+    <child link="side_bar_link"/>
+  </joint>
+
+  <link name="tray_connector (1) (1) (2)_link">
+    <inertial>
+      <origin xyz="-1.5029018216e-15 2.1886040039e-02 1.6447444130e-02" rpy="0.0 0.0 0.0"/>
+      <mass value="2.7909180876e-01"/>
+      <inertia ixx="6.6273444402e-05" iyy="9.2521012873e-05" izz="1.0151460565e-04" ixy="4.4743109444e-18" iyz="-3.2151114743e-06" ixz="-1.4103244573e-18"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector (1) (1) (2).stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector (1) (1) (2)_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="Rigid 7_joint" type="fixed">
+    <origin xyz="1.0783250000e-01 3.0650000000e-02 2.9537500000e-01" rpy="3.141593 0.0 0.0"/>
+    <parent link="side_bar_link"/>
+    <child link="tray_connector (1) (1) (2)_link"/>
+  </joint>
+
+  <link name="tray_connector (1) (1)_link">
+    <inertial>
+      <origin xyz="-1.5029018216e-15 2.1886040039e-02 1.6447444130e-02" rpy="0.0 0.0 0.0"/>
+      <mass value="2.7909180876e-01"/>
+      <inertia ixx="6.6273444402e-05" iyy="9.2521012873e-05" izz="1.0151460565e-04" ixy="4.4743109444e-18" iyz="-3.2151114743e-06" ixz="-1.4103244573e-18"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector (1) (1).stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector (1) (1)_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="Rigid 8_joint" type="fixed">
+    <origin xyz="5.0868250000e-01 3.0340000000e-02 2.9537500000e-01" rpy="3.141593 0.0 0.0"/>
+    <parent link="side_bar_link"/>
+    <child link="tray_connector (1) (1)_link"/>
+  </joint>
+
+  <link name="right_wheel_coupler_link">
+    <inertial>
+      <origin xyz="5.6682265119e-03 5.9141959520e-08 2.7236145184e-08" rpy="0.0 0.0 0.0"/>
+      <mass value="8.7967013286e-02"/>
+      <inertia ixx="2.3512893199e-05" iyy="1.6396933568e-05" izz="9.1948941167e-06" ixy="-2.4294125788e-11" iyz="1.2817033921e-10" ixz="-1.2947325460e-11"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/right_wheel_coupler.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/right_wheel_coupler_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="Rigid 17_joint" type="fixed">
+    <origin xyz="7.0796150000e-01 1.4210854715e-16 1.2700000000e-02" rpy="-1.570796 0.0 -1.570796"/>
+    <parent link="side_bar_link"/>
+    <child link="right_wheel_coupler_link"/>
+  </joint>
+
+  <link name="right_wheel_hub_link">
+    <inertial>
+      <origin xyz="2.6455198151e-13 0.0000000000e+00 -1.8555555439e-02" rpy="0.0 0.0 0.0"/>
+      <mass value="1.5581137384e-01"/>
+      <inertia ixx="3.0016291891e-05" iyy="3.0016291639e-05" izz="4.4016712943e-05" ixy="0.0000000000e+00" iyz="0.0000000000e+00" ixz="3.8381628201e-17"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0000000000e+00 0.0000000000e+00 -2.6000000000e-02" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/right_wheel_hub.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0000000000e+00 0.0000000000e+00 -2.6000000000e-02" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/right_wheel_hub_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="right_wheel_joint" type="continuous">
+    <origin xyz="1.6000000000e-02 4.4408920985e-18 0.0000000000e+00" rpy="0.0 -1.570796 0.0"/>
+    <parent link="right_wheel_coupler_link"/>
+    <child link="right_wheel_hub_link"/>
+    
+    <axis xyz="0.0 0.0 1.0"/>
+  </joint>
+
+  <link name="right_wheel_link">
+    <inertial>
+      <origin xyz="-5.8581281659e-07 -4.1490796424e-07 1.2700770854e-02" rpy="0.0 0.0 0.0"/>
+      <mass value="2.2182598074e+00"/>
+      <inertia ixx="7.7869996164e-03" iyy="7.7869938636e-03" izz="1.5329670907e-02" ixy="7.5898327411e-09" iyz="7.5408340792e-09" ixz="1.0678531434e-08"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/right_wheel.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <!-- <mesh filename="file://$(find ${package_name})/src/meshes/right_wheel_collision.stl" scale="0.001 0.001 0.001"/> -->
+        <cylinder radius="0.1016" length="0.0254"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
   <joint name="Rigid 25_joint" type="fixed">
-    <origin xyz="4.2000000000e-02 -1.9000000000e-02 2.0000000000e-02" rpy="0.0 0.0 -0.0"/>
-    <parent link="lidar_base_link"/>
-    <child link="lidar_stand_2_link"/>
+    <origin xyz="0.0000000000e+00 0.0000000000e+00 -5.7750000000e-02" rpy="0.0 0.0 0.0"/>
+    <parent link="right_wheel_hub_link"/>
+    <child link="right_wheel_link"/>
   </joint>
 
-  <link name="lidar_stand_4_link">
+  <link name="right_caster_body_link">
     <inertial>
-      <origin xyz="-1.1996547398e-18 2.4999999998e-03 -1.7748891875e-14" rpy="0.0 0.0 0.0"/>
-      <mass value="4.4051521008e-04"/>
-      <inertia ixx="2.3819400262e-08" iyy="1.7517994778e-09" izz="2.3819400267e-08" ixy="-1.3211653992e-24" iyz="-1.3211635688e-24" ixz="9.3796887285e-36"/>
+      <origin xyz="-7.2779765555e-09 2.1634630324e-02 -4.1695480747e-08" rpy="0.0 0.0 0.0"/>
+      <mass value="9.0474374707e-01"/>
+      <inertia ixx="5.6027325906e-04" iyy="5.3881524611e-04" izz="5.6027278250e-04" ixy="7.0206285486e-11" iyz="2.1178875362e-10" ixz="-2.0115317988e-10"/>
     </inertial>
     <visual>
       <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/lidar_stand_4.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="file://$(find ${package_name})/src/meshes/right_caster_body.stl" scale="0.001 0.001 0.001"/>
       </geometry>
-      <material name="Plastic,_Opaque_Black"/>
+      <material name="Steel"/>
     </visual>
     <collision>
       <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/lidar_stand_4_collision.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="file://$(find ${package_name})/src/meshes/right_caster_body_collision.stl" scale="0.001 0.001 0.001"/>
       </geometry>
-      <xacro:if value="${'Plastic,_Opaque_Black' in existing_contact_coefficients}">
-        <xacro:insert_block name="Plastic,_Opaque_Black_contact_coefficients"/>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
       </xacro:if>
 
     </collision>
   </link>
 
-  <joint name="Rigid 26_joint" type="fixed">
-    <origin xyz="4.2000000000e-02 -1.9000000000e-02 -2.0000000000e-02" rpy="-0.0 0.0 -0.0"/>
-    <parent link="lidar_base_link"/>
-    <child link="lidar_stand_4_link"/>
+  <joint name="Rigid 21_joint" type="fixed">
+    <origin xyz="1.1501250000e-01 1.2700000000e-02 -7.1500000000e-02" rpy="1.570796 -0.0 1.570796"/>
+    <parent link="side_bar_link"/>
+    <child link="right_caster_body_link"/>
   </joint>
 
-  <link name="lidar_stand_3_link">
+  <link name="right_caster_ball_link">
     <inertial>
-      <origin xyz="-1.1996547398e-18 2.4999999998e-03 -1.7748891875e-14" rpy="0.0 0.0 0.0"/>
-      <mass value="4.4051521008e-04"/>
-      <inertia ixx="2.3819400262e-08" iyy="1.7517994778e-09" izz="2.3819400267e-08" ixy="-1.3211653992e-24" iyz="-1.3211635688e-24" ixz="9.3796887285e-36"/>
+      <origin xyz="3.5527136788e-17 0.0000000000e+00 0.0000000000e+00" rpy="0.0 0.0 0.0"/>
+      <mass value="5.1378129856e-01"/>
+      <inertia ixx="1.2844532464e-04" iyy="1.2844532464e-04" izz="1.2844532464e-04" ixy="-4.4622083806e-20" iyz="-4.4622083806e-20" ixz="-4.4622083806e-20"/>
     </inertial>
     <visual>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <origin xyz="3.5527136788e-17 0.0000000000e+00 0.0000000000e+00" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/lidar_stand_3.stl" scale="0.001 0.001 0.001"/>
+        <mesh filename="file://$(find ${package_name})/src/meshes/right_caster_ball.stl" scale="0.001 0.001 0.001"/>
       </geometry>
-      <material name="Plastic,_Opaque_Black"/>
+      <material name="Steel"/>
     </visual>
     <collision>
-      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <origin xyz="3.5527136788e-17 0.0000000000e+00 0.0000000000e+00" rpy="0.0 0.0 0.0"/>
       <geometry>
-        <mesh filename="file://$(find ${package_name})/src/meshes/lidar_stand_3_collision.stl" scale="0.001 0.001 0.001"/>
+        <!-- <mesh filename="file://$(find ${package_name})/src/meshes/right_caster_ball_collision.stl" scale="0.001 0.001 0.001"/> -->
+        <sphere radius="0.0254"/>
       </geometry>
-      <xacro:if value="${'Plastic,_Opaque_Black' in existing_contact_coefficients}">
-        <xacro:insert_block name="Plastic,_Opaque_Black_contact_coefficients"/>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
       </xacro:if>
 
     </collision>
   </link>
 
-  <joint name="Rigid 27_joint" type="fixed">
-    <origin xyz="-2.8000000000e-02 -1.9000000000e-02 -2.8000000000e-02" rpy="-0.0 0.0 -0.0"/>
-    <parent link="lidar_base_link"/>
-    <child link="lidar_stand_3_link"/>
+  <joint name="right_caster_joint" type="fixed">
+    <origin xyz="0.0000000000e+00 7.2000000000e-03 0.0000000000e+00" rpy="-0.0 0.0 0.0"/>
+    <parent link="right_caster_body_link"/>
+    <child link="right_caster_ball_link"/>
+    
+  </joint>
+
+  <link name="bottom_tray_connector(Mirror)_link">
+    <inertial>
+      <origin xyz="-3.8791583034e-03 -7.4305590854e-03 -1.6410202567e-02" rpy="0.0 0.0 0.0"/>
+      <mass value="2.1019065031e-01"/>
+      <inertia ixx="4.4983568526e-05" iyy="4.6938491469e-05" izz="3.5859040747e-05" ixy="-2.5377776932e-08" iyz="-4.4367044345e-06" ixz="-1.0761343128e-07"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/bottom_tray_connector(Mirror).stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/bottom_tray_connector(Mirror)_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="Rigid 30_joint" type="fixed">
+    <origin xyz="1.5028700000e-01 1.6545000000e-01 -1.9200000000e-02" rpy="-1.570796 1.570796 0.0"/>
+    <parent link="base_link"/>
+    <child link="bottom_tray_connector(Mirror)_link"/>
+  </joint>
+
+  <link name="tray_connector_link">
+    <inertial>
+      <origin xyz="-1.5029018216e-15 2.1886040039e-02 1.6447444130e-02" rpy="0.0 0.0 0.0"/>
+      <mass value="2.7909180876e-01"/>
+      <inertia ixx="6.6273444402e-05" iyy="9.2521012873e-05" izz="1.0151460565e-04" ixy="4.4743109444e-18" iyz="-3.2151114743e-06" ixz="-1.4103244573e-18"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="Rigid 31_joint" type="fixed">
+    <origin xyz="-2.6560000000e-01 1.3011000000e-01 0.0000000000e+00" rpy="3.141593 0.0 3.141593"/>
+    <parent link="base_link"/>
+    <child link="tray_connector_link"/>
+  </joint>
+
+  <link name="side_bar (1)_link">
+    <inertial>
+      <origin xyz="3.0763040397e-01 1.2700000000e-02 1.1755635473e-01" rpy="0.0 0.0 0.0"/>
+      <mass value="1.7403797796e+00"/>
+      <inertia ixx="2.2665179697e-02" iyy="1.0409873687e-01" izz="8.1763763033e-02" ixy="1.9949319974e-17" iyz="-4.3368086899e-18" ixz="1.0732264907e-02"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/side_bar (1).stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/side_bar (1)_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="Rigid 5_joint" type="fixed">
+    <origin xyz="1.7183750000e-01 5.2500000000e-03 5.0900000000e-02" rpy="3.141593 0.0 3.141593"/>
+    <parent link="tray_connector_link"/>
+    <child link="side_bar (1)_link"/>
+  </joint>
+
+  <link name="tray_connector (1) (1) (1) (1)_link">
+    <inertial>
+      <origin xyz="-1.5029018216e-15 2.1886040039e-02 1.6447444130e-02" rpy="0.0 0.0 0.0"/>
+      <mass value="2.7909180876e-01"/>
+      <inertia ixx="6.6273444402e-05" iyy="9.2521012873e-05" izz="1.0151460565e-04" ixy="4.4743109444e-18" iyz="-3.2151114743e-06" ixz="-1.4103244573e-18"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector (1) (1) (1) (1).stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector (1) (1) (1) (1)_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="Rigid 9_joint" type="fixed">
+    <origin xyz="1.0783250000e-01 -4.9400000000e-03 2.9537500000e-01" rpy="-3.141593 0.0 -3.141593"/>
+    <parent link="side_bar (1)_link"/>
+    <child link="tray_connector (1) (1) (1) (1)_link"/>
+  </joint>
+
+  <link name="tray_connector (1) (1) (1)_link">
+    <inertial>
+      <origin xyz="-1.5029018216e-15 2.1886040039e-02 1.6447444130e-02" rpy="0.0 0.0 0.0"/>
+      <mass value="2.7909180876e-01"/>
+      <inertia ixx="6.6273444402e-05" iyy="9.2521012873e-05" izz="1.0151460565e-04" ixy="4.4743109444e-18" iyz="-3.2151114743e-06" ixz="-1.4103244573e-18"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector (1) (1) (1).stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/tray_connector (1) (1) (1)_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="Rigid 10_joint" type="fixed">
+    <origin xyz="5.0868250000e-01 -4.9400000000e-03 2.9537500000e-01" rpy="3.141593 0.0 3.141593"/>
+    <parent link="side_bar (1)_link"/>
+    <child link="tray_connector (1) (1) (1)_link"/>
+  </joint>
+
+  <link name="left_wheel_coupler_link">
+    <inertial>
+      <origin xyz="5.6682265119e-03 5.9141959520e-08 2.7236145184e-08" rpy="0.0 0.0 0.0"/>
+      <mass value="8.7967013286e-02"/>
+      <inertia ixx="2.3512893199e-05" iyy="1.6396933568e-05" izz="9.1948941167e-06" ixy="-2.4294125788e-11" iyz="1.2817033921e-10" ixz="-1.2947325460e-11"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/left_wheel_coupler.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/left_wheel_coupler_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="Rigid 15_joint" type="fixed">
+    <origin xyz="7.0796150000e-01 2.5400000000e-02 1.2700000000e-02" rpy="1.570796 0.0 1.570796"/>
+    <parent link="side_bar (1)_link"/>
+    <child link="left_wheel_coupler_link"/>
+  </joint>
+
+  <link name="left_wheel_hub_link">
+    <inertial>
+      <origin xyz="2.6455198151e-13 0.0000000000e+00 -1.8555555439e-02" rpy="0.0 0.0 0.0"/>
+      <mass value="1.5581137384e-01"/>
+      <inertia ixx="3.0016291891e-05" iyy="3.0016291639e-05" izz="4.4016712943e-05" ixy="0.0000000000e+00" iyz="0.0000000000e+00" ixz="3.8381628201e-17"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0000000000e+00 0.0000000000e+00 -2.6000000000e-02" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/left_wheel_hub.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0000000000e+00 0.0000000000e+00 -2.6000000000e-02" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/left_wheel_hub_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="left_wheel_joint" type="continuous">
+    <origin xyz="1.6000000000e-02 0.0000000000e+00 0.0000000000e+00" rpy="0.0 -1.570796 0.0"/>
+    <parent link="left_wheel_coupler_link"/>
+    <child link="left_wheel_hub_link"/>
+    
+    <axis xyz="0.0 0.0 -1.0"/>
+  </joint>
+
+  <link name="left_wheel_link">
+    <inertial>
+      <origin xyz="-5.8581281659e-07 -4.1490796424e-07 1.2700770854e-02" rpy="0.0 0.0 0.0"/>
+      <mass value="2.2182598074e+00"/>
+      <inertia ixx="7.7869996164e-03" iyy="7.7869938636e-03" izz="1.5329670907e-02" ixy="7.5898327411e-09" iyz="7.5408340792e-09" ixz="1.0678531434e-08"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/left_wheel.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <!-- <mesh filename="file://$(find ${package_name})/src/meshes/left_wheel_collision.stl" scale="0.001 0.001 0.001"/> -->
+        <cylinder radius="0.1016" length="0.0254"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="Rigid 24_joint" type="fixed">
+    <origin xyz="0.0000000000e+00 -4.4408920985e-18 -5.7750000000e-02" rpy="0.0 0.0 0.0"/>
+    <parent link="left_wheel_hub_link"/>
+    <child link="left_wheel_link"/>
+  </joint>
+
+  <link name="left_caster_body_link">
+    <inertial>
+      <origin xyz="-7.2779765555e-09 2.1634630324e-02 -4.1695480747e-08" rpy="0.0 0.0 0.0"/>
+      <mass value="9.0474374707e-01"/>
+      <inertia ixx="5.6027325906e-04" iyy="5.3881524611e-04" izz="5.6027278250e-04" ixy="7.0206285486e-11" iyz="2.1178875362e-10" ixz="-2.0115317988e-10"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/left_caster_body.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/left_caster_body_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="Rigid 22_joint" type="fixed">
+    <origin xyz="1.1501250000e-01 1.2700000000e-02 -7.1500000000e-02" rpy="1.570796 -0.0 1.570796"/>
+    <parent link="side_bar (1)_link"/>
+    <child link="left_caster_body_link"/>
+  </joint>
+
+  <link name="left_caster_ball_link">
+    <inertial>
+      <origin xyz="-1.7763568394e-17 0.0000000000e+00 0.0000000000e+00" rpy="0.0 0.0 0.0"/>
+      <mass value="5.1378129856e-01"/>
+      <inertia ixx="1.2844532464e-04" iyy="1.2844532464e-04" izz="1.2844532464e-04" ixy="-4.4622083806e-20" iyz="-4.4622083806e-20" ixz="-4.4622083806e-20"/>
+    </inertial>
+    <visual>
+      <origin xyz="-1.7763568394e-17 0.0000000000e+00 0.0000000000e+00" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/left_caster_ball.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel"/>
+    </visual>
+    <collision>
+      <origin xyz="-1.7763568394e-17 0.0000000000e+00 0.0000000000e+00" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <!-- <mesh filename="file://$(find ${package_name})/src/meshes/left_caster_ball_collision.stl" scale="0.001 0.001 0.001"/> -->
+        <sphere radius="0.0254"/>
+      </geometry>
+      <xacro:if value="${'Steel' in existing_contact_coefficients}">
+        <xacro:insert_block name="Steel_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="left_caster_joint" type="fixed">
+    <origin xyz="1.7763568394e-17 7.2000000000e-03 0.0000000000e+00" rpy="-0.0 0.0 0.0"/>
+    <parent link="left_caster_body_link"/>
+    <child link="left_caster_ball_link"/>
+    
   </joint>
 
 </robot>

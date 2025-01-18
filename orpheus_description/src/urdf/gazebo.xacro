@@ -10,8 +10,8 @@
     <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
       <left_joint>left_wheel_joint</left_joint>
       <right_joint>right_wheel_joint</right_joint>
-      <wheel_separation>0.440</wheel_separation>
-      <wheel_radius>0.0762</wheel_radius>
+      <wheel_separation>0.44331</wheel_separation>
+      <wheel_radius>0.1016</wheel_radius>
       <odom_publish_frequency>10</odom_publish_frequency>
       <topic>cmd_vel</topic>
       <odom_topic>odom</odom_topic>
@@ -21,12 +21,12 @@
     </plugin>
   </gazebo>
 
-  <gazebo reference="back_right_caster_ball_link">
+  <gazebo reference="right_caster_ball_link">
     <mu1>0.001</mu1>
     <mu2>0.001</mu2>
   </gazebo>
 
-  <gazebo reference="back_left_caster_ball_link">
+  <gazebo reference="left_caster_ball_link">
     <mu1>0.001</mu1>
     <mu2>0.001</mu2>
   </gazebo>
@@ -72,24 +72,24 @@
       </sensor>
   </gazebo>
 
-  <gazebo reference="right_motor_link">
+  <gazebo reference="right_wheel_coupler_link">
     <sensor name="right_imu_sensor" type="imu">
       <always_on>1</always_on>
       <update_rate>1</update_rate>
       <visualize>true</visualize>
       <topic>imu_right</topic>
-      <ignition_frame_id>right_motor_link</ignition_frame_id>
+      <ignition_frame_id>right_wheel_coupler_link</ignition_frame_id>
     </sensor>
   </gazebo>
 
-  <gazebo reference="left_motor_link">
+  <gazebo reference="left_wheel_coupler_link">
     <sensor name="left_imu_sensor" type="imu">
       <always_on>1</always_on>
       <update_rate>1</update_rate>
       <visualize>true</visualize>
       <topic>imu_left</topic>
-      <ignition_frame_id>left_motor_link</ignition_frame_id>
-      <imu>
+      <ignition_frame_id>left_wheel_coupler_link</ignition_frame_id>
+      <!-- <imu>
         <angular_velocity>
           <x>
             <noise type="gaussian">
@@ -142,7 +142,7 @@
             </noise>
           </z>
         </linear_acceleration>
-      </imu>
+      </imu> -->
     </sensor>
   </gazebo>
 </robot>

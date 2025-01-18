@@ -159,36 +159,46 @@ def generate_launch_description():
         output="screen",
     )
 
+    # bridge = Node(
+    #     package="ros_gz_bridge",
+    #     executable="parameter_bridge",
+    #     arguments=[
+    #         # Clock (IGN -> ROS2)
+    #         "/clock@rosgraph_msgs/msg/Clock@gz.msgs.Clock",
+    #         # Joint states (IGN -> ROS2)
+    #         "/joint_states@sensor_msgs/msg/JointState@gz.msgs.Model",
+    #         # CMD VEL (ROS2 -> IGN)
+    #         "/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist",
+    #         # ODOM (IGN -> ROS2)
+    #         "/odom@nav_msgs/msg/Odometry@gz.msgs.Odometry",
+    #         # LIDAR (IGN -> ROS2)
+    #         "/scan@sensor_msgs/msg/LaserScan@gz.msgs.LaserScan",
+    #         # # LIDAR POINTCLOUD (IGN -> ROS2)
+    #         "/scan/points@sensor_msgs/msg/PointCloud2@gz.msgs.PointCloudPacked",
+    #         # TF (IGN -> ROS2)
+    #         "/tf@tf2_msgs/msg/TFMessage@gz.msgs.Pose_V",
+    #         # IMU LEFT (IGN -> ROS2)
+    #         "/imu_left@sensor_msgs/msg/Imu@gz.msgs.IMU",
+    #         # IMU RIGHT (IGN -> ROS2)
+    #         "/imu_right@sensor_msgs/msg/Imu@gz.msgs.IMU"
+    #     ],
+    #     remappings=[
+    #         ("/world/depot_world/model/orpheus/joint_state", "joint_states"),
+    #         ("/model/orpheus/cmd_vel", "cmd_vel"),
+    #         ("/model/orpheus/odometry", "odom"),
+    #         ("/model/orpheus/tf", "tf"),
+    #     ],
+    #     output="screen",
+    # )
+
     bridge = Node(
-        package="ros_gz_bridge",
-        executable="parameter_bridge",
-        arguments=[
-            # Clock (IGN -> ROS2)
-            "/clock@rosgraph_msgs/msg/Clock@gz.msgs.Clock",
-            # Joint states (IGN -> ROS2)
-            "/joint_states@sensor_msgs/msg/JointState@gz.msgs.Model",
-            # CMD VEL (ROS2 -> IGN)
-            "/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist",
-            # ODOM (IGN -> ROS2)
-            "/odom@nav_msgs/msg/Odometry@gz.msgs.Odometry",
-            # LIDAR (IGN -> ROS2)
-            "/scan@sensor_msgs/msg/LaserScan@gz.msgs.LaserScan",
-            # # LIDAR POINTCLOUD (IGN -> ROS2)
-            "/scan/points@sensor_msgs/msg/PointCloud2@gz.msgs.PointCloudPacked",
-            # TF (IGN -> ROS2)
-            "/tf@tf2_msgs/msg/TFMessage@gz.msgs.Pose_V",
-            # IMU LEFT (IGN -> ROS2)
-            "/imu_left@sensor_msgs/msg/Imu@gz.msgs.IMU",
-            # IMU RIGHT (IGN -> ROS2)
-            "/imu_right@sensor_msgs/msg/Imu@gz.msgs.IMU"
-        ],
-        remappings=[
-            ("/world/depot_world/model/orpheus/joint_state", "joint_states"),
-            ("/model/orpheus/cmd_vel", "cmd_vel"),
-            ("/model/orpheus/odometry", "odom"),
-            ("/model/orpheus/tf", "tf"),
-        ],
-        output="screen",
+        package='ros_gz_bridge',
+        executable='parameter_bridge',
+        parameters=[{
+            'config_file': os.path.join(bringup_dir, 'params', 'gz_bridge_params.yaml'),
+            'qos_overrides./tf_static.publisher.durability': 'transient_local',
+        }],
+        output='screen'
     )
 
     joint_state_pub = Node(
@@ -198,43 +208,6 @@ def generate_launch_description():
         parameters=[{'use_sim_time': use_sim_time,
                      'robot_description': robot_description}],
         output=['screen']
-    )
-
-    lidar_tf_repub = Node(
-        package='tf2_ros',
-        executable='static_transform_publisher',
-        arguments=[
-            '--x', '0',
-            '--y', '0',
-            '--z', '0',
-            '--yaw', '0',
-            '--pitch', '0',
-            '--roll', '0',
-            '--frame-id', 'lidar_base_link',
-            '--child-frame-id', 'orpheus/base_link/gpu_lidar'
-        ],
-    )
-
-    base_footprint_pub = Node(
-        package='tf2_ros',
-        executable='static_transform_publisher',
-        arguments=[
-            '--x', '0',
-            '--y', '0',
-            '--z', '-0.135',
-            '--yaw', '0',
-            '--pitch', '0',
-            '--roll', '0',
-            '--frame-id', 'base_link',
-            '--child-frame-id', 'base_footprint'
-        ],
-    )
-
-    imu_repub = Node(
-        package='imu_cov_republisher',
-        executable='imu_cov_republisher',
-        name='imu_cov_republisher_node',
-        arguments=[],
     )
 
     robot_localization_node = Node(
@@ -291,10 +264,7 @@ def generate_launch_description():
     # Add the actions to launch all of the navigation nodes
     ld.add_action(start_robot_state_publisher_cmd)
     ld.add_action(joint_state_pub)
-    # ld.add_action(imu_repub)
-    ld.add_action(robot_localization_node)
-    # ld.add_action(lidar_tf_repub)
-    # ld.add_action(base_footprint_pub)
+    # ld.add_action(robot_localization_node)
     ld.add_action(rviz_cmd)
     ld.add_action(bringup_cmd)
 
