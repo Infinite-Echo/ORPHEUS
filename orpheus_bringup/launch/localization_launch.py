@@ -56,8 +56,6 @@ def generate_launch_description():
     param_substitutions = {
         'use_sim_time': use_sim_time,
         'yaml_filename': map_yaml_file}
-    
-    print(f"MAP YAML:")
 
     configured_params = ParameterFile(
         RewrittenYaml(
@@ -75,9 +73,10 @@ def generate_launch_description():
         default_value='',
         description='Top-level namespace')
 
+    # this default map should get overwritten by the bringup launch files
     declare_map_yaml_cmd = DeclareLaunchArgument(
         'map',
-        default_value=os.path.join(bringup_dir, 'maps', 'orpheus_test_map.yaml'),
+        default_value=os.path.join(bringup_dir, 'maps', 'example_map.yaml'),
         description='Full path to map yaml file to load')
 
     declare_use_sim_time_cmd = DeclareLaunchArgument(

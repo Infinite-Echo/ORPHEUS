@@ -26,7 +26,7 @@ amcl:
     recovery_alpha_fast: 0.0
     recovery_alpha_slow: 0.0
     resample_interval: 1
-    robot_model_type: "differential"
+    robot_model_type: "nav2_amcl::DifferentialMotionModel"
     save_pose_rate: 0.5
     sigma_hit: 0.2
     tf_broadcast: true
@@ -186,7 +186,7 @@ local_costmap:
       width: 3
       height: 3
       resolution: 0.05
-      footprint: "[ [0.21, 0.195], [0.21, -0.195], [-0.21, -0.195], [-0.21, 0.195] ]"
+      footprint: "[ [0.36, 0.23], [0.36, -0.23], [-0.42, -0.23], [-0.42, 0.23] ]"
       plugins: ["voxel_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
@@ -250,7 +250,7 @@ global_costmap:
           obstacle_min_range: 0.0
       static_layer:
         plugin: "nav2_costmap_2d::StaticLayer"
-        map_subscribe_transient_local: False
+        map_subscribe_transient_local: True
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
@@ -263,10 +263,11 @@ global_costmap:
     ros__parameters:
       use_sim_time: True
 
+# this should get overriden by the launch file but removing it causes issues
 map_server:
   ros__parameters:
     use_sim_time: True
-    yaml_filename: "orpheus_test_map.yaml"
+    yaml_filename: "example_map.yaml"
 
 map_saver:
   ros__parameters:
@@ -327,6 +328,7 @@ waypoint_follower:
       enabled: True
       waypoint_pause_duration: 200
 
+# NOT USING ATM
 slam_toolbox:
   ros__parameters:
 
@@ -349,7 +351,7 @@ slam_toolbox:
     # if you'd like to immediately start continuing a map at a given pose
     # or at the dock, but they are mutually exclusive, if pose is given
     # will use pose
-    # map_file_name: /home/echo/workspaces/capstone/ORPHEUS/orpheus_bringup/maps/turtlebot3_world.yaml
+    map_file_name: /home/echo/workspaces/capstone/ORPHEUS/orpheus_bringup/maps/orpheus_factory_1.yaml
     # map_start_pose: [0.0, 0.0, 0.0]
     #map_start_at_dock: true
 

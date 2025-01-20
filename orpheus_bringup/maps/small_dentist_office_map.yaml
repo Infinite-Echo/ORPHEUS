@@ -1,0 +1,6 @@
+image: small_dentist_office_map.pgm
+resolution: 0.05
+origin: [-4.3, -9.55, 0.0]
+negate: 0
+occupied_thresh: 0.65
+free_thresh: 0.196

@@ -52,10 +52,11 @@ def generate_launch_description():
         default_value='True',
         description='Whether run a SLAM')
 
+    # this should override all other map configurations
     declare_map_yaml_cmd = DeclareLaunchArgument(
         'map',
         default_value=os.path.join(
-            bringup_dir, 'maps', 'turtlebot3_world.yaml'),
+            bringup_dir, 'maps', 'small_dentist_office_map.yaml'),
         description='Full path to map file to load')
 
     declare_use_sim_time_cmd = DeclareLaunchArgument(
@@ -106,9 +107,10 @@ def generate_launch_description():
         default_value='False',
         description='Whether to execute gzclient)')
 
+    # this should override all other world configurations
     declare_world_cmd = DeclareLaunchArgument(
         'world',
-        default_value=os.path.join(bringup_dir, 'worlds', 'depot_world.sdf'),
+        default_value='small_dentist_office.sdf',
         description='Full path to world model file to load')
 
     declare_robot_name_cmd = DeclareLaunchArgument(
@@ -126,7 +128,7 @@ def generate_launch_description():
         PythonLaunchDescriptionSource(
             os.path.join(pkg_ros_gz_sim, "launch", "gz_sim.launch.py")
         ),
-        launch_arguments={"gz_args": f"-r {os.path.join(bringup_dir, 'worlds', 'depot_world.sdf')}"}.items(),
+        launch_arguments={"gz_args": [PathJoinSubstitution([bringup_dir, 'worlds', world])]}.items(),
     )
 
     robot_description = Command(["xacro ", robot_urdf])
@@ -148,9 +150,9 @@ def generate_launch_description():
             "-name",
             "orpheus",
             "-x",
-            "-12.0",
+            "0.0",
             "-y",
-            "6.0",
+            "0.0",
             "-z",
             "0.15",
             "-topic",
