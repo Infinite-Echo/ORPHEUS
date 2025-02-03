@@ -1,17 +1,3 @@
-# Copyright (c) 2018 Intel Corporation
-#
-# Licensed under the Apache License, Version 2.0 (the "License");
-# you may not use this file except in compliance with the License.
-# You may obtain a copy of the License at
-#
-#     http://www.apache.org/licenses/LICENSE-2.0
-#
-# Unless required by applicable law or agreed to in writing, software
-# distributed under the License is distributed on an "AS IS" BASIS,
-# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-# See the License for the specific language governing permissions and
-# limitations under the License.
-
 import os
 
 from ament_index_python.packages import get_package_share_directory
@@ -32,6 +18,7 @@ def generate_launch_description():
     # Get the launch directory
     bringup_dir = get_package_share_directory('orpheus_bringup')
     launch_dir = os.path.join(bringup_dir, 'launch')
+    lidar_dir = get_package_share_directory('sllidar_ros2')
 
     # Create the launch configuration variables
     namespace = LaunchConfiguration('namespace')
@@ -125,6 +112,20 @@ def generate_launch_description():
         'log_level', default_value='info',
         description='log level')
 
+    lidar_node = Node(
+        condition=IfCondition(PythonExpression(['not ', slam])),
+        name='sllidar_node',
+        package='sllidar_ros2',
+        executable='sllidar_node',
+        parameters=[{'channel_type':'serial',
+                    'serial_port': '/dev/ttyUSB0', 
+                    'serial_baudrate': 115200, 
+                    'frame_id': 'lidar_dummy_link',
+                    'inverted': True, 
+                    'angle_compensate': True, 
+                    'scan_mode': 'Sensitivity'}],
+        output='screen')
+
     # Specify the actions
     bringup_cmd_group = GroupAction([
         PushRosNamespace(
@@ -194,5 +195,6 @@ def generate_launch_description():
 
     # Add the actions to launch all of the navigation nodes
     ld.add_action(bringup_cmd_group)
+    ld.add_action(lidar_node)
 
     return ld
