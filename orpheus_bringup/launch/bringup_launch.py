@@ -5,9 +5,9 @@ from ament_index_python.packages import get_package_share_directory
 from launch import LaunchDescription
 from launch.actions import (DeclareLaunchArgument, GroupAction,
                             IncludeLaunchDescription, SetEnvironmentVariable)
-from launch.conditions import IfCondition
+from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import LaunchConfiguration, PythonExpression
+from launch.substitutions import Command, LaunchConfiguration, PythonExpression
 from launch_ros.actions import Node
 from launch_ros.actions import PushRosNamespace
 from launch_ros.descriptions import ParameterFile
@@ -19,6 +19,8 @@ def generate_launch_description():
     bringup_dir = get_package_share_directory('orpheus_bringup')
     launch_dir = os.path.join(bringup_dir, 'launch')
     lidar_dir = get_package_share_directory('sllidar_ros2')
+    vesc_dir = get_package_share_directory('ros2_vesc')
+    urdf_dir = get_package_share_directory('orpheus_description')
 
     # Create the launch configuration variables
     namespace = LaunchConfiguration('namespace')
@@ -31,6 +33,14 @@ def generate_launch_description():
     use_composition = LaunchConfiguration('use_composition')
     use_respawn = LaunchConfiguration('use_respawn')
     log_level = LaunchConfiguration('log_level')
+    use_lidar = LaunchConfiguration('use_lidar')
+    use_vesc = LaunchConfiguration('use_vesc')
+    left_vesc_id = LaunchConfiguration('left_vesc_id')
+    right_vesc_id = LaunchConfiguration('right_vesc_id')
+    wheel_base = LaunchConfiguration('wheel_base')
+    wheel_radius = LaunchConfiguration('wheel_radius')
+    gear_ratio = LaunchConfiguration('gear_ratio')
+    urdf = LaunchConfiguration('urdf')
 
     # Map fully qualified names to relative ones so the node's namespace can be prepended.
     # In case of the transforms (tf), currently, there doesn't seem to be a better alternative
@@ -65,6 +75,36 @@ def generate_launch_description():
 
     stdout_linebuf_envvar = SetEnvironmentVariable(
         'RCUTILS_LOGGING_BUFFERED_STREAM', '1')
+
+    declare_left_vesc_id_cmd = DeclareLaunchArgument(
+        'left_vesc_id',
+        default_value='0x01',
+        description='Left VESC CAN ID')
+
+    declare_right_vesc_id_cmd = DeclareLaunchArgument(
+        'right_vesc_id',
+        default_value='0x02',
+        description='Right VESC CAN ID')
+    
+    declare_wheel_base_cmd = DeclareLaunchArgument(
+        'wheel_base',
+        default_value='0.44331',
+        description='Distance in meters between the left and right wheels')
+
+    declare_wheel_radius_cmd = DeclareLaunchArgument(
+        'wheel_radius',
+        default_value='0.1016',
+        description='Radius in meters of the drive wheels')
+
+    declare_gear_ratio_cmd = DeclareLaunchArgument(
+        'gear_ratio',
+        default_value='23.0',
+        description='Gear ratio (float)')
+
+    declare_urdf_cmd = DeclareLaunchArgument(
+        'urdf',
+        default_value=os.path.join(urdf_dir, 'src', 'urdf', 'orpheus.xacro')
+    )
 
     declare_namespace_cmd = DeclareLaunchArgument(
         'namespace',
@@ -112,8 +152,26 @@ def generate_launch_description():
         'log_level', default_value='info',
         description='log level')
 
+    declare_use_lidar_cmd = DeclareLaunchArgument(
+        'use_lidar', default_value='True',
+        description='Whether to launch the rplidar node')
+
+    declare_use_vesc_cmd = DeclareLaunchArgument(
+        'use_vesc', default_value='True',
+        description='Whether to launch the vesc nodes')
+
+    vesc_bringup_cmd = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(vesc_dir, 'launch', 'vesc_diff_drive.launch.py')),
+        condition=IfCondition(use_vesc),
+        launch_arguments={'left_vesc_id': left_vesc_id,
+                          'right_vesc_id': right_vesc_id,
+                          'wheel_base': wheel_base,
+                          'wheel_radius': wheel_radius,
+                          'gear_ratio': gear_ratio}.items())
+
     lidar_node = Node(
-        condition=IfCondition(PythonExpression(['not ', slam])),
+        condition=IfCondition(use_lidar),
         name='sllidar_node',
         package='sllidar_ros2',
         executable='sllidar_node',
@@ -125,6 +183,20 @@ def generate_launch_description():
                     'angle_compensate': True, 
                     'scan_mode': 'Sensitivity'}],
         output='screen')
+    
+    robot_state_publisher_node = Node(
+        package='robot_state_publisher',
+        executable='robot_state_publisher',
+        parameters=[{'robot_description': Command(['xacro ', urdf])}],
+        condition=UnlessCondition(use_sim_time)
+    )
+    joint_state_publisher_node = Node(
+        package='joint_state_publisher',
+        executable='joint_state_publisher',
+        name='joint_state_publisher',
+        parameters=[{'robot_description': Command(['xacro ', urdf])}],
+        condition=UnlessCondition(use_sim_time)
+    )
 
     # Specify the actions
     bringup_cmd_group = GroupAction([
@@ -192,9 +264,20 @@ def generate_launch_description():
     ld.add_action(declare_use_composition_cmd)
     ld.add_action(declare_use_respawn_cmd)
     ld.add_action(declare_log_level_cmd)
+    ld.add_action(declare_use_lidar_cmd)
+    ld.add_action(declare_use_vesc_cmd)
+    ld.add_action(declare_left_vesc_id_cmd)
+    ld.add_action(declare_right_vesc_id_cmd)
+    ld.add_action(declare_wheel_base_cmd)
+    ld.add_action(declare_wheel_radius_cmd)
+    ld.add_action(declare_gear_ratio_cmd)
+    ld.add_action(declare_urdf_cmd)
 
     # Add the actions to launch all of the navigation nodes
     ld.add_action(bringup_cmd_group)
+    ld.add_action(robot_state_publisher_node)
+    ld.add_action(joint_state_publisher_node)
     ld.add_action(lidar_node)
+    ld.add_action(vesc_bringup_cmd)
 
     return ld
