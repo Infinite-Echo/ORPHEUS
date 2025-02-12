@@ -41,7 +41,7 @@
     <mu2>50</mu2>
   </gazebo>
 
-  <gazebo reference="lidar_dummy_link">
+  <gazebo reference="head (1)_link">
     <sensor name='gpu_lidar' type='gpu_lidar'>
         <topic>scan</topic>
         <update_rate>5.5</update_rate>
@@ -68,27 +68,27 @@
         </lidar>
         <alwaysOn>1</alwaysOn>
         <visualize>true</visualize>
-        <ignition_frame_id>lidar_dummy_link</ignition_frame_id>
+        <ignition_frame_id>head (1)_link</ignition_frame_id>
       </sensor>
   </gazebo>
 
-  <gazebo reference="right_wheel_coupler_link">
+  <gazebo reference="right_motor_bracket_link">
     <sensor name="right_imu_sensor" type="imu">
       <always_on>1</always_on>
       <update_rate>1</update_rate>
       <visualize>true</visualize>
       <topic>imu_right</topic>
-      <ignition_frame_id>right_wheel_coupler_link</ignition_frame_id>
+      <ignition_frame_id>right_motor_bracket_link</ignition_frame_id>
     </sensor>
   </gazebo>
 
-  <gazebo reference="left_wheel_coupler_link">
+  <gazebo reference="left_motor_bracket_link">
     <sensor name="left_imu_sensor" type="imu">
       <always_on>1</always_on>
       <update_rate>1</update_rate>
       <visualize>true</visualize>
       <topic>imu_left</topic>
-      <ignition_frame_id>left_wheel_coupler_link</ignition_frame_id>
+      <ignition_frame_id>left_motor_bracket_link</ignition_frame_id>
       <!-- <imu>
         <angular_velocity>
           <x>
