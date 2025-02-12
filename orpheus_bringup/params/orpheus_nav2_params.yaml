@@ -338,7 +338,7 @@ slam_toolbox:
     ceres_preconditioner: SCHUR_JACOBI
     ceres_trust_strategy: LEVENBERG_MARQUARDT
     ceres_dogleg_type: TRADITIONAL_DOGLEG
-    ceres_loss_function: None
+    ceres_loss_function: HuberLoss
 
     # ROS Parameters
     odom_frame: odom
@@ -351,28 +351,28 @@ slam_toolbox:
     # if you'd like to immediately start continuing a map at a given pose
     # or at the dock, but they are mutually exclusive, if pose is given
     # will use pose
-    map_file_name: /home/echo/workspaces/capstone/ORPHEUS/orpheus_bringup/maps/orpheus_factory_1.yaml
+    # map_file_name: /home/echo/workspaces/capstone/ORPHEUS/orpheus_bringup/maps/orpheus_factory_1.yaml
     # map_start_pose: [0.0, 0.0, 0.0]
     #map_start_at_dock: true
 
     debug_logging: true
     throttle_scans: 1
-    transform_publish_period: 0.02 #if 0 never publishes odometry
-    map_update_interval: 5.0
+    transform_publish_period: 0.05 #if 0 never publishes odometry
+    map_update_interval: 0.05
     resolution: 0.05
     min_laser_range: 0.120000 #for rastering images
-    max_laser_range: 3.5 #for rastering images
-    minimum_time_interval: 0.5
+    max_laser_range: 12.0 #for rastering images
+    minimum_time_interval: 0.05
     transform_timeout: 1.0
     tf_buffer_duration: 30.0
     stack_size_to_use: 40000000 #// program needs a larger stack size to serialize large maps
-    enable_interactive_mode: true
+    enable_interactive_mode: false
 
     # General Parameters
     use_scan_matching: true
     use_scan_barycenter: true
-    minimum_travel_distance: 0.5
-    minimum_travel_heading: 0.5
+    minimum_travel_distance: 0.0
+    minimum_travel_heading: 0.0
     scan_buffer_size: 100
     scan_buffer_maximum_scan_distance: 10.0
     link_match_minimum_response_fine: 0.1  
