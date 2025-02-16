@@ -501,7 +501,7 @@
     </collision>
   </link>
 
-  <joint name="revolute 2_joint" type="continuous">
+  <joint name="right_wheel_joint" type="continuous">
     <origin xyz="0.0000000000e+00 -8.8817841970e-18 1.5300000000e-01" rpy="3.141593 0.0 0.0"/>
     <parent link="right_motor_base_link"/>
     <child link="right_wheel_hub_link"/>
@@ -628,12 +628,12 @@
     </collision>
   </link>
 
-  <joint name="revolute 1_joint" type="continuous">
+  <joint name="left_wheel_joint" type="continuous">
     <origin xyz="0.0000000000e+00 0.0000000000e+00 1.5300000000e-01" rpy="3.141593 0.0 0.0"/>
     <parent link="left_motor_base_link"/>
     <child link="left_wheel_hub_link"/>
     
-    <axis xyz="0.0 0.0 1.0"/>
+    <axis xyz="0.0 0.0 -1.0"/>
   </joint>
 
   <link name="left_wheel_link">

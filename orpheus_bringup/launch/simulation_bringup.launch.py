@@ -25,6 +25,8 @@ def generate_launch_description():
     autostart = LaunchConfiguration('autostart')
     use_composition = LaunchConfiguration('use_composition')
     use_respawn = LaunchConfiguration('use_respawn')
+    use_lidar = LaunchConfiguration('use_lidar')
+    use_vesc = LaunchConfiguration('use_vesc')
 
     # Launch configuration variables specific to simulation
     rviz_config_file = LaunchConfiguration('rviz_config_file')
@@ -56,7 +58,7 @@ def generate_launch_description():
     declare_map_yaml_cmd = DeclareLaunchArgument(
         'map',
         default_value=os.path.join(
-            bringup_dir, 'maps', 'small_dentist_office_map.yaml'),
+            bringup_dir, 'maps', 'example_map.yaml'),
         description='Full path to map file to load')
 
     declare_use_sim_time_cmd = DeclareLaunchArgument(
@@ -110,7 +112,7 @@ def generate_launch_description():
     # this should override all other world configurations
     declare_world_cmd = DeclareLaunchArgument(
         'world',
-        default_value='small_dentist_office.sdf',
+        default_value='base_world.sdf',
         description='Full path to world model file to load')
 
     declare_robot_name_cmd = DeclareLaunchArgument(
@@ -122,6 +124,14 @@ def generate_launch_description():
         'robot_urdf',
         default_value=os.path.join(robot_description_dir, 'src/urdf', 'orpheus.xacro'),
         description='Full path to robot sdf file to spawn the robot in gazebo')
+    
+    declare_use_lidar_cmd = DeclareLaunchArgument(
+        'use_lidar', default_value='False',
+        description='Whether to launch the rplidar node')
+
+    declare_use_vesc_cmd = DeclareLaunchArgument(
+        'use_vesc', default_value='False',
+        description='Whether to launch the vesc nodes')
 
     #possibly replace with ExecuteProcess later
     gz_sim = IncludeLaunchDescription(
@@ -235,6 +245,8 @@ def generate_launch_description():
                           'params_file': params_file,
                           'autostart': autostart,
                           'use_composition': use_composition,
+                          'use_lidar': use_lidar,
+                          'use_vesc': use_vesc,
                           'use_respawn': use_respawn}.items())
 
     # Create the launch description and populate
@@ -257,6 +269,8 @@ def generate_launch_description():
     ld.add_action(declare_robot_name_cmd)
     ld.add_action(declare_robot_urdf_cmd)
     ld.add_action(declare_use_respawn_cmd)
+    ld.add_action(declare_use_lidar_cmd)
+    ld.add_action(declare_use_vesc_cmd)
 
     # Add any conditioned actions
     ld.add_action(gz_sim)
