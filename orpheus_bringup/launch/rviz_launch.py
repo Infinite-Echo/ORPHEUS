@@ -33,6 +33,7 @@ def generate_launch_description():
     # Create the launch configuration variables
     namespace = LaunchConfiguration('namespace')
     use_namespace = LaunchConfiguration('use_namespace')
+    use_sim_time = LaunchConfiguration('use_sim_time')
     rviz_config_file = LaunchConfiguration('rviz_config')
 
     # Declare the launch arguments
@@ -51,6 +52,11 @@ def generate_launch_description():
         'rviz_config',
         default_value=os.path.join(bringup_dir, 'rviz', 'orpheus.rviz'),
         description='Full path to the RVIZ config file to use')
+    
+    declare_use_sim_time_cmd = DeclareLaunchArgument(
+        'use_sim_time',
+        default_value='False'
+    )
 
     # Launch rviz
     start_rviz_cmd = Node(
@@ -58,6 +64,7 @@ def generate_launch_description():
         package='rviz2',
         executable='rviz2',
         arguments=['-d', rviz_config_file],
+        parameters=[{'use_sim_time': use_sim_time}],
         output='screen')
 
     namespaced_rviz_config_file = ReplaceString(
@@ -97,6 +104,7 @@ def generate_launch_description():
     ld.add_action(declare_namespace_cmd)
     ld.add_action(declare_use_namespace_cmd)
     ld.add_action(declare_rviz_config_file_cmd)
+    ld.add_action(declare_use_sim_time_cmd)
 
     # Add any conditioned actions
     ld.add_action(start_rviz_cmd)
