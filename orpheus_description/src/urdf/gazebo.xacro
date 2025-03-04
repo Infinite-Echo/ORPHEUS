@@ -8,8 +8,8 @@
     </plugin>
 
     <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
-      <left_joint>left_wheel_joint</left_joint>
-      <right_joint>right_wheel_joint</right_joint>
+      <left_joint>left_motor_joint</left_joint>
+      <right_joint>right_motor_joint</right_joint>
       <wheel_separation>0.44331</wheel_separation>
       <wheel_radius>0.1016</wheel_radius>
       <odom_publish_frequency>20</odom_publish_frequency>
@@ -19,6 +19,37 @@
       <frame_id>odom</frame_id>
       <child_frame_id>base_link</child_frame_id>
     </plugin>
+  </gazebo>
+
+  <gazebo reference="camera_mount_base_link">
+    <sensor name="camera" type="camera">
+      <always_on>true</always_on>
+      <visualize>true</visualize>
+      <update_rate>30</update_rate>
+      <topic>camera/image_raw</topic>
+      <gz_frame_id>camera_rgb_frame</gz_frame_id>
+      <camera name="intel_realsense_r200">
+        <camera_info_topic>camera/camera_info</camera_info_topic>
+        <horizontal_fov>1.02974</horizontal_fov>
+          <image>
+            <width>1920</width>
+            <height>1080</height>
+            <format>R8G8B8</format>
+          </image>
+          <clip>
+            <near>0.02</near>
+            <far>300</far>
+          </clip>
+          <noise>
+            <type>gaussian</type>
+            <!-- Noise is sampled independently per pixel on each frame.
+                  That pixel's noise value is added to each of its color
+                  channels, which at that point lie in the range [0,1]. -->
+            <mean>0.0</mean>
+            <stddev>0.007</stddev>
+          </noise>
+      </camera>
+    </sensor>
   </gazebo>
 
   <gazebo reference="right_caster_ball_link">
@@ -41,7 +72,7 @@
     <mu2>50</mu2>
   </gazebo>
 
-  <gazebo reference="head (1)_link">
+  <gazebo reference="head_link">
     <sensor name='gpu_lidar' type='gpu_lidar'>
         <topic>scan</topic>
         <update_rate>7.5</update_rate>
@@ -67,27 +98,27 @@
         </lidar>
         <alwaysOn>1</alwaysOn>
         <visualize>true</visualize>
-        <ignition_frame_id>head (1)_link</ignition_frame_id>
+        <ignition_frame_id>head_link</ignition_frame_id>
       </sensor>
   </gazebo>
 
-  <gazebo reference="right_motor_bracket_link">
+  <gazebo reference="vesc_right_link">
     <sensor name="right_imu_sensor" type="imu">
       <always_on>1</always_on>
       <update_rate>1</update_rate>
       <visualize>true</visualize>
       <topic>imu_right</topic>
-      <ignition_frame_id>right_motor_bracket_link</ignition_frame_id>
+      <ignition_frame_id>vesc_right_link</ignition_frame_id>
     </sensor>
   </gazebo>
 
-  <gazebo reference="left_motor_bracket_link">
+  <gazebo reference="vesc_left_link">
     <sensor name="left_imu_sensor" type="imu">
       <always_on>1</always_on>
       <update_rate>1</update_rate>
       <visualize>true</visualize>
       <topic>imu_left</topic>
-      <ignition_frame_id>left_motor_bracket_link</ignition_frame_id>
+      <ignition_frame_id>vesc_left_link</ignition_frame_id>
       <!-- <imu>
         <angular_velocity>
           <x>

@@ -3,5 +3,23 @@
   <material name="Steel">
     <color rgba="1.0 1.0 1.0 1.0"/>
   </material>
+  <material name="Rubber">
+    <color rgba="0.0392156862745098 0.3686274509803922 0.8 1.0"/>
+  </material>
+  <material name="Laminate,_Red,_Matte">
+    <color rgba="0.7686274509803922 0.20784313725490197 0.15294117647058825 1.0"/>
+  </material>
+  <material name="Plastic,_Opaque_Black">
+    <color rgba="0.09803921568627451 0.09803921568627451 0.09803921568627451 1.0"/>
+  </material>
+  <material name="Plastic,_Opaque_White">
+    <color rgba="0.9647058823529412 0.9647058823529412 0.9529411764705882 1.0"/>
+  </material>
+  <material name="Yellow">
+    <color rgba="0.9607843137254902 0.9058823529411765 0.1568627450980392 1.0"/>
+  </material>
+  <material name="Generic">
+    <color rgba="0.7490196078431373 0.7490196078431373 0.7490196078431373 1.0"/>
+  </material>
   <xacro:property name="existing_contact_coefficients" value="[]"/>
 </robot>
