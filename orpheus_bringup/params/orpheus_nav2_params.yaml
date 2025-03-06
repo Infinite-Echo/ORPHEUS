@@ -62,6 +62,7 @@ bt_navigator:
     # nav2_bt_navigator/navigate_to_pose_w_replanning_and_recovery.xml
     # nav2_bt_navigator/navigate_through_poses_w_replanning_and_recovery.xml
     # They can be set here or via a RewrittenYaml remap from a parent launch file to Nav2.
+    default_nav_to_pose_bt_xml: "/home/echo/workspaces/orpheus/src/ORPHEUS/orpheus_bringup/params/test.xml"
     plugin_lib_names:
       - nav2_compute_path_to_pose_action_bt_node
       - nav2_compute_path_through_poses_action_bt_node
@@ -99,9 +100,32 @@ bt_navigator_rclcpp_node:
   ros__parameters:
     use_sim_time: True
 
+# behavior_server:
+#   ros__parameters:
+#     local_costmap_topic: local_costmap/costmap_raw
+#     local_footprint_topic: local_costmap/published_footprint
+#     global_costmap_topic: global_costmap/costmap_raw
+#     global_footprint_topic: global_costmap/published_footprint
+#     cycle_frequency: 10.0
+#     behavior_plugins: ["backup", "wait"]
+#     # behavior_plugins: ["spin", "backup", "drive_on_heading", "wait", "assisted_teleop"]
+#     backup:
+#       plugin: "nav2_behaviors/BackUp" # In Iron and older versions, "/" was used instead of "::"
+#     wait:
+#       plugin: "nav2_behaviors/Wait" # In Iron and older versions, "/" was used instead of "::"
+#     local_frame: odom
+#     global_frame: map
+#     robot_base_frame: base_link
+#     transform_timeout: 0.1
+#     simulate_ahead_time: 2.0
+#     max_rotational_vel: 1.0
+#     min_rotational_vel: 0.4
+#     rotational_acc_lim: 3.2
+#     enable_stamped_cmd_vel: true  # default false in Jazzy or older
+
 controller_server:
   ros__parameters:
-    controller_frequency: 30.0
+    controller_frequency: 20.0
     FollowPath:
       plugin: "nav2_mppi_controller::MPPIController"
       time_steps: 56
@@ -111,29 +135,32 @@ controller_server:
       vy_std: 0.0
       wz_std: 0.4
       vx_max: 0.5
-      vx_min: -0.35
+      vx_min: 0.05
       vy_max: 0.0
-      wz_min: -1.9
+      wz_min: 0.1
       wz_max: 1.9
-      ax_max: 3.0
-      ax_min: -3.0
+      ax_max: 0.5
+      ax_min: 0.1
       ay_max: 3.0
       az_max: 3.5
-      iteration_count: 1
-      prune_distance: 1.7
+      iteration_count: 3  # Increased from 1 for better trajectory optimization
+      prune_distance: 0.6  # Reduced from 1.7 to make the robot more reactive
       transform_tolerance: 0.1
-      temperature: 0.3
+      temperature: 0.5  # Increased from 0.3 for better trajectory exploration
       gamma: 0.015
       motion_model: "DiffDrive"
-      visualize: false
-      reset_period: 1.0 # (only in Humble)
+      visualize: true  # Enabled for debugging (set false for final runs)
+      reset_period: 1.0  # (only in Humble)
       regenerate_noises: false
       TrajectoryVisualizer:
         trajectory_step: 5
         time_step: 3
       AckermannConstraints:
         min_turning_r: 0.2
-      critics: ["ConstraintCritic", "CostCritic", "GoalCritic", "GoalAngleCritic", "PathAlignCritic", "PathFollowCritic", "PathAngleCritic", "PreferForwardCritic"]
+      critics: ["ConstraintCritic", "CostCritic", "GoalCritic", "GoalAngleCritic", 
+                "PathAlignCritic", "PathFollowCritic", "PathAngleCritic", 
+                "PreferForwardCritic", "ObstaclesCritic"]
+      
       ConstraintCritic:
         enabled: true
         cost_power: 1
@@ -153,21 +180,21 @@ controller_server:
         cost_power: 1
         cost_weight: 5.0
         threshold_to_consider: 0.5
-      # ObstaclesCritic:
-      #   enabled: true
-      #   cost_power: 1
-      #   repulsion_weight: 1.5
-      #   critical_weight: 20.0
-      #   consider_footprint: false
-      #   collision_cost: 10000.0
-      #   collision_margin_distance: 0.1
-      #   near_goal_distance: 0.5
-      #   inflation_radius: 0.55 # (only in Humble)
-      #   cost_scaling_factor: 10.0 # (only in Humble)
+      ObstaclesCritic:
+        enabled: true
+        cost_power: 1
+        repulsion_weight: 1.5
+        critical_weight: 20.0
+        consider_footprint: true
+        collision_cost: 10000.0
+        collision_margin_distance: 0.05
+        near_goal_distance: 0.5
+        inflation_radius: 0.3 # (only in Humble)
+        cost_scaling_factor: 10.0 # (only in Humble)
       CostCritic:
         enabled: true
         cost_power: 1
-        cost_weight: 3.81
+        cost_weight: 3.5  # Slightly reduced to balance obstacle avoidance
         critical_cost: 300.0
         consider_footprint: true
         collision_cost: 1000000.0
@@ -176,7 +203,7 @@ controller_server:
       PathAlignCritic:
         enabled: true
         cost_power: 1
-        cost_weight: 14.0
+        cost_weight: 8.0  # Reduced from 14.0 for better balance with obstacles
         max_path_occupancy_ratio: 0.05
         trajectory_point_step: 4
         threshold_to_consider: 0.5
@@ -196,15 +223,6 @@ controller_server:
         threshold_to_consider: 0.5
         max_angle_to_furthest: 1.0
         mode: 0
-      # VelocityDeadbandCritic:
-      #   enabled: true
-      #   cost_power: 1
-      #   cost_weight: 35.0
-      #   deadband_velocities: [0.05, 0.05, 0.05]
-      # TwirlingCritic:
-      #   enabled: true
-      #   twirling_cost_power: 1
-      #   twirling_cost_weight: 10.0
 
 controller_server_rclcpp_node:
   ros__parameters:
@@ -222,21 +240,15 @@ local_costmap:
       width: 3
       height: 3
       resolution: 0.05
-      footprint: "[ [0.36, 0.23], [0.36, -0.23], [-0.42, -0.23], [-0.42, 0.23] ]"
-      plugins: ["voxel_layer", "inflation_layer"]
+      footprint: "[ [0.36, 0.23], [0.36, -0.23], [0.16, -0.23], [0.16, -0.13], [-0.42, -0.13], [-0.42, 0.13], [0.16, 0.13], [0.16, 0.23] ]"
+      plugins: ["obstacle_layer", "inflation_layer"]
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
-        inflation_radius: 0.35
-      voxel_layer:
-        plugin: "nav2_costmap_2d::VoxelLayer"
+        inflation_radius: 0.5
+      obstacle_layer:
+        plugin: "nav2_costmap_2d::ObstacleLayer"
         enabled: True
-        publish_voxel_map: True
-        origin_z: 0.0
-        z_resolution: 0.05
-        z_voxels: 16
-        max_obstacle_height: 2.0
-        mark_threshold: 0
         observation_sources: scan
         scan:
           topic: /scan
@@ -247,7 +259,7 @@ local_costmap:
           raytrace_max_range: 3.0
           raytrace_min_range: 0.0
           obstacle_max_range: 2.5
-          obstacle_min_range: 0.0
+          obstacle_min_range: 0.15
       static_layer:
         map_subscribe_transient_local: True
       always_send_full_costmap: True
@@ -266,7 +278,7 @@ global_costmap:
       global_frame: map
       robot_base_frame: base_link
       use_sim_time: True
-      footprint: "[ [0.36, 0.23], [0.36, -0.23], [-0.42, -0.23], [-0.42, 0.23] ]"
+      footprint: "[ [0.36, 0.23], [0.36, -0.23], [0.16, -0.23], [0.16, -0.13], [-0.42, -0.13], [-0.42, 0.13], [0.16, 0.13], [0.16, 0.23] ]"
       resolution: 0.05
       track_unknown_space: True
       plugins: ["static_layer", "inflation_layer"]
@@ -291,7 +303,7 @@ global_costmap:
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 3.0
-        inflation_radius: 0.35
+        inflation_radius: 1.0
       always_send_full_costmap: True
   global_costmap_client:
     ros__parameters:
@@ -320,33 +332,33 @@ planner_server:
     use_sim_time: True
 
     GridBased:
-      plugin: "nav2_smac_planner/SmacPlannerLattice"
+      plugin: "nav2_smac_planner/SmacPlannerHybrid"
       tolerance: 0.5                      # tolerance for planning if unable to reach exact pose, in meters
-      downsample_costmap: false           # whether or not to downsample the map
-      downsampling_factor: 1              # multiplier for the resolution of the costmap layer (e.g. 2 on a 5cm costmap would be 10cm)
+      downsample_costmap: True           # whether or not to downsample the map
+      downsampling_factor: 2            # multiplier for the resolution of the costmap layer (e.g. 2 on a 5cm costmap would be 10cm)
       allow_unknown: True                # allow traveling in unknown space
-      max_iterations: 1000000             # maximum total iterations to search for before failing (in case unreachable), set to -1 to disable
+      max_iterations: 500000             # maximum total iterations to search for before failing (in case unreachable), set to -1 to disable
       max_on_approach_iterations: 1000    # maximum number of iterations to attempt to reach goal once in tolerance
-      max_planning_time: 3.5              # max time in s for planner to plan, smooth, and upsample. Will scale maximum smoothing and upsampling times based on remaining time after planning.
-      motion_model_for_search: "DUBIN"    # For Hybrid Dubin, Redds-Shepp
+      max_planning_time: 2.5              # max time in s for planner to plan, smooth, and upsample. Will scale maximum smoothing and upsampling times based on remaining time after planning.
+      motion_model_for_search: "REEDS_SHEPP"    # For Hybrid Dubin, Redds-Shepp
       cost_travel_multiplier: 2.0         # For 2D: Cost multiplier to apply to search to steer away from high cost areas. Larger values will place in the center of aisles more exactly (if non-`FREE` cost potential field exists) but take slightly longer to compute. To optimize for speed, a value of 1.0 is reasonable. A reasonable tradeoff value is 2.0. A value of 0.0 effective disables steering away from obstacles and acts like a naive binary search A*.
       angle_quantization_bins: 64         # For Hybrid nodes: Number of angle bins for search, must be 1 for 2D node (no angle search)
       analytic_expansion_ratio: 3.5       # For Hybrid/Lattice nodes: The ratio to attempt analytic expansions during search for final approach.
       analytic_expansion_max_length: 3.0    # For Hybrid/Lattice nodes: The maximum length of the analytic expansion to be considered valid to prevent unsafe shortcutting (in meters). This should be scaled with minimum turning radius and be no less than 4-5x the minimum radius
-      minimum_turning_radius: 0.0        # For Hybrid/Lattice nodes: minimum turning radius in m of path / vehicle
-      reverse_penalty: 2.1                # For Reeds-Shepp model: penalty to apply if motion is reversing, must be => 1
+      minimum_turning_radius: 0.3        # For Hybrid/Lattice nodes: minimum turning radius in m of path / vehicle
+      reverse_penalty: 1.5                # For Reeds-Shepp model: penalty to apply if motion is reversing, must be => 1
       change_penalty: 0.0                 # For Hybrid nodes: penalty to apply if motion is changing directions, must be >= 0
       non_straight_penalty: 1.20          # For Hybrid nodes: penalty to apply if motion is non-straight, must be => 1
       cost_penalty: 2.0                   # For Hybrid nodes: penalty to apply to higher cost areas when adding into the obstacle map dynamic programming distance expansion heuristic. This drives the robot more towards the center of passages. A value between 1.3 - 3.5 is reasonable.
       retrospective_penalty: 0.025        # For Hybrid/Lattice nodes: penalty to prefer later maneuvers before earlier along the path. Saves search time since earlier nodes are not expanded until it is necessary. Must be >= 0.0 and <= 1.0
-      rotation_penalty: 5.0               # For Lattice node: Penalty to apply only to pure rotate in place commands when using minimum control sets containing rotate in place primitives. This should always be set sufficiently high to weight against this action unless strictly necessary for obstacle avoidance or there may be frequent discontinuities in the plan where it requests the robot to rotate in place to short-cut an otherwise smooth path for marginal path distance savings.
+      rotation_penalty: 2.0               # For Lattice node: Penalty to apply only to pure rotate in place commands when using minimum control sets containing rotate in place primitives. This should always be set sufficiently high to weight against this action unless strictly necessary for obstacle avoidance or there may be frequent discontinuities in the plan where it requests the robot to rotate in place to short-cut an otherwise smooth path for marginal path distance savings.
       lookup_table_size: 20.0               # For Hybrid nodes: Size of the dubin/reeds-sheep distance window to cache, in meters.
       cache_obstacle_heuristic: True      # For Hybrid nodes: Cache the obstacle map dynamic programming distance expansion heuristic between subsiquent replannings of the same goal location. Dramatically speeds up replanning performance (40x) if costmap is largely static.  
       allow_reverse_expansion: True      # For Lattice nodes: Whether to expand state lattice graph in forward primitives or reverse as well, will double the branching factor at each step.   
       smooth_path: True                   # For Lattice/Hybrid nodes: Whether or not to smooth the path, always true for 2D nodes.
       smoother:
         max_iterations: 1000
-        w_smooth: 0.3
+        w_smooth: 0.5
         w_data: 0.2
         tolerance: 1.0e-10
         do_refinement: true               # Whether to recursively run the smoother 3 times on the results from prior runs to refine the results further
@@ -360,13 +372,25 @@ recoveries_server:
     costmap_topic: local_costmap/costmap_raw
     footprint_topic: local_costmap/published_footprint
     cycle_frequency: 10.0
-    recovery_plugins: ["backup", "wait"]
-    # spin:
-    #   plugin: "nav2_recoveries/Spin"
+    recovery_plugins: ["backup", "backup_2", "wait"]
     backup:
       plugin: "nav2_recoveries/BackUp"
+      enabled: true
+      max_backup_distance: 0.2
+      speed: -0.1
+      min_translation_speed: 0.05
+      timeout: 10.0
+    backup_2:
+      plugin: "nav2_recoveries/BackUp"
+      enabled: true
+      max_backup_distance: 0.2
+      speed: -0.1
+      min_translation_speed: 0.05
+      timeout: 10.0
     wait:
       plugin: "nav2_recoveries/Wait"
+      enabled: true
+      wait_time: 5.0
     global_frame: odom
     robot_base_frame: base_link
     transform_timeout: 0.1
@@ -391,7 +415,6 @@ waypoint_follower:
       enabled: True
       waypoint_pause_duration: 200
 
-# NOT USING ATM
 slam_toolbox:
   ros__parameters:
 
@@ -418,52 +441,52 @@ slam_toolbox:
     # map_start_pose: [0.0, 0.0, 0.0]
     #map_start_at_dock: true
 
-    debug_logging: false
+    debug_logging: True
     throttle_scans: 1
-    transform_publish_period: 0.02 #if 0 never publishes odometry
-    map_update_interval: 5.0
+    transform_publish_period: 0.05 #if 0 never publishes odometry
+    map_update_interval: 1.0
     resolution: 0.05
-    min_laser_range: 0.0 #for rastering images
-    max_laser_range: 20.0 #for rastering images
-    minimum_time_interval: 0.5
+    min_laser_range: 0.15 #for rastering images
+    max_laser_range: 5.5 #for rastering images
+    minimum_time_interval: 0.2
     transform_timeout: 0.2
     tf_buffer_duration: 30.0
     stack_size_to_use: 40000000 #// program needs a larger stack size to serialize large maps
-    enable_interactive_mode: true
+    enable_interactive_mode: False
 
     # General Parameters
     use_scan_matching: true
-    use_scan_barycenter: true
-    minimum_travel_distance: 0.5
-    minimum_travel_heading: 0.5
-    scan_buffer_size: 10
-    scan_buffer_maximum_scan_distance: 10.0
-    link_match_minimum_response_fine: 0.1  
-    link_scan_maximum_distance: 1.5
-    loop_search_maximum_distance: 3.0
+    use_scan_barycenter: false
+    minimum_travel_distance: 0.2
+    minimum_travel_heading: 0.25
+    scan_buffer_size: 5
+    scan_buffer_maximum_scan_distance: 5.0
+    link_match_minimum_response_fine: 0.2  
+    link_scan_maximum_distance: 1.0
+    loop_search_maximum_distance: 2.0
     do_loop_closing: true 
-    loop_match_minimum_chain_size: 10           
-    loop_match_maximum_variance_coarse: 3.0  
-    loop_match_minimum_response_coarse: 0.35    
-    loop_match_minimum_response_fine: 0.45
+    loop_match_minimum_chain_size: 5           
+    loop_match_maximum_variance_coarse: 2.0  
+    loop_match_minimum_response_coarse: 0.4    
+    loop_match_minimum_response_fine: 0.5
 
     # Correlation Parameters - Correlation Parameters
-    correlation_search_space_dimension: 0.5
-    correlation_search_space_resolution: 0.01
+    correlation_search_space_dimension: 0.4
+    correlation_search_space_resolution: 0.02
     correlation_search_space_smear_deviation: 0.1 
 
     # Correlation Parameters - Loop Closure Parameters
-    loop_search_space_dimension: 8.0
-    loop_search_space_resolution: 0.05
-    loop_search_space_smear_deviation: 0.03
+    loop_search_space_dimension: 6.0
+    loop_search_space_resolution: 0.1
+    loop_search_space_smear_deviation: 0.05
 
     # Scan Matcher Parameters
-    distance_variance_penalty: 0.5      
-    angle_variance_penalty: 1.0    
+    distance_variance_penalty: 0.3      
+    angle_variance_penalty: 0.8    
 
-    fine_search_angle_offset: 0.00349     
-    coarse_search_angle_offset: 0.349   
-    coarse_angle_resolution: 0.0349        
+    fine_search_angle_offset: 0.005     
+    coarse_search_angle_offset: 0.25   
+    coarse_angle_resolution: 0.03        
     minimum_angle_penalty: 0.9
     minimum_distance_penalty: 0.5
     use_response_expansion: true

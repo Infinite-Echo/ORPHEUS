@@ -178,7 +178,7 @@ def generate_launch_description():
         parameters=[{'channel_type':'serial',
                     'serial_port': '/dev/ttyUSB0', 
                     'serial_baudrate': 115200, 
-                    'frame_id': 'head (1)_link',
+                    'frame_id': 'head_link',
                     'inverted': False, 
                     'angle_compensate': True, 
                     'scan_mode': 'Sensitivity'}],
