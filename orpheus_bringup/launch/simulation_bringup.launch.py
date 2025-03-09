@@ -112,7 +112,7 @@ def generate_launch_description():
     # this should override all other world configurations
     declare_world_cmd = DeclareLaunchArgument(
         'world',
-        default_value='base_world.sdf',
+        default_value='doorway.sdf',
         description='Full path to world model file to load')
 
     declare_robot_name_cmd = DeclareLaunchArgument(

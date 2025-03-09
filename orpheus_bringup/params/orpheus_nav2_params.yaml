@@ -467,8 +467,8 @@ slam_toolbox:
     do_loop_closing: true 
     loop_match_minimum_chain_size: 5           
     loop_match_maximum_variance_coarse: 2.0  
-    loop_match_minimum_response_coarse: 0.4    
-    loop_match_minimum_response_fine: 0.5
+    loop_match_minimum_response_coarse: 0.6    
+    loop_match_minimum_response_fine: 0.7
 
     # Correlation Parameters - Correlation Parameters
     correlation_search_space_dimension: 0.4
