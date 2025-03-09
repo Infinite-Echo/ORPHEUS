@@ -227,7 +227,36 @@ def generate_launch_description():
          executable='ekf_node',
          name='ekf_filter_node',
          output='screen',
-         parameters=[os.path.join(bringup_dir, 'params/ekf.yaml')]
+         parameters=[os.path.join(bringup_dir, 'params/map_ekf.yaml')]
+    )
+
+    # apriltag_node = Node(
+    #         package='apriltag_ros',
+    #         executable='apriltag_node',
+    #         name='apriltag_detector',
+    #         parameters=[{
+    #             'image_transport': 'raw',
+    #             'family': 'tag36h11',
+    #             'size': 0.162,  # AprilTag size in meters
+    #             'camera_frame': 'camera_mount_base_link'
+    #         }],
+    #         remappings=[
+    #             ('/image_rect', '/camera/image_raw'),
+    #             ('/camera_info', '/camera/camera_info')
+    #         ],
+    #         output='screen'
+    #     )
+
+    apriltag_cmd = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(launch_dir, 'apriltag_launch.py')),
+        launch_arguments={'params_file': params_file,
+                          'use_sim_time': use_sim_time}.items(),)
+    
+    tag_to_pose_node_cmd = Node(
+        package='orpheus_localization',
+        executable='tag_pose_publisher_node',
+        parameters=[{'use_sim_time': use_sim_time}],
     )
 
     rviz_cmd = IncludeLaunchDescription(
@@ -281,6 +310,8 @@ def generate_launch_description():
     # Add the actions to launch all of the navigation nodes
     ld.add_action(start_robot_state_publisher_cmd)
     ld.add_action(joint_state_pub)
+    # ld.add_action(apriltag_cmd)
+    # ld.add_action(tag_to_pose_node_cmd)
     # ld.add_action(robot_localization_node)
     ld.add_action(rviz_cmd)
     ld.add_action(bringup_cmd)

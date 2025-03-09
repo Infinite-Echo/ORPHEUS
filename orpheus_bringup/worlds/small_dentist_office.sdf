@@ -148,18 +148,18 @@
 
     <model name="wall_4">
       <link name="wall_4_link">
-        <pose>2.0 2.0 1.25 0 0 0.0</pose>
+        <pose>4.0 3.0 1.25 0 0 1.5707963267948966</pose>
         <collision name="wall_4_collision">
           <geometry>
             <box>
-              <size>4.0 0.1 2.5</size>
+              <size>6.0 0.1 2.5</size>
             </box>
           </geometry>
         </collision>
         <visual name="wall_4_visual">
           <geometry>
             <box>
-              <size>4.0 0.1 2.5</size>
+              <size>6.0 0.1 2.5</size>
             </box>
           </geometry>
         </visual>
@@ -168,7 +168,7 @@
 
     <model name="wall_5">
       <link name="wall_5_link">
-        <pose>2.0 4.0 1.25 0 0 0.0</pose>
+        <pose>2.0 2.0 1.25 0 0 0.0</pose>
         <collision name="wall_5_collision">
           <geometry>
             <box>
@@ -188,7 +188,7 @@
 
     <model name="wall_6">
       <link name="wall_6_link">
-        <pose>2.0 6.0 1.25 0 0 0.0</pose>
+        <pose>2.0 4.0 1.25 0 0 0.0</pose>
         <collision name="wall_6_collision">
           <geometry>
             <box>
@@ -208,7 +208,7 @@
 
     <model name="wall_7">
       <link name="wall_7_link">
-        <pose>10.0 2.0 1.25 0 0 0.0</pose>
+        <pose>2.0 6.0 1.25 0 0 0.0</pose>
         <collision name="wall_7_collision">
           <geometry>
             <box>
@@ -228,7 +228,7 @@
 
     <model name="wall_8">
       <link name="wall_8_link">
-        <pose>10.0 4.0 1.25 0 0 0.0</pose>
+        <pose>10.0 2.0 1.25 0 0 0.0</pose>
         <collision name="wall_8_collision">
           <geometry>
             <box>
@@ -248,7 +248,7 @@
 
     <model name="wall_9">
       <link name="wall_9_link">
-        <pose>10.0 6.0 1.25 0 0 0.0</pose>
+        <pose>10.0 4.0 1.25 0 0 0.0</pose>
         <collision name="wall_9_collision">
           <geometry>
             <box>
@@ -257,6 +257,26 @@
           </geometry>
         </collision>
         <visual name="wall_9_visual">
+          <geometry>
+            <box>
+              <size>4.0 0.1 2.5</size>
+            </box>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_10">
+      <link name="wall_10_link">
+        <pose>10.0 6.0 1.25 0 0 0.0</pose>
+        <collision name="wall_10_collision">
+          <geometry>
+            <box>
+              <size>4.0 0.1 2.5</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_10_visual">
           <geometry>
             <box>
               <size>4.0 0.1 2.5</size>
