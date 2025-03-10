@@ -62,7 +62,7 @@ bt_navigator:
     # nav2_bt_navigator/navigate_to_pose_w_replanning_and_recovery.xml
     # nav2_bt_navigator/navigate_through_poses_w_replanning_and_recovery.xml
     # They can be set here or via a RewrittenYaml remap from a parent launch file to Nav2.
-    default_nav_to_pose_bt_xml: "/home/echo/workspaces/capstone/ORPHEUS/orpheus_bringup/params/test.xml"
+    default_nav_to_pose_bt_xml: "/home/echo/workspaces/orpheus/src/ORPHEUS/orpheus_bringup/params/test.xml"
     plugin_lib_names:
       - nav2_compute_path_to_pose_action_bt_node
       - nav2_compute_path_through_poses_action_bt_node
@@ -130,7 +130,7 @@ controller_server:
       plugin: "nav2_mppi_controller::MPPIController"
       time_steps: 56
       model_dt: 0.05
-      batch_size: 2000
+      batch_size: 1000
       vx_std: 0.2
       vx_min: -0.5
       vx_max: 0.5
@@ -141,7 +141,7 @@ controller_server:
       az_max: 3.5
       iteration_count: 1 
       prune_distance: 1.5  # Reduced from 1.7 to make the robot more reactive
-      transform_tolerance: 0.1
+      transform_tolerance: 0.2
       temperature: 0.3  # Increased from 0.3 for better trajectory exploration
       gamma: 0.015
       motion_model: "DiffDrive"
@@ -177,7 +177,7 @@ controller_server:
       PreferForwardCritic:
         enabled: true
         cost_power: 1
-        cost_weight: 5.0
+        cost_weight: 10.0
         threshold_to_consider: 0.5
       ObstaclesCritic:
         enabled: true
@@ -193,7 +193,7 @@ controller_server:
       CostCritic:
         enabled: true
         cost_power: 1
-        cost_weight: 3.5  # Slightly reduced to balance obstacle avoidance
+        cost_weight: 5.0  # Slightly reduced to balance obstacle avoidance
         critical_cost: 300.0
         consider_footprint: true
         collision_cost: 1000000.0
@@ -217,7 +217,7 @@ controller_server:
       PathAngleCritic:
         enabled: true
         cost_power: 1
-        cost_weight: 2.0
+        cost_weight: 10.0
         offset_from_furthest: 4
         threshold_to_consider: 0.5
         max_angle_to_furthest: 1.0
@@ -238,7 +238,7 @@ local_costmap:
       rolling_window: true
       width: 3
       height: 3
-      resolution: 0.05
+      resolution: 0.01
       footprint: "[ [0.36, 0.23], [0.36, -0.23], [0.16, -0.23], [0.16, -0.13], [-0.42, -0.13], [-0.42, 0.13], [0.16, 0.13], [0.16, 0.23] ]"
       plugins: ["static_layer", "inflation_layer"]
       inflation_layer:
@@ -348,7 +348,7 @@ planner_server:
       minimum_turning_radius: 0.1        # For Hybrid/Lattice nodes: minimum turning radius in m of path / vehicle
       reverse_penalty: 1.1                # For Reeds-Shepp model: penalty to apply if motion is reversing, must be => 1
       change_penalty: 0.0                 # For Hybrid nodes: penalty to apply if motion is changing directions, must be >= 0
-      non_straight_penalty: 1.20          # For Hybrid nodes: penalty to apply if motion is non-straight, must be => 1
+      non_straight_penalty: 1.10          # For Hybrid nodes: penalty to apply if motion is non-straight, must be => 1
       cost_penalty: 5.0                   # For Hybrid nodes: penalty to apply to higher cost areas when adding into the obstacle map dynamic programming distance expansion heuristic. This drives the robot more towards the center of passages. A value between 1.3 - 3.5 is reasonable.
       retrospective_penalty: 0.025        # For Hybrid/Lattice nodes: penalty to prefer later maneuvers before earlier along the path. Saves search time since earlier nodes are not expanded until it is necessary. Must be >= 0.0 and <= 1.0
       rotation_penalty: 2.0               # For Lattice node: Penalty to apply only to pure rotate in place commands when using minimum control sets containing rotate in place primitives. This should always be set sufficiently high to weight against this action unless strictly necessary for obstacle avoidance or there may be frequent discontinuities in the plan where it requests the robot to rotate in place to short-cut an otherwise smooth path for marginal path distance savings.
@@ -393,7 +393,7 @@ recoveries_server:
       wait_time: 5.0
     global_frame: odom
     robot_base_frame: base_link
-    transform_timeout: 0.1
+    transform_timeout: 0.2
     use_sim_time: true
     simulate_ahead_time: 2.0
     max_rotational_vel: 1.0
@@ -432,15 +432,15 @@ slam_toolbox:
     base_frame: base_footprint
     scan_topic: /scan
     use_map_saver: true
-    mode: localization
-    # mode: mapping #localization
+    # mode: localization
+    mode: mapping #localization
 
     # if you'd like to immediately start continuing a map at a given pose
     # or at the dock, but they are mutually exclusive, if pose is given
     # will use pose
-    map_file_name: doorway_sim
+    # map_file_name: capstone4
     # map_start_pose: [0.0, 0.0, 0.0]
-    map_start_at_dock: true
+    # map_start_at_dock: true
 
     debug_logging: True
     throttle_scans: 1

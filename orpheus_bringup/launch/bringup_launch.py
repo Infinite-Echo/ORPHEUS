@@ -98,7 +98,7 @@ def generate_launch_description():
 
     declare_gear_ratio_cmd = DeclareLaunchArgument(
         'gear_ratio',
-        default_value='23.0',
+        default_value='22.67',
         description='Gear ratio (float)')
 
     declare_urdf_cmd = DeclareLaunchArgument(
@@ -181,7 +181,7 @@ def generate_launch_description():
                     'frame_id': 'head_link',
                     'inverted': False, 
                     'angle_compensate': True, 
-                    'scan_mode': 'Sensitivity'}],
+                    'scan_mode': 'Stability'}],
         output='screen')
     
     robot_state_publisher_node = Node(
