@@ -24,7 +24,8 @@ class OrpheusCommander(BasicNavigator):
             self.home()
 
     def home(self):
-        pass
+        
+        self.goToPose()
 
     def parse_command(command_msg: String):
         command = command_msg.data
