@@ -34,11 +34,12 @@ class FrontPanel(Node):
     def __init__(self):
         super().__init__('front_panel_node')
         self.command_pub = self.create_publisher(String, '/commands', 10)
-        self.uart = serial.Serial(port="/dev/ttyTHS1", baudrate=115200, timeout=0.5)
+        self.uart = serial.Serial(port="/dev/ttyTHS1", baudrate=115200, parity=serial.PARITY_NONE, timeout=0.5)
         self.status_sub = self.create_subscription(UInt8, '/status', self.status_cb, 10)
         self.ip_sub = self.create_subscription(UInt32, '/ip', self.ip_cb, 10)
         self.uart_timer = self.create_timer(0.5, self.read_uart)
-        self.battery_monitor = BatteryMonitor(self, self.uart)
+        # self.battery_monitor = BatteryMonitor(self, self.uart)
+        self.get_logger().info('Node Started')
 
     def ip_cb(self, msg: UInt32):
         self.uart.write(f"IP{msg.data}")
@@ -48,7 +49,8 @@ class FrontPanel(Node):
         self.RGB(1, 1, self.ROBOT_STATUS[msg.data])
 
     def buzz(self, mode: np.uint8, value: np.uint8):
-        self.uart.write(f"BUZ{mode}{value}")
+        data = f"BUZ{mode}{value}"
+        self.uart.write(data.encode('ascii'))
 
     def RGB(self, LED_num: np.uint8, mode: np.uint8, value: np.uint16):
         '''
@@ -66,26 +68,31 @@ class FrontPanel(Node):
 
     def read_uart(self):
         try:
-            data = self.uart.readlines()
-            self.parse_lines(data)
+            if self.uart.in_waiting >= 1:
+                data = self.uart.readlines()
+                self.parse_lines(data)
         except Exception as err:
             self.get_logger().warn(f'Failed to Read UART: Unexpected {err=}, {type(err)=}')
             
-    def parse_lines(self, data: str):
+    def parse_lines(self, data: list):
         for line in data:
+            self.get_logger().info(f'Received: {line}')
+            line = line.decode('ascii')
+            self.get_logger().info(f'Decoded: {line}')
             command = ''
             if line.startswith('COME'):
                 command = line.removeprefix('COME')
-                command = line[0]
-            elif line.startswith('STAY'):
-                command = line.removeprefix('STAY')
-                command = line[0:1]
-            elif line.startswith('HOME'):
+                command = int(command)
+            elif line.startswith('TIME'):
+                command = line.removeprefix('TIME').removesuffix('\x00')
+                command = int(command)
+            elif line.startswith('RETURN'):
+                self.buzz(0,1)
                 pass
                 #send HOME command
             else:
                 self.get_logger().warn(f'Received Unknown Serial Message From Front Panel: "{line}"')
-
+        self.get_logger().info(f'command: {command}')
 def main(args=None):
     rclpy.init(args=args)
     node = FrontPanel()
