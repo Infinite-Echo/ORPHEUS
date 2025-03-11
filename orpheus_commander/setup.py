@@ -20,7 +20,8 @@ setup(
     tests_require=['pytest'],
     entry_points={
         'console_scripts': [
-            'commander_node = orpheus_commander.commander_node:main'
+            'commander_node = orpheus_commander.commander_node:main',
+            'front_panel_node = orpheus_commander.front_panel_node:main',
         ],
     },
 )
