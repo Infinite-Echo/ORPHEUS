@@ -310,8 +310,8 @@ def generate_launch_description():
     # Add the actions to launch all of the navigation nodes
     ld.add_action(start_robot_state_publisher_cmd)
     ld.add_action(joint_state_pub)
-    # ld.add_action(apriltag_cmd)
-    # ld.add_action(tag_to_pose_node_cmd)
+    ld.add_action(apriltag_cmd)
+    ld.add_action(tag_to_pose_node_cmd)
     # ld.add_action(robot_localization_node)
     ld.add_action(rviz_cmd)
     ld.add_action(bringup_cmd)
