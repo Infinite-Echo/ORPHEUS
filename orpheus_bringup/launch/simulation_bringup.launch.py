@@ -227,7 +227,7 @@ def generate_launch_description():
          executable='ekf_node',
          name='ekf_filter_node',
          output='screen',
-         parameters=[os.path.join(bringup_dir, 'params/map_ekf.yaml')]
+         parameters=[os.path.join(bringup_dir, 'params/ekf.yaml')]
     )
 
     # apriltag_node = Node(
@@ -312,7 +312,7 @@ def generate_launch_description():
     ld.add_action(joint_state_pub)
     ld.add_action(apriltag_cmd)
     ld.add_action(tag_to_pose_node_cmd)
-    # ld.add_action(robot_localization_node)
+    ld.add_action(robot_localization_node)
     ld.add_action(rviz_cmd)
     ld.add_action(bringup_cmd)
 

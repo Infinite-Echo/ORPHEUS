@@ -21,7 +21,8 @@ class AprilTagToInitialPose(Node):
         for detection in msg.detections:
             tag_frame = detection.id  # Assuming the ID matches the frame name
             if self.tf_buffer.can_transform('base_link', f'tag_{tag_frame}', rclpy.time.Time()):
-                transform = self.tf_buffer.lookup_transform('base_link', f'tag_{tag_frame}', rclpy.time.Time())
+                # transform = self.tf_buffer.lookup_transform('base_link', f'tag_{tag_frame}', rclpy.time.Time())
+                transform = self.tf_buffer.lookup_transform(f'tag_{tag_frame}', 'base_link',  rclpy.time.Time())
                 pose_msg.header = msg.header
                 pose_msg.pose.position.x = transform.transform.translation.x
                 pose_msg.pose.position.y = transform.transform.translation.y
