@@ -64,8 +64,8 @@ class BatteryMonitor():
         self.battery_cb()
 
     def get_bus_voltage(self):
-        bus_voltage = self.i2c.read_word_data(self.INA260_ADDRESS, self.INA260_REG_BUSVOLTAGE)
-        bus_voltage = int.from_bytes(bus_voltage.to_bytes(2, 'little'), 'big')
+        bus_voltage = self.i2c.read_i2c_block_data(self.INA260_ADDRESS, self.INA260_REG_BUSVOLTAGE, 2)
+        bus_voltage = struct.unpack('>H', bytes(bus_voltage))[0]
         return float(bus_voltage * self.INA260_VOLTAGE_LSB)/1000
 
     def get_current(self):
@@ -74,8 +74,8 @@ class BatteryMonitor():
         return float(current * self.INA260_CURRENT_LSB)/1000
 
     def get_power(self):
-        power = self.i2c.read_word_data(self.INA260_ADDRESS, self.INA260_REG_POWER)
-        power = struct.unpack('>H', struct.pack("<H", power))
+        power = self.i2c.read_i2c_block_data(self.INA260_ADDRESS, self.INA260_REG_POWER, 2)
+        power = struct.unpack('>H', bytes(power))[0]
         return power * self.INA260_POWER_LSB
     
     def estimate_SoC_from_voltage(self, voltage: float) -> float:
