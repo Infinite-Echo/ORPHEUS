@@ -27,6 +27,7 @@ class BatteryMonitor():
 
     def battery_cb(self):
         self.battery_msg.voltage = self.get_bus_voltage()
+        self.node.get_logger().info(f'Battery Voltage: {self.battery_msg.voltage}V')
         # self.battery_msg.current = self.get_current()
         # self.calculate_battery_percentage()
 
@@ -56,9 +57,8 @@ class BatteryMonitor():
 
     def get_bus_voltage(self):
         bus_voltage = self.i2c.read_word_data(self.INA260_ADDRESS, self.INA260_REG_BUSVOLTAGE)
-        # self.node.get_logger().info(f'Bus Voltage: {bus_voltage}')
-        self.node.get_logger().info(f'Bus Voltage: {struct.pack("<H", bus_voltage).hex()}')
-        return float(bus_voltage) * self.INA260_VOLTAGE_LSB
+        bus_voltage = int.from_bytes(bus_voltage.to_bytes(2, 'little'), 'big')
+        return float(bus_voltage * self.INA260_VOLTAGE_LSB)/1000
 
     def get_current(self):
         current = self.i2c.read_word_data(self.INA260_ADDRESS, self.INA260_REG_CURRENT)
