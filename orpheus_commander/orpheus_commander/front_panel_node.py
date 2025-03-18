@@ -38,7 +38,7 @@ class FrontPanel(Node):
         self.status_sub = self.create_subscription(UInt8, '/status', self.status_cb, 10)
         self.ip_sub = self.create_subscription(UInt32, '/ip', self.ip_cb, 10)
         self.uart_timer = self.create_timer(0.5, self.read_uart)
-        # self.battery_monitor = BatteryMonitor(self, self.uart)
+        self.battery_monitor = BatteryMonitor(self, self.uart)
         self.get_logger().info('Node Started')
 
     def ip_cb(self, msg: UInt32):

@@ -8,7 +8,7 @@ from nav2_simple_commander.robot_navigator import BasicNavigator
 class OrpheusCommander(BasicNavigator):
     def __init__(self):
         super().__init__('orpheus_commander')
-        self.command_sub = self.create_subscription(String, '/commands', self.command_callback, 10)     
+        self.command_sub = self.create_subscription(String, '/commands', self.command_callback, 10)
 
     def command_callback(self, msg):
         self.parse_command(msg)

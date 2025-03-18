@@ -4,25 +4,31 @@ from smbus2 import SMBus
 import numpy as np
 from sensor_msgs.msg import BatteryState
 from serial import Serial
+import struct
 
 class BatteryMonitor():
-    INA219_ADDRESS          = 0x41
-    INA219_REG_CONFIG       = 0x00
-    INA219_REG_SHUNTVOLTAGE = 0x01
-    INA219_REG_BUSVOLTAGE   = 0x02
-    INA219_REG_POWER        = 0x03
-    INA219_REG_CURRENT      = 0x04
-    INA219_REG_CALIBRATION  = 0x05
+    INA260_ADDRESS          = 0x41
+    INA260_REG_CONFIG       = 0x00
+    INA260_REG_CURRENT      = 0x01
+    INA260_REG_BUSVOLTAGE   = 0x02
+    INA260_REG_POWER        = 0x03
+    INA260_REG_MAN_ID       = 0xFE
+    INA260_REG_DIE_ID       = 0xFF
+    
+    INA260_CURRENT_LSB      = 1.25 #mA
+    INA260_VOLTAGE_LSB      = 1.25 #mV
+    INA260_POWER_LSB        = 10 #mW
 
     def __init__(self, node: Node, uart: Serial):
         self.node = node
-        self.i2c = SMBus(1)
+        self.i2c = SMBus(7)
+        self.init_battery_monitor()
         self.battery_timer = self.node.create_timer(1.0, self.battery_cb)
 
     def battery_cb(self):
         self.battery_msg.voltage = self.get_bus_voltage()
-        self.battery_msg.current = -(self.get_current()/1000)
-        self.calculate_battery_percentage()
+        # self.battery_msg.current = self.get_current()
+        # self.calculate_battery_percentage()
 
     def calculate_battery_percentage(self):
         charge = self.battery_msg.charge + (self.battery_msg.current/20.0) * (1/3600)
@@ -31,8 +37,11 @@ class BatteryMonitor():
 
     def init_battery_monitor(self):
         #setup i2c comms
-        self.i2c.read_i2c_block_data(self.INA219_ADDRESS, self.INA219_REG_CONFIG, 2)
-        self.set_calibration(0x2000, 1, 1)
+        self.i2c.read_word_data(self.INA260_ADDRESS, self.INA260_REG_CONFIG)
+        die_id = self.i2c.read_word_data(self.INA260_ADDRESS, self.INA260_REG_DIE_ID)
+        man_id = self.i2c.read_word_data(self.INA260_ADDRESS, self.INA260_REG_MAN_ID)
+        self.node.get_logger().info(f'die_id: {struct.pack("<H", die_id).hex()}')
+        self.node.get_logger().info(f'man_id: {man_id}')
 
         self.battery_msg = BatteryState()
         self.battery_msg.power_supply_technology = BatteryState.POWER_SUPPLY_TECHNOLOGY_LIFE
@@ -43,23 +52,20 @@ class BatteryMonitor():
         self.battery_msg.header.frame_id = 'base_link'
         self.battery_msg.header.stamp = self.node.get_clock().now().to_msg()
 
-    def get_bus_voltage(self):
-        bus_voltage = self.i2c.read_block_data(self.INA219_ADDRESS, self.INA219_REG_BUSVOLTAGE, 2)
-        return bus_voltage * 0.001
+        self.battery_cb()
 
-    def get_shunt_voltage(self):
-        shunt_voltage = self.i2c.read_block_data(self.INA219_ADDRESS, self.INA219_REG_SHUNTVOLTAGE, 2)
-        return shunt_voltage * 0.01
+    def get_bus_voltage(self):
+        bus_voltage = self.i2c.read_word_data(self.INA260_ADDRESS, self.INA260_REG_BUSVOLTAGE)
+        # self.node.get_logger().info(f'Bus Voltage: {bus_voltage}')
+        self.node.get_logger().info(f'Bus Voltage: {struct.pack("<H", bus_voltage).hex()}')
+        return float(bus_voltage) * self.INA260_VOLTAGE_LSB
 
     def get_current(self):
-        current = self.i2c.read_block_data(self.INA219_ADDRESS, self.INA219_REG_CURRENT, 2)
-        return current / self.current_divider_mA
+        current = self.i2c.read_word_data(self.INA260_ADDRESS, self.INA260_REG_CURRENT)
+        current = struct.unpack('>h', struct.pack("<h", current).hex())
+        return current * self.INA260_CURRENT_LSB
 
     def get_power(self):
-        power = self.i2c.read_block_data(self.INA219_ADDRESS, self.INA219_REG_POWER, 2)
-        return power * self.power_multiplier_mW
-
-    def set_calibration(self, calibration_value: np.uint16, current_divider_mA, power_multiplier_mW):
-        self.current_divider_mA = current_divider_mA
-        self.power_multiplier_mW = power_multiplier_mW
-        self.i2c.write_block_data(self.INA219_ADDRESS, self.INA219_REG_CALIBRATION, calibration_value)
+        power = self.i2c.read_word_data(self.INA260_ADDRESS, self.INA260_REG_POWER)
+        power = struct.unpack('>H', struct.pack("<H", power))
+        return power * self.INA260_POWER_LSB
