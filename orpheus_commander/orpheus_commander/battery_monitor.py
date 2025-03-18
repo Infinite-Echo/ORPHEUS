@@ -22,19 +22,23 @@ class BatteryMonitor():
     def __init__(self, node: Node, uart: Serial):
         self.node = node
         self.i2c = SMBus(7)
+        self.batt_pub = self.node.create_publisher(BatteryState, '/battery', 10)
         self.init_battery_monitor()
         self.battery_timer = self.node.create_timer(1.0, self.battery_cb)
 
     def battery_cb(self):
         self.battery_msg.voltage = self.get_bus_voltage()
-        self.node.get_logger().info(f'Battery Voltage: {self.battery_msg.voltage}V')
+        self.node.get_logger().debug(f'Battery Voltage: {self.battery_msg.voltage}V')
         self.battery_msg.current = self.get_current()
-        self.node.get_logger().info(f'Current: {self.battery_msg.current}A')
+        self.node.get_logger().debug(f'Current: {self.battery_msg.current}A')
 
-        # self.calculate_battery_percentage()
+        self.calculate_battery_percentage()
+        self.batt_pub.publish(self.battery_msg)
 
     def calculate_battery_percentage(self):
-        charge = self.battery_msg.charge + (self.battery_msg.current/20.0) * (1/3600)
+        self.node.get_logger().debug(f'charge: {self.battery_msg.charge}')
+        self.node.get_logger().debug(f'Percentage: {self.battery_msg.percentage}')
+        charge = self.battery_msg.charge + ((self.battery_msg.current/20.0) * (1/3600))
         self.battery_msg.charge = charge
         self.battery_msg.percentage = self.battery_msg.charge / 20.0
 
@@ -43,8 +47,8 @@ class BatteryMonitor():
         self.i2c.read_word_data(self.INA260_ADDRESS, self.INA260_REG_CONFIG)
         die_id = self.i2c.read_word_data(self.INA260_ADDRESS, self.INA260_REG_DIE_ID)
         man_id = self.i2c.read_word_data(self.INA260_ADDRESS, self.INA260_REG_MAN_ID)
-        self.node.get_logger().info(f'die_id: {struct.pack("<H", die_id).hex()}')
-        self.node.get_logger().info(f'man_id: {man_id}')
+        self.node.get_logger().debug(f'die_id: {struct.pack("<H", die_id).hex()}')
+        self.node.get_logger().debug(f'man_id: {man_id}')
 
         self.battery_msg = BatteryState()
         self.battery_msg.power_supply_technology = BatteryState.POWER_SUPPLY_TECHNOLOGY_LIFE
@@ -52,6 +56,8 @@ class BatteryMonitor():
         self.battery_msg.power_supply_status = BatteryState.POWER_SUPPLY_STATUS_UNKNOWN
         self.battery_msg.capacity = 20.0
         self.battery_msg.design_capacity = 20.0
+        self.battery_msg.percentage = self.estimate_SoC_from_voltage(self.get_bus_voltage())
+        self.battery_msg.charge = 20.0 * self.battery_msg.percentage
         self.battery_msg.header.frame_id = 'base_link'
         self.battery_msg.header.stamp = self.node.get_clock().now().to_msg()
 
@@ -65,9 +71,31 @@ class BatteryMonitor():
     def get_current(self):
         current = self.i2c.read_i2c_block_data(self.INA260_ADDRESS, self.INA260_REG_CURRENT, 2)
         current = struct.unpack('>h', bytes(current))[0]
-        return float(current * self.INA260_CURRENT_LSB)
+        return float(current * self.INA260_CURRENT_LSB)/1000
 
     def get_power(self):
         power = self.i2c.read_word_data(self.INA260_ADDRESS, self.INA260_REG_POWER)
         power = struct.unpack('>H', struct.pack("<H", power))
         return power * self.INA260_POWER_LSB
+    
+    def estimate_SoC_from_voltage(self, voltage: float) -> float:
+        if voltage >= 13.6:
+            return 1.0
+        elif voltage >= 13.4:
+            return 0.9
+        elif voltage >= 13.3:
+            return 0.8
+        elif voltage >= 13.2:
+            return 0.7
+        elif voltage >= 13.1:
+            return 0.6
+        elif voltage >= 13.0:
+            return 0.5
+        elif voltage >= 12.95:
+            return 0.4
+        elif voltage >= 12.9:
+            return 0.3
+        elif voltage >= 12.8:
+            return 0.2
+        elif voltage >= 12.0:
+            return 0.1
