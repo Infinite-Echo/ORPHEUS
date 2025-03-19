@@ -21,15 +21,15 @@
     </plugin>
   </gazebo>
 
-  <link name="imx219_link"/>
+  <!-- <link name="imx219_link"/>
 
   <joint name="imx219_joint" type="fixed">
     <parent link="camera_mount_base_link"/>
     <child link="imx219_link"/>
     <origin xyz="0.0 0.0 0.0" rpy="0 1.57 0"/>
-  </joint>
+  </joint> -->
 
-  <gazebo reference="camera_mount_base_link">
+  <gazebo reference="imx219_link">
     <sensor name="camera" type="camera">
       <always_on>true</always_on>
       <visualize>true</visualize>

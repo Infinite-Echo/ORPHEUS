@@ -14,6 +14,10 @@
     <plugin filename="libignition-gazebo-sensors-system.so" name="ignition::gazebo::systems::Sensors">
       <render_engine>ogre2</render_engine>
     </plugin>
+    <plugin
+      filename="ignition-gazebo-contact-system"
+      name="ignition::gazebo::systems::Contact">
+    </plugin>
 
     <!--light-->
     <light type="directional" name="sun">
@@ -359,6 +363,36 @@
         <pose>-0.061365 0 0 0 -0 0</pose>
       </frame>
       <frame name='charger_block_link' attached_to='Rigid 3_joint'/>
+    </model>
+
+    <model name="trigger">
+      <pose>3 0 0 0 0 0</pose>
+      <static>true</static>
+      <link name="body">
+        <visual name="v1">
+          <geometry>
+            <box><size>0.1 10 0.01</size></box>
+          </geometry>
+        </visual>
+        <collision name="c1">
+          <geometry>
+            <box><size>0.1 10 0.01</size></box>
+          </geometry>
+        </collision>
+        <sensor name='sensor_contact' type='contact'>
+          <contact>
+            <collision>c1</collision>
+          </contact>
+        </sensor>
+      </link>
+      <plugin
+        filename="ignition-gazebo-touchplugin-system"
+        name="gz::sim::systems::TouchPlugin">
+        <target>orpheus</target>
+        <namespace>trigger</namespace>
+        <time>0.001</time>
+        <enabled>true</enabled>
+      </plugin>
     </model>
 
   </world>

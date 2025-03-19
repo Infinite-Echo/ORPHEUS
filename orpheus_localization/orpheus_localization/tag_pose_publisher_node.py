@@ -29,7 +29,7 @@ class AprilTagToInitialPose(Node):
                 pose_msg.pose.position.z = transform.transform.translation.z
                 pose_msg.pose.orientation = transform.transform.rotation
                 self.pose_pub.publish(pose_msg)
-                self.get_logger().info(f'Published initial pose from tag {tag_frame}')
+                self.get_logger().debug(f'Published initial pose from tag {tag_frame}')
             else:
                 self.get_logger().warn(f'Could not find transform for tag {tag_frame}')
                 break
