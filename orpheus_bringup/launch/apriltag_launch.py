@@ -109,7 +109,7 @@ def generate_launch_description():
     ld.add_action(declare_log_level_cmd)
 
     # Running Map Saver Server
-    # ld.add_action(apriltag_node_cmd)
-    ld.add_action(charger_static_tf_node)
+    ld.add_action(apriltag_node_cmd)
+    # ld.add_action(charger_static_tf_node)
 
     return ld

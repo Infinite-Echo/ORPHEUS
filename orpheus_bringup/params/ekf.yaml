@@ -39,12 +39,12 @@ ekf_filter_node:
                        false, false, true,
                        false, false, false]
 
-        # imu0: /imu_left
-        # imu0_config: [false, false, false,
-        #               false, false, false,
-        #               false, false, false,
-        #               false, false, true,
-        #               false, false, false]
+        imu0: /imu_left
+        imu0_config: [false, false, false,
+                      false, false, false,
+                      false, false, false,
+                      false, false, true,
+                      false, false, false]
 
         # imu1: /imu_right
         # imu1_config: [false, false, false,
