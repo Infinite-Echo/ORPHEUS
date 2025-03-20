@@ -40,6 +40,7 @@ def generate_launch_description():
     wheel_base = LaunchConfiguration('wheel_base')
     wheel_radius = LaunchConfiguration('wheel_radius')
     gear_ratio = LaunchConfiguration('gear_ratio')
+    pub_odom_tf = LaunchConfiguration('pub_odom_tf')
     urdf = LaunchConfiguration('urdf')
 
     # Map fully qualified names to relative ones so the node's namespace can be prepended.
@@ -78,7 +79,7 @@ def generate_launch_description():
 
     declare_left_vesc_id_cmd = DeclareLaunchArgument(
         'left_vesc_id',
-        default_value='0x01',
+        default_value='0x03',
         description='Left VESC CAN ID')
 
     declare_right_vesc_id_cmd = DeclareLaunchArgument(
@@ -125,6 +126,11 @@ def generate_launch_description():
         'map',
         default_value=os.path.join(bringup_dir, 'maps', 'orpheus_test_map.yaml'),
         description='Full path to map yaml file to load')
+    
+    declare_pub_odom_tf_cmd = DeclareLaunchArgument(
+        'pub_odom_tf',
+        default_value='True',
+        description='Whether to publish the transform frame for odometry')
 
     declare_use_sim_time_cmd = DeclareLaunchArgument(
         'use_sim_time',
@@ -168,7 +174,8 @@ def generate_launch_description():
                           'right_vesc_id': right_vesc_id,
                           'wheel_base': wheel_base,
                           'wheel_radius': wheel_radius,
-                          'gear_ratio': gear_ratio}.items())
+                          'gear_ratio': gear_ratio,
+                          'pub_odom_tf': pub_odom_tf}.items())
 
     lidar_node = Node(
         condition=IfCondition(use_lidar),
@@ -183,6 +190,15 @@ def generate_launch_description():
                     'angle_compensate': True, 
                     'scan_mode': 'Stability'}],
         output='screen')
+    
+    robot_localization_node = Node(
+         package='robot_localization',
+         executable='ekf_node',
+         name='ekf_filter_node',
+         output='screen',
+         parameters=[os.path.join(bringup_dir, 'params/ekf.yaml')],
+         condition=UnlessCondition(pub_odom_tf)
+    )
     
     robot_state_publisher_node = Node(
         package='robot_state_publisher',
@@ -271,6 +287,7 @@ def generate_launch_description():
     ld.add_action(declare_wheel_base_cmd)
     ld.add_action(declare_wheel_radius_cmd)
     ld.add_action(declare_gear_ratio_cmd)
+    ld.add_action(declare_pub_odom_tf_cmd)
     ld.add_action(declare_urdf_cmd)
 
     # Add the actions to launch all of the navigation nodes
@@ -278,6 +295,7 @@ def generate_launch_description():
     ld.add_action(robot_state_publisher_node)
     ld.add_action(joint_state_publisher_node)
     ld.add_action(lidar_node)
+    ld.add_action(robot_localization_node)
     ld.add_action(vesc_bringup_cmd)
 
     return ld
