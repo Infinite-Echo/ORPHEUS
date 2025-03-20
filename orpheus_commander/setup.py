@@ -18,6 +18,7 @@ setup(
     description='TODO: Package description',
     license='TODO: License declaration',
     tests_require=['pytest'],
+    py_modules=['orpheus_commander.battery_monitor'],
     entry_points={
         'console_scripts': [
             'commander_node = orpheus_commander.commander_node:main',

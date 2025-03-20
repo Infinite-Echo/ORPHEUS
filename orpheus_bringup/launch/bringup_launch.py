@@ -199,6 +199,14 @@ def generate_launch_description():
          parameters=[os.path.join(bringup_dir, 'params/ekf.yaml')],
          condition=UnlessCondition(pub_odom_tf)
     )
+
+    front_panel_node = Node(
+        package='orpheus_commander',
+        executable='front_panel_node',
+        name='front_panel_node',
+        output='screen',
+        condition=UnlessCondition(use_sim_time)
+    )
     
     robot_state_publisher_node = Node(
         package='robot_state_publisher',
@@ -296,6 +304,7 @@ def generate_launch_description():
     ld.add_action(joint_state_publisher_node)
     ld.add_action(lidar_node)
     ld.add_action(robot_localization_node)
+    ld.add_action(front_panel_node)
     ld.add_action(vesc_bringup_cmd)
 
     return ld

@@ -10,7 +10,7 @@ import serial
 from smbus2 import SMBus
 import numpy as np
 from sensor_msgs.msg import BatteryState
-from battery_monitor import BatteryMonitor
+from orpheus_commander.battery_monitor import BatteryMonitor
 
 RED = 0xf800
 ORANGE = 0xfc60
@@ -93,6 +93,7 @@ class FrontPanel(Node):
             else:
                 self.get_logger().warn(f'Received Unknown Serial Message From Front Panel: "{line}"')
         self.get_logger().info(f'command: {command}')
+
 def main(args=None):
     rclpy.init(args=args)
     node = FrontPanel()

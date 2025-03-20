@@ -31,9 +31,20 @@ class BatteryMonitor():
         self.node.get_logger().debug(f'Battery Voltage: {self.battery_msg.voltage}V')
         self.battery_msg.current = self.get_current()
         self.node.get_logger().debug(f'Current: {self.battery_msg.current}A')
-
         self.calculate_battery_percentage()
+        self.battery_msg.power_supply_status = self.get_battery_status()
+        self.battery_msg.header.stamp = self.node.get_clock().now().to_msg()
         self.batt_pub.publish(self.battery_msg)
+
+    def get_battery_status(self):
+        if self.battery_msg.percentage >= 1.0 and self.battery_msg.voltage >= 13.6:
+            return BatteryState.POWER_SUPPLY_STATUS_FULL
+        elif self.battery_msg.current > 0.0:
+            return BatteryState.POWER_SUPPLY_STATUS_CHARGING
+        elif self.battery_msg.current < 0.0:
+            return BatteryState.POWER_SUPPLY_STATUS_DISCHARGING
+        elif self.battery_msg.current == 0.0:
+            return BatteryState.POWER_SUPPLY_STATUS_NOT_CHARGING #Probably will never be this status
 
     def calculate_battery_percentage(self):
         self.node.get_logger().debug(f'charge: {self.battery_msg.charge}')
@@ -41,6 +52,8 @@ class BatteryMonitor():
         charge = self.battery_msg.charge + ((self.battery_msg.current/20.0) * (1/3600))
         self.battery_msg.charge = charge
         self.battery_msg.percentage = self.battery_msg.charge / 20.0
+        if self.battery_msg.percentage > 1.0:
+            self.battery_msg.percentage = 1.0
 
     def init_battery_monitor(self):
         #setup i2c comms
