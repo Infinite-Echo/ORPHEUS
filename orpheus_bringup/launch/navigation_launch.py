@@ -34,6 +34,7 @@ def generate_launch_description():
     use_sim_time = LaunchConfiguration('use_sim_time')
     autostart = LaunchConfiguration('autostart')
     params_file = LaunchConfiguration('params_file')
+    nav_to_pose_bt = LaunchConfiguration('nav_to_pose_bt')
     use_composition = LaunchConfiguration('use_composition')
     container_name = LaunchConfiguration('container_name')
     container_name_full = (namespace, '/', container_name)
@@ -61,7 +62,8 @@ def generate_launch_description():
     # Create our own temporary YAML files that include substitutions
     param_substitutions = {
         'use_sim_time': use_sim_time,
-        'autostart': autostart}
+        'autostart': autostart,
+        'default_nav_to_pose_bt_xml': nav_to_pose_bt}
 
     configured_params = ParameterFile(
         RewrittenYaml(
@@ -88,6 +90,11 @@ def generate_launch_description():
         'params_file',
         default_value=os.path.join(bringup_dir, 'params', 'orpheus_nav2_params.yaml'),
         description='Full path to the ROS2 parameters file to use for all launched nodes')
+
+    declare_nav_to_pose_bt_cmd = DeclareLaunchArgument(
+        'nav_to_pose_bt',
+        default_value=os.path.join(bringup_dir, 'params', 'test.xml')
+    )
 
     declare_autostart_cmd = DeclareLaunchArgument(
         'autostart', default_value='True',
@@ -267,6 +274,7 @@ def generate_launch_description():
 
     # Declare the launch options
     ld.add_action(declare_namespace_cmd)
+    ld.add_action(declare_nav_to_pose_bt_cmd)
     ld.add_action(declare_use_sim_time_cmd)
     ld.add_action(declare_params_file_cmd)
     ld.add_action(declare_autostart_cmd)

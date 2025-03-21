@@ -42,6 +42,7 @@ def generate_launch_description():
     gear_ratio = LaunchConfiguration('gear_ratio')
     pub_odom_tf = LaunchConfiguration('pub_odom_tf')
     urdf = LaunchConfiguration('urdf')
+    nav_to_pose_bt = LaunchConfiguration('nav_to_pose_bt')
 
     # Map fully qualified names to relative ones so the node's namespace can be prepended.
     # In case of the transforms (tf), currently, there doesn't seem to be a better alternative
@@ -55,7 +56,8 @@ def generate_launch_description():
     # Create our own temporary YAML files that include substitutions
     param_substitutions = {
         'use_sim_time': use_sim_time,
-        'yaml_filename': map_yaml_file}
+        'yaml_filename': map_yaml_file,
+        'default_nav_to_pose_bt_xml': nav_to_pose_bt}
 
     # Only it applys when `use_namespace` is True.
     # '<robot_namespace>' keyword shall be replaced by 'namespace' launch argument
@@ -105,6 +107,11 @@ def generate_launch_description():
     declare_urdf_cmd = DeclareLaunchArgument(
         'urdf',
         default_value=os.path.join(urdf_dir, 'src', 'urdf', 'orpheus.xacro')
+    )
+
+    declare_nav_to_pose_bt_cmd = DeclareLaunchArgument(
+        'nav_to_pose_bt',
+        default_value=os.path.join(bringup_dir, 'params', 'test.xml')
     )
 
     declare_namespace_cmd = DeclareLaunchArgument(
@@ -196,8 +203,8 @@ def generate_launch_description():
          executable='ekf_node',
          name='ekf_filter_node',
          output='screen',
-         parameters=[os.path.join(bringup_dir, 'params/ekf.yaml')],
-         condition=UnlessCondition(pub_odom_tf)
+         parameters=[configured_params],
+         condition=IfCondition(pub_odom_tf)
     )
 
     front_panel_node = Node(
@@ -268,6 +275,7 @@ def generate_launch_description():
                               'params_file': params_file,
                               'use_composition': use_composition,
                               'use_respawn': use_respawn,
+                              'nav_to_pose_bt': nav_to_pose_bt,
                               'container_name': 'nav2_container'}.items()),
     ])
 
@@ -279,6 +287,7 @@ def generate_launch_description():
 
     # Declare the launch options
     ld.add_action(declare_namespace_cmd)
+    ld.add_action(declare_nav_to_pose_bt_cmd)
     ld.add_action(declare_use_namespace_cmd)
     ld.add_action(declare_slam_cmd)
     ld.add_action(declare_map_yaml_cmd)

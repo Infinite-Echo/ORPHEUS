@@ -43,6 +43,7 @@ def generate_launch_description():
             'Y': LaunchConfiguration('yaw', default='0.00')}
     robot_name = LaunchConfiguration('robot_name')
     robot_urdf = LaunchConfiguration('robot_urdf')
+    pub_odom_tf = LaunchConfiguration('pub_odom_tf')
 
     remappings = [('/tf', 'tf'),
                   ('/tf_static', 'tf_static')]
@@ -101,7 +102,7 @@ def generate_launch_description():
 
     declare_use_rviz_cmd = DeclareLaunchArgument(
         'use_rviz',
-        default_value='True',
+        default_value='False',
         description='Whether to start RVIZ')
 
     declare_simulator_cmd = DeclareLaunchArgument(
@@ -119,6 +120,11 @@ def generate_launch_description():
         'robot_name',
         default_value='orpheus',
         description='name of the robot')
+    
+    declare_pub_odom_tf_cmd = DeclareLaunchArgument(
+        'pub_odom_tf',
+        default_value='True',
+        description='Whether to publish the transform frame for odometry')
 
     declare_robot_urdf_cmd = DeclareLaunchArgument(
         'robot_urdf',
@@ -171,38 +177,6 @@ def generate_launch_description():
         output="screen",
     )
 
-    # bridge = Node(
-    #     package="ros_gz_bridge",
-    #     executable="parameter_bridge",
-    #     arguments=[
-    #         # Clock (IGN -> ROS2)
-    #         "/clock@rosgraph_msgs/msg/Clock@gz.msgs.Clock",
-    #         # Joint states (IGN -> ROS2)
-    #         "/joint_states@sensor_msgs/msg/JointState@gz.msgs.Model",
-    #         # CMD VEL (ROS2 -> IGN)
-    #         "/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist",
-    #         # ODOM (IGN -> ROS2)
-    #         "/odom@nav_msgs/msg/Odometry@gz.msgs.Odometry",
-    #         # LIDAR (IGN -> ROS2)
-    #         "/scan@sensor_msgs/msg/LaserScan@gz.msgs.LaserScan",
-    #         # # LIDAR POINTCLOUD (IGN -> ROS2)
-    #         "/scan/points@sensor_msgs/msg/PointCloud2@gz.msgs.PointCloudPacked",
-    #         # TF (IGN -> ROS2)
-    #         "/tf@tf2_msgs/msg/TFMessage@gz.msgs.Pose_V",
-    #         # IMU LEFT (IGN -> ROS2)
-    #         "/imu_left@sensor_msgs/msg/Imu@gz.msgs.IMU",
-    #         # IMU RIGHT (IGN -> ROS2)
-    #         "/imu_right@sensor_msgs/msg/Imu@gz.msgs.IMU"
-    #     ],
-    #     remappings=[
-    #         ("/world/depot_world/model/orpheus/joint_state", "joint_states"),
-    #         ("/model/orpheus/cmd_vel", "cmd_vel"),
-    #         ("/model/orpheus/odometry", "odom"),
-    #         ("/model/orpheus/tf", "tf"),
-    #     ],
-    #     output="screen",
-    # )
-
     bridge = Node(
         package='ros_gz_bridge',
         executable='parameter_bridge',
@@ -221,31 +195,6 @@ def generate_launch_description():
                      'robot_description': robot_description}],
         output=['screen']
     )
-
-    robot_localization_node = Node(
-         package='robot_localization',
-         executable='ekf_node',
-         name='ekf_filter_node',
-         output='screen',
-         parameters=[os.path.join(bringup_dir, 'params/ekf.yaml')]
-    )
-
-    # apriltag_node = Node(
-    #         package='apriltag_ros',
-    #         executable='apriltag_node',
-    #         name='apriltag_detector',
-    #         parameters=[{
-    #             'image_transport': 'raw',
-    #             'family': 'tag36h11',
-    #             'size': 0.162,  # AprilTag size in meters
-    #             'camera_frame': 'camera_mount_base_link'
-    #         }],
-    #         remappings=[
-    #             ('/image_rect', '/camera/image_raw'),
-    #             ('/camera_info', '/camera/camera_info')
-    #         ],
-    #         output='screen'
-    #     )
 
     apriltag_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -277,6 +226,7 @@ def generate_launch_description():
                           'use_composition': use_composition,
                           'use_lidar': use_lidar,
                           'use_vesc': use_vesc,
+                          'pub_odom_tf': pub_odom_tf,
                           'use_respawn': use_respawn}.items())
 
     # Create the launch description and populate
@@ -291,6 +241,7 @@ def generate_launch_description():
     ld.add_action(declare_use_composition_cmd)
 
     ld.add_action(declare_rviz_config_file_cmd)
+    ld.add_action(declare_pub_odom_tf_cmd)
     ld.add_action(declare_use_simulator_cmd)
     ld.add_action(declare_use_robot_state_pub_cmd)
     ld.add_action(declare_use_rviz_cmd)
@@ -312,7 +263,7 @@ def generate_launch_description():
     ld.add_action(joint_state_pub)
     ld.add_action(apriltag_cmd)
     ld.add_action(tag_to_pose_node_cmd)
-    ld.add_action(robot_localization_node)
+    # ld.add_action(robot_localization_node)
     ld.add_action(rviz_cmd)
     ld.add_action(bringup_cmd)
 
