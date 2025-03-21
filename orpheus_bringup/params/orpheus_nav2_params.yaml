@@ -358,7 +358,7 @@ planner_server:
       smooth_path: True                   # For Lattice/Hybrid nodes: Whether or not to smooth the path, always true for 2D nodes.
       smoother:
         max_iterations: 1000
-        w_smooth: 0.5
+        w_smooth: 0.3
         w_data: 0.2
         tolerance: 1.0e-10
         do_refinement: true               # Whether to recursively run the smoother 3 times on the results from prior runs to refine the results further
@@ -403,6 +403,23 @@ recoveries_server:
 robot_state_publisher:
   ros__parameters:
     use_sim_time: True
+
+velocity_smoother:
+  ros__parameters:
+    use_sim_time: true
+    smoothing_frequency: 20.0
+    scale_velocities: false
+    feedback: "OPEN_LOOP"
+    max_velocity: [0.5, 0.0, 2.5]
+    min_velocity: [-0.5, 0.0, -2.5]
+    deadband_velocity: [0.0, 0.0, 0.0]
+    velocity_timeout: 1.0
+    max_accel: [2.5, 0.0, 3.2]
+    max_decel: [-2.5, 0.0, -3.2]
+    odom_topic: "odom"
+    odom_duration: 0.1
+    use_realtime_priority: false
+    enable_stamped_cmd_vel: false
 
 waypoint_follower:
   ros__parameters:
@@ -458,8 +475,8 @@ slam_toolbox:
     # General Parameters
     use_scan_matching: true
     use_scan_barycenter: false
-    minimum_travel_distance: 0.2
-    minimum_travel_heading: 0.25
+    minimum_travel_distance: 0.01
+    minimum_travel_heading: 0.01
     scan_buffer_size: 5
     scan_buffer_maximum_scan_distance: 5.0
     link_match_minimum_response_fine: 0.2  
