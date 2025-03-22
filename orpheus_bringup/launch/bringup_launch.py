@@ -43,6 +43,8 @@ def generate_launch_description():
     pub_odom_tf = LaunchConfiguration('pub_odom_tf')
     urdf = LaunchConfiguration('urdf')
     nav_to_pose_bt = LaunchConfiguration('nav_to_pose_bt')
+    slam_map_file = LaunchConfiguration('slam_map_file')
+    slam_mode = LaunchConfiguration('slam_mode')
 
     # Map fully qualified names to relative ones so the node's namespace can be prepended.
     # In case of the transforms (tf), currently, there doesn't seem to be a better alternative
@@ -78,6 +80,15 @@ def generate_launch_description():
 
     stdout_linebuf_envvar = SetEnvironmentVariable(
         'RCUTILS_LOGGING_BUFFERED_STREAM', '1')
+
+    declare_slam_map_file_cmd = DeclareLaunchArgument(
+        'slam_map_file',
+        default_value='')
+    
+    declare_slam_mode_cmd = DeclareLaunchArgument(
+        'slam_mode',
+        default_value='localization'
+    )
 
     declare_left_vesc_id_cmd = DeclareLaunchArgument(
         'left_vesc_id',
@@ -204,7 +215,7 @@ def generate_launch_description():
          name='ekf_filter_node',
          output='screen',
          parameters=[configured_params],
-         condition=IfCondition(pub_odom_tf)
+         condition=UnlessCondition(pub_odom_tf)
     )
 
     front_panel_node = Node(
@@ -252,6 +263,8 @@ def generate_launch_description():
                               'use_sim_time': use_sim_time,
                               'autostart': autostart,
                               'use_respawn': use_respawn,
+                              'slam_mode': slam_mode,
+                              'slam_map_file': slam_map_file,
                               'params_file': params_file}.items()),
 
         IncludeLaunchDescription(
@@ -290,6 +303,8 @@ def generate_launch_description():
     ld.add_action(declare_nav_to_pose_bt_cmd)
     ld.add_action(declare_use_namespace_cmd)
     ld.add_action(declare_slam_cmd)
+    ld.add_action(declare_slam_map_file_cmd)
+    ld.add_action(declare_slam_mode_cmd)
     ld.add_action(declare_map_yaml_cmd)
     ld.add_action(declare_use_sim_time_cmd)
     ld.add_action(declare_params_file_cmd)
