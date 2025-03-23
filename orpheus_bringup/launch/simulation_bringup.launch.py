@@ -123,7 +123,7 @@ def generate_launch_description():
     
     declare_pub_odom_tf_cmd = DeclareLaunchArgument(
         'pub_odom_tf',
-        default_value='True',
+        default_value='False',
         description='Whether to publish the transform frame for odometry')
 
     declare_robot_urdf_cmd = DeclareLaunchArgument(

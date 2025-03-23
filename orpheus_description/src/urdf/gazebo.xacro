@@ -21,31 +21,31 @@
     </plugin>
   </gazebo>
 
-  <!-- <link name="imx219_link"/>
+  <link name="imx219_lens_link"/>
 
-  <joint name="imx219_joint" type="fixed">
-    <parent link="camera_mount_base_link"/>
-    <child link="imx219_link"/>
-    <origin xyz="0.0 0.0 0.0" rpy="0 1.57 0"/>
-  </joint> -->
+  <joint name="imx219_lens_joint" type="fixed">
+    <parent link="imx219_link"/>
+    <child link="imx219_lens_link"/>
+    <origin xyz="0.0 0.0 0.0" rpy="0 -1.57 1.57"/>
+  </joint>
 
-  <gazebo reference="imx219_link">
+  <gazebo reference="imx219_lens_link">
     <sensor name="camera" type="camera">
       <always_on>true</always_on>
       <visualize>true</visualize>
       <update_rate>30</update_rate>
       <topic>camera/image_raw</topic>
-      <gz_frame_id>imx219_link</gz_frame_id>
+      <gz_frame_id>imx219_lens_link</gz_frame_id>
       <camera name="imx219">
         <camera_info_topic>camera/camera_info</camera_info_topic>
-        <horizontal_fov>2.79253</horizontal_fov>
+        <horizontal_fov>2.707</horizontal_fov>
         <image>
-          <width>640</width>
-          <height>480</height>
+          <width>1920</width>
+          <height>1080</height>
           <format>R8G8B8</format>
         </image>
         <clip>
-          <near>0.01</near>
+          <near>0.05</near>
           <far>100</far>
         </clip>
         <noise>
@@ -59,10 +59,10 @@
         <lens>
           <type>custom</type>
           <intrinsics>
-            <fx>1120</fx>  <!-- Approximate focal length in pixels -->
-            <fy>1120</fy>
-            <cx>1640</cx>  <!-- Center of the image -->
-            <cy>1232</cy>
+            <fx>1920</fx>  <!-- Approximate focal length in pixels -->
+            <fy>1080</fy>
+            <cx>960</cx>  <!-- Center of the image -->
+            <cy>540</cy>
           </intrinsics>
           <distortion>
             <k1>0.0</k1>  <!-- Approximate distortion coefficient -->
