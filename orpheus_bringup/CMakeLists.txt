@@ -12,7 +12,7 @@ find_package(ament_cmake REQUIRED)
 # find_package(<dependency> REQUIRED)
 
 install(
-  DIRECTORY launch rviz params maps worlds
+  DIRECTORY launch rviz params maps worlds data
   DESTINATION share/${PROJECT_NAME}
 )
 

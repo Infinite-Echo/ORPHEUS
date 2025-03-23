@@ -25,6 +25,7 @@ class BatteryMonitor():
         self.batt_pub = self.node.create_publisher(BatteryState, '/battery', 10)
         self.init_battery_monitor()
         self.battery_timer = self.node.create_timer(1.0, self.battery_cb)
+        self.last_percentage_sent = 0.0
 
     def battery_cb(self):
         self.battery_msg.voltage = self.get_bus_voltage()
@@ -35,6 +36,9 @@ class BatteryMonitor():
         self.battery_msg.power_supply_status = self.get_battery_status()
         self.battery_msg.header.stamp = self.node.get_clock().now().to_msg()
         self.batt_pub.publish(self.battery_msg)
+        if abs(self.battery_msg.percentage - self.last_percentage_sent) >= 0.01:
+            self.last_percentage_sent = round(self.battery_msg.percentage, 2)
+            self.node.uart.write(f'BATT{self.last_percentage_sent*100}')
 
     def get_battery_status(self):
         if self.battery_msg.percentage >= 1.0 and self.battery_msg.voltage >= 13.6:
@@ -45,6 +49,8 @@ class BatteryMonitor():
             return BatteryState.POWER_SUPPLY_STATUS_DISCHARGING
         elif self.battery_msg.current == 0.0:
             return BatteryState.POWER_SUPPLY_STATUS_NOT_CHARGING #Probably will never be this status
+        else:
+            return BatteryState.POWER_SUPPLY_STATUS_UNKNOWN #Should never be this status
 
     def calculate_battery_percentage(self):
         self.node.get_logger().debug(f'charge: {self.battery_msg.charge}')

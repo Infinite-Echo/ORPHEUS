@@ -1,16 +1,21 @@
 import rclpy
+import rclpy.callback_groups
 import rclpy.exceptions
 import rclpy.executors
+from rclpy.action import ActionClient
 from rclpy.node import Node
 from geometry_msgs.msg import PoseStamped
 from std_msgs.msg import String, UInt32, UInt8
 import rclpy.time
 from nav2_simple_commander.robot_navigator import BasicNavigator
+from opennav_docking_msgs.action import DockRobot
 import serial
 from smbus2 import SMBus
 import numpy as np
 from sensor_msgs.msg import BatteryState
 from orpheus_commander.battery_monitor import BatteryMonitor
+import yaml
+from orpheus_commander.station import Station
 
 RED = 0xf800
 ORANGE = 0xfc60
@@ -20,7 +25,7 @@ BLUE = 0x001f
 CYAN = 0x079f
 PURPLE = 0xd01f
 
-class FrontPanel(Node):
+class FrontPanel(BasicNavigator):
     ROBOT_STATUS = {
         0 : GREEN, #IDLING
         1 : YELLOW, #REBOOTING
@@ -35,11 +40,14 @@ class FrontPanel(Node):
         super().__init__('front_panel_node')
         self.command_pub = self.create_publisher(String, '/commands', 10)
         self.uart = serial.Serial(port="/dev/ttyTHS1", baudrate=115200, parity=serial.PARITY_NONE, timeout=0.5)
+        self.docking_server_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
         self.status_sub = self.create_subscription(UInt8, '/status', self.status_cb, 10)
         self.ip_sub = self.create_subscription(UInt32, '/ip', self.ip_cb, 10)
         self.uart_timer = self.create_timer(0.5, self.read_uart)
         self.battery_monitor = BatteryMonitor(self, self.uart)
-        self.get_logger().info('Node Started')
+        self.docking_client = ActionClient(self, DockRobot, 'dock_robot', callback_group=self.docking_server_cb_group)
+        self.stations = {}
+        self.get_logger().info('Front Panel Node Intialized')
 
     def ip_cb(self, msg: UInt32):
         self.uart.write(f"IP{msg.data}")
@@ -52,7 +60,7 @@ class FrontPanel(Node):
         data = f"BUZ{mode}{value}"
         self.uart.write(data.encode('ascii'))
 
-    def RGB(self, LED_num: np.uint8, mode: np.uint8, value: np.uint16):
+    def RGB(self, LED_num: np.uint8, mode: np.uint8, red: np.uint8, green: np.uint8, blue: np.uint8):
         '''
         LED_num: uint8
             0 - Status LED 1
@@ -61,10 +69,12 @@ class FrontPanel(Node):
             0 - Static LED
             1 - Blinking LED
             2 - Strobing LED
-        value: uint16
-            RGB565
+        value:
+            RED: 000-255
+            GREEN: 000-255
+            BLUE: 000-255
         '''
-        self.uart.write(f"RGB{LED_num}{mode}{value}")
+        self.uart.write(f"RGB{LED_num}{mode}{red}{green}{blue}")
 
     def read_uart(self):
         try:
@@ -76,9 +86,9 @@ class FrontPanel(Node):
             
     def parse_lines(self, data: list):
         for line in data:
-            self.get_logger().info(f'Received: {line}')
+            self.get_logger().debug(f'Received: {line}')
             line = line.decode('ascii')
-            self.get_logger().info(f'Decoded: {line}')
+            self.get_logger().debug(f'Decoded: {line}')
             command = ''
             if line.startswith('COME'):
                 command = line.removeprefix('COME')
@@ -90,13 +100,68 @@ class FrontPanel(Node):
                 self.buzz(0,1)
                 pass
                 #send HOME command
+            elif line.startswith('READY'):
+                self.front_panel_ready_flag = True
             else:
                 self.get_logger().warn(f'Received Unknown Serial Message From Front Panel: "{line}"')
-        self.get_logger().info(f'command: {command}')
+        self.get_logger().debug(f'command: {command}')
+
+    def navigate_to_station(self, station_id: int = 0, duration: int = 30):
+        if station_id == 0:
+            self.home()
+        else:
+            if station_id in self.stations:
+                self.get_logger().info(f'Sending navigation goal to Station {station_id}')
+                self.goToPose(self.stations[station_id].get_pose(self))
+                self.stay(duration)
+            else:
+                self.get_logger().warn(f'Requested station id "{station_id}" not in database')
+
+    def home(self):
+        while not self.docking_client.wait_for_server(timeout_sec=1.0):
+            self.get_logger().info('Waiting for docking server to be available...')
+        
+        goal_msg = DockRobot.Goal()
+        goal_msg.use_dock_id = True
+        goal_msg.dock_id = 'Charger'
+        self.goal_future = self.docking_client.send_goal_async(goal_msg, self._feedbackCallback)
+
+    def stay(self, duration: int = 30):
+        #probably should make it so that stay timer doesn't start until navigation is finished
+        # May need to handle what happens if another timer is already active
+        self.stay_timer = self.create_timer(duration*60, self.timer_finished)
+
+    def timer_finished(self):
+        self.stay_timer.destroy()
+        self.home()
+
+    def init_params(self):
+        self.declare_parameter('station_database_file', '')
+        self.station_database_file = self.get_parameter('station_database_file').get_parameter_value().string_value
+        self.init_stations()
+
+    def init_stations(self):
+        if self.station_database_file != '':
+            try:
+                with open(self.station_database_file, 'r') as file:
+                    stations_yaml = yaml.load(file)
+                    stations = stations_yaml['Stations']
+                    for station in stations:
+                        self.stations[station['id']] = Station(station['name'], station['id'], station['global_pose'])
+            except FileNotFoundError:
+                self.get_logger().warn(f'Unable to open file: "{self.station_database_file}". Does it exist?')
+                return
+            except PermissionError:
+                self.get_logger().warn(f'Unable to open file: "{self.station_database_file}". Insufficient permissions.')
+                return
+
 
 def main(args=None):
     rclpy.init(args=args)
+    executor = rclpy.executors.MultiThreadedExecutor(4)
     node = FrontPanel()
+    executor.add_node(node)
+    executor.spin()
     rclpy.spin(node)
     node.destroy_node()
     rclpy.shutdown()
