@@ -45,6 +45,7 @@ def generate_launch_description():
     nav_to_pose_bt = LaunchConfiguration('nav_to_pose_bt')
     slam_map_file = LaunchConfiguration('slam_map_file')
     slam_mode = LaunchConfiguration('slam_mode')
+    use_navigation = LaunchConfiguration('use_navigation')
 
     # Map fully qualified names to relative ones so the node's namespace can be prepended.
     # In case of the transforms (tf), currently, there doesn't seem to be a better alternative
@@ -183,6 +184,10 @@ def generate_launch_description():
     declare_use_vesc_cmd = DeclareLaunchArgument(
         'use_vesc', default_value='True',
         description='Whether to launch the vesc nodes')
+    
+    declare_use_navigation_cmd = DeclareLaunchArgument(
+        'use_navigation', default_value='True'
+    )
 
     vesc_bringup_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -225,18 +230,22 @@ def generate_launch_description():
         output='screen',
         condition=UnlessCondition(use_sim_time)
     )
+
+    robot_description = Command(["xacro ", urdf])
     
     robot_state_publisher_node = Node(
         package='robot_state_publisher',
         executable='robot_state_publisher',
-        parameters=[{'robot_description': Command(['xacro ', urdf])}],
+        output='screen',
+        parameters=[{'robot_description': robot_description}],
         condition=UnlessCondition(use_sim_time)
     )
     joint_state_publisher_node = Node(
         package='joint_state_publisher',
         executable='joint_state_publisher',
         name='joint_state_publisher',
-        parameters=[{'robot_description': Command(['xacro ', urdf])}],
+        output='screen',
+        parameters=[{'robot_description': robot_description}],
         condition=UnlessCondition(use_sim_time)
     )
 
@@ -282,6 +291,7 @@ def generate_launch_description():
 
         IncludeLaunchDescription(
             PythonLaunchDescriptionSource(os.path.join(launch_dir, 'navigation_launch.py')),
+            condition=IfCondition(use_navigation),
             launch_arguments={'namespace': namespace,
                               'use_sim_time': use_sim_time,
                               'autostart': autostart,
@@ -321,14 +331,15 @@ def generate_launch_description():
     ld.add_action(declare_gear_ratio_cmd)
     ld.add_action(declare_pub_odom_tf_cmd)
     ld.add_action(declare_urdf_cmd)
+    ld.add_action(declare_use_navigation_cmd)
 
     # Add the actions to launch all of the navigation nodes
-    ld.add_action(bringup_cmd_group)
-    ld.add_action(robot_state_publisher_node)
+    ld.add_action(vesc_bringup_cmd)
     ld.add_action(joint_state_publisher_node)
+    ld.add_action(front_panel_node)
     ld.add_action(lidar_node)
     ld.add_action(robot_localization_node)
-    ld.add_action(front_panel_node)
-    ld.add_action(vesc_bringup_cmd)
+    ld.add_action(robot_state_publisher_node)
+    ld.add_action(bringup_cmd_group)
 
     return ld
