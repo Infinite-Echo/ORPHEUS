@@ -46,6 +46,7 @@ def generate_launch_description():
     slam_map_file = LaunchConfiguration('slam_map_file')
     slam_mode = LaunchConfiguration('slam_mode')
     use_navigation = LaunchConfiguration('use_navigation')
+    station_database_file = LaunchConfiguration('station_database_file')
 
     # Map fully qualified names to relative ones so the node's namespace can be prepended.
     # In case of the transforms (tf), currently, there doesn't seem to be a better alternative
@@ -188,6 +189,10 @@ def generate_launch_description():
     declare_use_navigation_cmd = DeclareLaunchArgument(
         'use_navigation', default_value='True'
     )
+    
+    declare_station_database_file_cmd = DeclareLaunchArgument(
+        'station_database_file', default_value=os.path.join(bringup_dir, 'data', 'location_db.yaml')
+    )
 
     vesc_bringup_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -228,6 +233,7 @@ def generate_launch_description():
         executable='front_panel_node',
         name='front_panel_node',
         output='screen',
+        parameters=[{'station_database_file': station_database_file}],
         condition=UnlessCondition(use_sim_time)
     )
 
@@ -332,6 +338,7 @@ def generate_launch_description():
     ld.add_action(declare_pub_odom_tf_cmd)
     ld.add_action(declare_urdf_cmd)
     ld.add_action(declare_use_navigation_cmd)
+    ld.add_action(declare_station_database_file_cmd)
 
     # Add the actions to launch all of the navigation nodes
     ld.add_action(vesc_bringup_cmd)
