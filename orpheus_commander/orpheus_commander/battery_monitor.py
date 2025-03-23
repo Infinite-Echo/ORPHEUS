@@ -22,10 +22,10 @@ class BatteryMonitor():
     def __init__(self, node: Node, uart: Serial):
         self.node = node
         self.i2c = SMBus(7)
+        self.last_percentage_sent = 0.0
         self.batt_pub = self.node.create_publisher(BatteryState, '/battery', 10)
         self.init_battery_monitor()
         self.battery_timer = self.node.create_timer(1.0, self.battery_cb)
-        self.last_percentage_sent = 0.0
 
     def battery_cb(self):
         self.battery_msg.voltage = self.get_bus_voltage()
@@ -38,7 +38,7 @@ class BatteryMonitor():
         self.batt_pub.publish(self.battery_msg)
         if abs(self.battery_msg.percentage - self.last_percentage_sent) >= 0.01:
             self.last_percentage_sent = round(self.battery_msg.percentage, 2)
-            self.node.uart.write(f'BATT{self.last_percentage_sent*100}')
+            self.node.uart.write(f'BATT{self.last_percentage_sent*100}'.encode('ascii'))
 
     def get_battery_status(self):
         if self.battery_msg.percentage >= 1.0 and self.battery_msg.voltage >= 13.6:

@@ -112,18 +112,20 @@ controller_server:
       vx_min: -0.5
       vx_max: 0.5
       wz_std: 0.2
-      wz_max: 1.9
+      wz_max: 1.0
       ax_max: 3.0
       ax_min: -3.0
       az_max: 3.5
       iteration_count: 1 
+      retry_attempt_limit: 3
       prune_distance: 1.5  # Reduced from 1.7 to make the robot more reactive
-      transform_tolerance: 0.2
+      transform_tolerance: 0.3
       temperature: 0.3  # Increased from 0.3 for better trajectory exploration
       gamma: 0.015
       motion_model: "DiffDrive"
       enforce_path_inversion: true
-      visualize: true  # Enabled for debugging (set false for final runs)
+      inversion_yaw_tolerance: 0.1
+      visualize: false  # Enabled for debugging (set false for final runs)
       reset_period: 1.0  # (only in Humble)
       regenerate_noises: false
       TrajectoryVisualizer:
@@ -139,7 +141,7 @@ controller_server:
       #           "PreferForwardCritic", "ObstaclesCritic"]
       ConstraintCritic:
         enabled: true
-        cost_power: 1
+        cost_power: 2
         cost_weight: 4.0
       GoalCritic:
         enabled: true
@@ -216,6 +218,8 @@ local_costmap:
       width: 3
       height: 3
       resolution: 0.01
+      transform_tolerance: 0.5
+      footprint_padding: 0.001
       footprint: "[ [0.36, 0.23], [0.36, -0.23], [0.16, -0.23], [0.16, -0.13], [-0.42, -0.13], [-0.42, 0.13], [0.16, 0.13], [0.16, 0.23] ]"
       plugins: ["static_layer", "inflation_layer"]
       inflation_layer:
@@ -258,6 +262,8 @@ global_costmap:
       footprint: "[ [0.36, 0.23], [0.36, -0.23], [0.16, -0.23], [0.16, -0.13], [-0.42, -0.13], [-0.42, 0.13], [0.16, 0.13], [0.16, 0.23] ]"
       resolution: 0.05
       track_unknown_space: True
+      footprint_padding: 0.05
+      transform_tolerance: 0.3
       plugins: ["static_layer", "inflation_layer"]
       # plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
       # obstacle_layer:
@@ -279,8 +285,8 @@ global_costmap:
         map_subscribe_transient_local: True
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
-        cost_scaling_factor: 1.0
-        inflation_radius: 5.0
+        cost_scaling_factor: 1.5
+        inflation_radius: 2.0
       always_send_full_costmap: True
   global_costmap_client:
     ros__parameters:
@@ -322,12 +328,12 @@ planner_server:
       angle_quantization_bins: 64         # For Hybrid nodes: Number of angle bins for search, must be 1 for 2D node (no angle search)
       analytic_expansion_ratio: 3.5       # For Hybrid/Lattice nodes: The ratio to attempt analytic expansions during search for final approach.
       analytic_expansion_max_length: 0.5    # For Hybrid/Lattice nodes: The maximum length of the analytic expansion to be considered valid to prevent unsafe shortcutting (in meters). This should be scaled with minimum turning radius and be no less than 4-5x the minimum radius
-      minimum_turning_radius: 0.1        # For Hybrid/Lattice nodes: minimum turning radius in m of path / vehicle
+      minimum_turning_radius: 0.4        # For Hybrid/Lattice nodes: minimum turning radius in m of path / vehicle
       reverse_penalty: 1.1                # For Reeds-Shepp model: penalty to apply if motion is reversing, must be => 1
       change_penalty: 0.0                 # For Hybrid nodes: penalty to apply if motion is changing directions, must be >= 0
       non_straight_penalty: 1.10          # For Hybrid nodes: penalty to apply if motion is non-straight, must be => 1
       cost_penalty: 5.0                   # For Hybrid nodes: penalty to apply to higher cost areas when adding into the obstacle map dynamic programming distance expansion heuristic. This drives the robot more towards the center of passages. A value between 1.3 - 3.5 is reasonable.
-      retrospective_penalty: 0.025        # For Hybrid/Lattice nodes: penalty to prefer later maneuvers before earlier along the path. Saves search time since earlier nodes are not expanded until it is necessary. Must be >= 0.0 and <= 1.0
+      retrospective_penalty: 0.015        # For Hybrid/Lattice nodes: penalty to prefer later maneuvers before earlier along the path. Saves search time since earlier nodes are not expanded until it is necessary. Must be >= 0.0 and <= 1.0
       rotation_penalty: 2.0               # For Lattice node: Penalty to apply only to pure rotate in place commands when using minimum control sets containing rotate in place primitives. This should always be set sufficiently high to weight against this action unless strictly necessary for obstacle avoidance or there may be frequent discontinuities in the plan where it requests the robot to rotate in place to short-cut an otherwise smooth path for marginal path distance savings.
       lookup_table_size: 20.0               # For Hybrid nodes: Size of the dubin/reeds-sheep distance window to cache, in meters.
       cache_obstacle_heuristic: True      # For Hybrid nodes: Cache the obstacle map dynamic programming distance expansion heuristic between subsiquent replannings of the same goal location. Dramatically speeds up replanning performance (40x) if costmap is largely static.  
