@@ -42,8 +42,7 @@ def generate_launch_description():
 
     # Getting directories and launch-files
     bringup_dir = get_package_share_directory('orpheus_bringup')
-    slam_toolbox_dir = get_package_share_directory('slam_toolbox')
-    slam_launch_file = os.path.join(slam_toolbox_dir, 'launch', 'online_async_launch.py')
+    slam_launch_file = os.path.join(bringup_dir, 'launch', 'slam_toolbox_launch.py')
 
     # Create our own temporary YAML files that include substitutions
     param_substitutions = {
@@ -130,9 +129,10 @@ def generate_launch_description():
     start_slam_toolbox_cmd_with_params = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(slam_launch_file),
         launch_arguments={'use_sim_time': use_sim_time,
+                          'slam_params_file': params_file,
                           'map_file_name': slam_map_file,
                           'mode': slam_mode,
-                          'slam_params_file': params_file}.items(),
+                          }.items(),
         condition=IfCondition(has_slam_toolbox_params))
 
     ld = LaunchDescription()

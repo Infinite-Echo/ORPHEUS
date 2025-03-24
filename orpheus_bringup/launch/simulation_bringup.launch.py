@@ -44,6 +44,11 @@ def generate_launch_description():
     robot_name = LaunchConfiguration('robot_name')
     robot_urdf = LaunchConfiguration('robot_urdf')
     pub_odom_tf = LaunchConfiguration('pub_odom_tf')
+    nav_to_pose_bt = LaunchConfiguration('nav_to_pose_bt')
+    slam_map_file = LaunchConfiguration('slam_map_file')
+    slam_mode = LaunchConfiguration('slam_mode')
+    use_navigation = LaunchConfiguration('use_navigation')
+    station_database_file = LaunchConfiguration('station_database_file')
 
     remappings = [('/tf', 'tf'),
                   ('/tf_static', 'tf_static')]
@@ -138,6 +143,28 @@ def generate_launch_description():
     declare_use_vesc_cmd = DeclareLaunchArgument(
         'use_vesc', default_value='False',
         description='Whether to launch the vesc nodes')
+    
+    declare_nav_to_pose_bt_cmd = DeclareLaunchArgument(
+        'nav_to_pose_bt',
+        default_value=os.path.join(bringup_dir, 'params', 'test.xml')
+    )
+
+    declare_use_navigation_cmd = DeclareLaunchArgument(
+        'use_navigation', default_value='True'
+    )
+    
+    declare_station_database_file_cmd = DeclareLaunchArgument(
+        'station_database_file', default_value=os.path.join(bringup_dir, 'data', 'location_db.yaml')
+    )
+
+    declare_slam_map_file_cmd = DeclareLaunchArgument(
+        'slam_map_file',
+        default_value=os.path.join(bringup_dir, 'maps', 'doorway_sim', 'doorway_sim'))
+    
+    declare_slam_mode_cmd = DeclareLaunchArgument(
+        'slam_mode',
+        default_value='localization'
+    )
 
     #possibly replace with ExecuteProcess later
     gz_sim = IncludeLaunchDescription(
@@ -227,6 +254,11 @@ def generate_launch_description():
                           'use_lidar': use_lidar,
                           'use_vesc': use_vesc,
                           'pub_odom_tf': pub_odom_tf,
+                          'nav_to_pose_bt': nav_to_pose_bt,
+                          'slam_map_file': slam_map_file,
+                          'slam_mode': slam_mode,
+                          'use_navigation': use_navigation,
+                          'station_database_file': station_database_file,
                           'use_respawn': use_respawn}.items())
 
     # Create the launch description and populate
@@ -252,6 +284,11 @@ def generate_launch_description():
     ld.add_action(declare_use_respawn_cmd)
     ld.add_action(declare_use_lidar_cmd)
     ld.add_action(declare_use_vesc_cmd)
+    ld.add_action(declare_nav_to_pose_bt_cmd)
+    ld.add_action(declare_use_navigation_cmd)
+    ld.add_action(declare_station_database_file_cmd)
+    ld.add_action(declare_slam_map_file_cmd)
+    ld.add_action(declare_slam_mode_cmd)
 
     # Add any conditioned actions
     ld.add_action(gz_sim)
