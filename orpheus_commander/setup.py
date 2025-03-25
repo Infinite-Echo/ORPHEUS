@@ -19,7 +19,8 @@ setup(
     license='TODO: License declaration',
     tests_require=['pytest'],
     py_modules=['orpheus_commander.battery_monitor',
-                'orpheus_commander.station'],
+                'orpheus_commander.station',
+                'orpheus_commander.orpheus_navigator'],
     entry_points={
         'console_scripts': [
             'commander_node = orpheus_commander.commander_node:main',

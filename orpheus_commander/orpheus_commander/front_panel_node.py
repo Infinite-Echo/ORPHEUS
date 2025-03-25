@@ -7,13 +7,13 @@ from rclpy.node import Node
 from geometry_msgs.msg import PoseStamped
 from std_msgs.msg import String, UInt32, UInt8
 import rclpy.time
-from nav2_simple_commander.robot_navigator import BasicNavigator
 from opennav_docking_msgs.action import DockRobot
 import serial
 from smbus2 import SMBus
 import numpy as np
 from sensor_msgs.msg import BatteryState
 from orpheus_commander.battery_monitor import BatteryMonitor
+from orpheus_commander.orpheus_navigator import OrpheusNavigator
 import yaml
 from orpheus_commander.station import Station
 
@@ -25,7 +25,7 @@ BLUE = 0x001f
 CYAN = 0x079f
 PURPLE = 0xd01f
 
-class FrontPanel(BasicNavigator):
+class FrontPanel(Node):
     ROBOT_STATUS = {
         0 : GREEN, #IDLING
         1 : YELLOW, #REBOOTING
@@ -36,8 +36,13 @@ class FrontPanel(BasicNavigator):
         6 : PURPLE, #MANUAL
     }
 
-    def __init__(self):
+    def __init__(self, navigator_node: OrpheusNavigator):
         super().__init__('front_panel_node')
+        self.stations = {}
+        self.init_params()
+        self.navigator = navigator_node
+        self.uart_tx_buffer = []
+        self.front_panel_ready_flag = True
         self.command_pub = self.create_publisher(String, '/commands', 10)
         self.uart = serial.Serial(port="/dev/ttyTHS1", baudrate=115200, parity=serial.PARITY_NONE, timeout=0.5)
         self.docking_server_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
@@ -112,27 +117,27 @@ class FrontPanel(BasicNavigator):
         else:
             if station_id in self.stations:
                 self.get_logger().info(f'Sending navigation goal to Station {station_id}')
-                self.goToPose(self.stations[station_id].get_pose(self))
+                self.cancel_task()
+                self.navigator.goToPose(self.stations[station_id].get_pose(self))
                 self.stay(duration)
             else:
                 self.get_logger().warn(f'Requested station id "{station_id}" not in database')
 
     def home(self):
-        while not self.docking_client.wait_for_server(timeout_sec=1.0):
-            self.get_logger().info('Waiting for docking server to be available...')
-        
-        goal_msg = DockRobot.Goal()
-        goal_msg.use_dock_id = True
-        goal_msg.dock_id = 'Charger'
-        self.goal_future = self.docking_client.send_goal_async(goal_msg, self._feedbackCallback)
+        self.cancel_task()
+        self.navigator.dockRobot('Charger')
 
     def stay(self, duration: int = 30):
         #probably should make it so that stay timer doesn't start until navigation is finished
         # May need to handle what happens if another timer is already active
         self.stay_timer = self.create_timer(duration*60, self.timer_finished)
 
+    def destroy_stay_timer(self):
+        result = self.destroy_timer(self.stay_timer)
+        if not result:
+            self.get_logger().warn('Failed to destroy stay timer')
+
     def timer_finished(self):
-        self.stay_timer.destroy()
         self.home()
 
     def init_params(self):
@@ -154,15 +159,19 @@ class FrontPanel(BasicNavigator):
             except PermissionError:
                 self.get_logger().warn(f'Unable to open file: "{self.station_database_file}". Insufficient permissions.')
                 return
+            
+    def cancel_task(self):
+        self.navigator.cancelTask()
+        self.destroy_stay_timer()
 
 
 def main(args=None):
     rclpy.init(args=args)
     executor = rclpy.executors.MultiThreadedExecutor(4)
-    node = FrontPanel()
+    navigator = OrpheusNavigator()
+    node = FrontPanel(navigator_node=navigator)
     executor.add_node(node)
     executor.spin()
-    rclpy.spin(node)
     node.destroy_node()
     rclpy.shutdown()
 
