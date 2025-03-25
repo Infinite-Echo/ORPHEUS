@@ -47,6 +47,7 @@ def generate_launch_description():
     slam_mode = LaunchConfiguration('slam_mode')
     use_navigation = LaunchConfiguration('use_navigation')
     station_database_file = LaunchConfiguration('station_database_file')
+    use_isaac_ros = LaunchConfiguration('use_isaac_ros')
 
     # Map fully qualified names to relative ones so the node's namespace can be prepended.
     # In case of the transforms (tf), currently, there doesn't seem to be a better alternative
@@ -194,6 +195,10 @@ def generate_launch_description():
         'station_database_file', default_value=os.path.join(bringup_dir, 'data', 'location_db.yaml')
     )
 
+    declare_use_isaac_ros_cmd = DeclareLaunchArgument(
+        'use_isaac_ros', default_value='False',
+    )
+
     vesc_bringup_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(vesc_dir, 'launch', 'vesc_diff_drive.launch.py')),
@@ -204,6 +209,18 @@ def generate_launch_description():
                           'wheel_radius': wheel_radius,
                           'gear_ratio': gear_ratio,
                           'pub_odom_tf': pub_odom_tf}.items())
+    
+    isaac_ros_bringup_cmd = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(vesc_dir, 'launch', 'vesc_diff_drive.launch.py')),
+        condition=IfCondition(use_isaac_ros),
+        launch_arguments={'use_sim_time': use_sim_time,
+                          'params_file': params_file,
+                          'autostart': autostart,
+                          'use_composition': use_composition,
+                          'use_respawn': use_respawn,
+                          'log_level': log_level,
+                          'urdf': urdf,}.items())
 
     lidar_node = Node(
         condition=IfCondition(use_lidar),
@@ -339,6 +356,7 @@ def generate_launch_description():
     ld.add_action(declare_urdf_cmd)
     ld.add_action(declare_use_navigation_cmd)
     ld.add_action(declare_station_database_file_cmd)
+    ld.add_action(declare_use_isaac_ros_cmd)
 
     # Add the actions to launch all of the navigation nodes
     ld.add_action(vesc_bringup_cmd)
@@ -348,5 +366,6 @@ def generate_launch_description():
     ld.add_action(robot_localization_node)
     ld.add_action(robot_state_publisher_node)
     ld.add_action(bringup_cmd_group)
+    ld.add_action(isaac_ros_bringup_cmd)
 
     return ld
