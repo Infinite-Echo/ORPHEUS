@@ -23,7 +23,7 @@ class BatteryMonitor():
         self.node = node
         self.i2c = SMBus(7)
         self.last_percentage_sent = 0.0
-        self.batt_pub = self.node.create_publisher(BatteryState, '/battery', 10)
+        self.batt_pub = self.node.create_publisher(BatteryState, '/battery_state', 10)
         self.init_battery_monitor()
         self.battery_timer = self.node.create_timer(1.0, self.battery_cb)
 
