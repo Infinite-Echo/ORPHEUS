@@ -85,11 +85,11 @@ def generate_launch_description():
 
     declare_slam_map_file_cmd = DeclareLaunchArgument(
         'slam_map_file',
-        default_value='')
+        default_value=os.path.join(bringup_dir, 'maps', 'capstone_room', 'capstone_room_mar21'))
     
     declare_slam_mode_cmd = DeclareLaunchArgument(
         'slam_mode',
-        default_value='localization'
+        default_value='mapping'
     )
 
     declare_left_vesc_id_cmd = DeclareLaunchArgument(
