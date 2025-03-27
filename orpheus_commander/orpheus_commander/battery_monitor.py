@@ -38,7 +38,8 @@ class BatteryMonitor():
         self.batt_pub.publish(self.battery_msg)
         if abs(self.battery_msg.percentage - self.last_percentage_sent) >= 0.01:
             self.last_percentage_sent = round(self.battery_msg.percentage, 2)
-            self.node.uart.write(f'BATT{self.last_percentage_sent*100}\r'.encode('ascii'))
+            data = b'BATT' + bytes([int(self.last_percentage_sent*100)]) + b'\r'
+            self.node.uart.write(data)
 
     def get_battery_status(self):
         if self.battery_msg.percentage >= 1.0 and self.battery_msg.voltage >= 13.6:

@@ -174,6 +174,7 @@ def main(args=None):
     executor.spin()
     node.destroy_node()
     navigator.destroyNode()
+    executor.shutdown()
     rclpy.shutdown()
 
 if __name__ == '__main__':
