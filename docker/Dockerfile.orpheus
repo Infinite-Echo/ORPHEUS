@@ -1,7 +1,7 @@
 ARG BASE_IMAGE
 FROM ${BASE_IMAGE}
 
-RUN RUN --mount=type=cache,target=/var/cache/apt \
+RUN --mount=type=cache,target=/var/cache/apt \
     wget -qO - https://isaac.download.nvidia.com/isaac-ros/repos.key | sudo apt-key add - \
     grep -qxF "deb https://isaac.download.nvidia.com/isaac-ros/release-3 $(lsb_release -cs) legacy-release-3.1" /etc/apt/sources.list || \
     echo "deb https://isaac.download.nvidia.com/isaac-ros/release-3 $(lsb_release -cs) legacy-release-3.1" | sudo tee -a /etc/apt/sources.list \
@@ -47,9 +47,9 @@ RUN RUN --mount=type=cache,target=/var/cache/apt \
     && ln -s /usr/lib/aarch64-linux-gnu/libweston-9.so.0 /usr/lib/aarch64-linux-gnu/libweston-6.so.0 \
     && ldconfig
 
-RUN RUN --mount=type=cache,target=/var/cache/apt \
+RUN --mount=type=cache,target=/var/cache/apt \
     apt-get update && apt-get install -y \
-    ros-humble-ros-humble-joint-state-publisher \
+    ros-humble-joint-state-publisher \
     ros-humble-nav2-core \
     ros-humble-nav2-mppi-controller \
     ros-humble-nav2-simple-commander \
