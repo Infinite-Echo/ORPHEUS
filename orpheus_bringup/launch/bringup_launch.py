@@ -226,6 +226,14 @@ def generate_launch_description():
                           'use_respawn': use_respawn,
                           'log_level': log_level,
                           'urdf': urdf,}.items())
+    
+    apriltag_bringup_cmd = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(bringup_dir, 'launch', 'apriltag_launch.py')),
+        condition=IfCondition(use_isaac_ros),
+        launch_arguments={'use_sim_time': use_sim_time,
+                          'params_file': params_file,
+                          'log_level': log_level,}.items())
 
     lidar_node = Node(
         condition=IfCondition(use_lidar),
@@ -381,6 +389,7 @@ def generate_launch_description():
     ld.add_action(robot_localization_node)
     ld.add_action(robot_state_publisher_node)
     ld.add_action(bringup_cmd_group)
+    ld.add_action(apriltag_bringup_cmd)
     ld.add_action(isaac_ros_bringup_cmd)
 
     return ld

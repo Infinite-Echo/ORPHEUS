@@ -21,8 +21,8 @@ from launch.actions import DeclareLaunchArgument, IncludeLaunchDescription
 from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import LaunchConfiguration
-from launch_ros.actions import Node
-from launch_ros.descriptions import ParameterFile
+from launch_ros.actions import Node, ComposableNodeContainer
+from launch_ros.descriptions import ParameterFile, ComposableNode
 from nav2_common.launch import HasNodeParams, RewrittenYaml
 
 
@@ -35,7 +35,6 @@ def generate_launch_description():
 
     # Getting directories and launch-files
     bringup_dir = get_package_share_directory('orpheus_bringup')
-    apriltag_ros_dir = get_package_share_directory('apriltag_ros')
 
     # Create our own temporary YAML files that include substitutions
     param_substitutions = {
@@ -71,34 +70,27 @@ def generate_launch_description():
 
     # Nodes launching commands
 
-    apriltag_node_cmd = Node(
-            package='apriltag_ros',
-            executable='apriltag_node',
-            output='screen',
-            arguments=['--ros-args', '--log-level', log_level],
-            parameters=[configured_params],
-            remappings=[
-                ('/image_rect', '/camera/image_raw'),
-                ('/camera_info', '/camera/camera_info')
-            ],)
-    
-    charger_static_tf_node = Node(
-        package='tf2_ros',
-        executable='static_transform_publisher',
-        arguments=[
-            '--frame-id', 'map',
-            '--child-frame-id', 'charging_station',
-            '--x', '0.0',
-            '--y', '0.0',
-            '--z', '0.0',
-        ],
-    )
+    apriltag_node = ComposableNode(
+        package='isaac_ros_apriltag',
+        plugin='nvidia::isaac_ros::apriltag::AprilTagNode',
+        name='apriltag',
+        remappings=[
+            ('camera_info', '/camera_info_rect'),
+            ('image', '/image_rect'),],
+        parameters=[{'size': 0.16,
+                     'max_tags': 64,
+                     'tile_size': 4}])
 
-    # If the provided param file doesn't have slam_toolbox params, we must remove the 'params_file'
-    # LaunchConfiguration, or it will be passed automatically to slam_toolbox and will not load
-    # the default file
-    has_apriltag_params = HasNodeParams(source_file=params_file,
-                                            node_name='apriltag_ros')
+    apriltag_container = ComposableNodeContainer(
+        package='rclcpp_components',
+        name='apriltag_container',
+        namespace='',
+        executable='component_container_mt',
+        composable_node_descriptions=[
+            apriltag_node,
+        ],
+        output='screen'
+    )
 
     ld = LaunchDescription()
 
@@ -108,8 +100,6 @@ def generate_launch_description():
     ld.add_action(declare_use_sim_time_cmd)
     ld.add_action(declare_log_level_cmd)
 
-    # Running Map Saver Server
-    ld.add_action(apriltag_node_cmd)
-    # ld.add_action(charger_static_tf_node)
+    ld.add_action(apriltag_container)
 
     return ld

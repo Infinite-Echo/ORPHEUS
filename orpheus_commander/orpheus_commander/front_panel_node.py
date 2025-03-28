@@ -149,7 +149,7 @@ class FrontPanel(Node):
         if self.station_database_file != '':
             try:
                 with open(self.station_database_file, 'r') as file:
-                    stations_yaml = yaml.load(file)
+                    stations_yaml = yaml.load(file, Loader=yaml.BaseLoader)
                     stations = stations_yaml['Stations']
                     for station in stations:
                         self.stations[station['id']] = Station(station['name'], station['id'], station['global_pose'])
