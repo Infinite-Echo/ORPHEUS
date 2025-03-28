@@ -48,6 +48,7 @@ def generate_launch_description():
     use_navigation = LaunchConfiguration('use_navigation')
     station_database_file = LaunchConfiguration('station_database_file')
     use_isaac_ros = LaunchConfiguration('use_isaac_ros')
+    use_docking = LaunchConfiguration('use_docking')
 
     # Map fully qualified names to relative ones so the node's namespace can be prepended.
     # In case of the transforms (tf), currently, there doesn't seem to be a better alternative
@@ -199,6 +200,10 @@ def generate_launch_description():
         'use_isaac_ros', default_value='False',
     )
 
+    declare_use_docking_cmd = DeclareLaunchArgument(
+        'use_docking', default_value='True',
+    )
+
     vesc_bringup_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(vesc_dir, 'launch', 'vesc_diff_drive.launch.py')),
@@ -212,7 +217,7 @@ def generate_launch_description():
     
     isaac_ros_bringup_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
-            os.path.join(vesc_dir, 'launch', 'vesc_diff_drive.launch.py')),
+            os.path.join(bringup_dir, 'launch', 'isaac_launch.py')),
         condition=IfCondition(use_isaac_ros),
         launch_arguments={'use_sim_time': use_sim_time,
                           'params_file': params_file,
@@ -289,6 +294,15 @@ def generate_launch_description():
             output='screen'),
 
         IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(os.path.join(launch_dir, 'docking_launch.py')),
+            condition=IfCondition(use_docking),
+            launch_arguments={'namespace': namespace,
+                              'use_sim_time': use_sim_time,
+                              'autostart': autostart,
+                              'use_respawn': use_respawn,
+                              'params_file': params_file}.items()),
+
+        IncludeLaunchDescription(
             PythonLaunchDescriptionSource(os.path.join(launch_dir, 'slam_launch.py')),
             condition=IfCondition(slam),
             launch_arguments={'namespace': namespace,
@@ -357,6 +371,7 @@ def generate_launch_description():
     ld.add_action(declare_use_navigation_cmd)
     ld.add_action(declare_station_database_file_cmd)
     ld.add_action(declare_use_isaac_ros_cmd)
+    ld.add_action(declare_use_docking_cmd)
 
     # Add the actions to launch all of the navigation nodes
     ld.add_action(vesc_bringup_cmd)

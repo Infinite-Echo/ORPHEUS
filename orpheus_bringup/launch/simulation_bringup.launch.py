@@ -49,6 +49,7 @@ def generate_launch_description():
     slam_mode = LaunchConfiguration('slam_mode')
     use_navigation = LaunchConfiguration('use_navigation')
     station_database_file = LaunchConfiguration('station_database_file')
+    use_docking = LaunchConfiguration('use_docking')
 
     remappings = [('/tf', 'tf'),
                   ('/tf_static', 'tf_static')]
@@ -166,6 +167,10 @@ def generate_launch_description():
         default_value='mapping'
     )
 
+    declare_use_docking_cmd = DeclareLaunchArgument(
+        'use_docking', default_value='True',
+    )
+
     #possibly replace with ExecuteProcess later
     gz_sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -259,6 +264,7 @@ def generate_launch_description():
                           'slam_mode': slam_mode,
                           'use_navigation': use_navigation,
                           'station_database_file': station_database_file,
+                          'use_docking': use_docking,
                           'use_respawn': use_respawn}.items())
 
     # Create the launch description and populate
@@ -271,6 +277,7 @@ def generate_launch_description():
     ld.add_action(declare_params_file_cmd)
     ld.add_action(declare_autostart_cmd)
     ld.add_action(declare_use_composition_cmd)
+    ld.add_action(declare_use_docking_cmd)
 
     ld.add_action(declare_rviz_config_file_cmd)
     ld.add_action(declare_pub_odom_tf_cmd)

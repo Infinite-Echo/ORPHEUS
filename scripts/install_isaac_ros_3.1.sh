@@ -34,6 +34,11 @@ ros-humble-isaac-ros-nitros-interfaces=3.1.0-0jammy \
 ros-humble-isaac-ros-nitros-point-cloud-type=3.1.0-0jammy \
 ros-humble-isaac-ros-nitros-tensor-list-type=3.1.0-0jammy \
 ros-humble-isaac-ros-tensor-list-interfaces=3.1.0-0jammy \
+ros-humble-isaac-ros-apriltag=3.1.0-0jammy \
+ros-humble-gxf-isaac-fiducials=3.1.0-0jammy \
+ros-humble-isaac-ros-apriltag=3.1.0-0jammy \
+ros-humble-isaac-ros-apriltag-interfaces=3.1.0-0jammy \
+ros-humble-isaac-ros-nitros-april-tag-detection-array-type=3.1.0-0jammy \
 libc6 libconsole-bridge1.0 libgcc-s1 libstdc++6 libweston-9-0
 
 sudo ln -s /usr/lib/aarch64-linux-gnu/libweston-desktop-9.so.0 /usr/lib/aarch64-linux-gnu/libweston-desktop-6.so.0
