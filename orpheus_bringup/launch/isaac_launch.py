@@ -68,6 +68,8 @@ def generate_launch_description():
         parameters=[{
             'camera_id': 0,
             'camera_info_url': camera_info_file,
+            'camera_link_frame_name': 'imx219_pcb_link',
+            'optical_frame_name': 'imx219_link',
         }]
     )
     
@@ -76,10 +78,8 @@ def generate_launch_description():
         plugin='nvidia::isaac_ros::image_proc::RectifyNode',
         name='rectify',
         parameters=[{
-            'input_width': 1920,
-            'input_height': 1080,
-            'output_width': 1280,
-            'output_height': 720,
+            'output_width': 640,
+            'output_height': 480,
         }],
         remappings=[
             ('camera_info', '/camera_info'),
