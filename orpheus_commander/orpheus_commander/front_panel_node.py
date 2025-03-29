@@ -16,6 +16,8 @@ from orpheus_commander.battery_monitor import BatteryMonitor
 from orpheus_commander.orpheus_navigator import OrpheusNavigator
 import yaml
 from orpheus_commander.station import Station
+import time
+from std_msgs.msg import Empty
 
 RED = 0xf800
 ORANGE = 0xfc60
@@ -45,25 +47,86 @@ class FrontPanel(Node):
         self.front_panel_ready_flag = True
         self.command_pub = self.create_publisher(String, '/commands', 10)
         self.uart = serial.Serial(port="/dev/ttyTHS1", baudrate=115200, parity=serial.PARITY_NONE, timeout=0.5)
-        self.docking_server_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
+        self.docking_server_cb_group = rclpy.callback_groups.ReentrantCallbackGroup()
         self.status_sub = self.create_subscription(UInt8, '/status', self.status_cb, 10)
         self.ip_sub = self.create_subscription(UInt32, '/ip', self.ip_cb, 10)
+        self.test_sub = self.create_subscription(Empty, 'test_dock', self.test_cb, 10, callback_group=self.docking_server_cb_group)
         self.uart_timer = self.create_timer(0.5, self.read_uart)
         self.battery_monitor = BatteryMonitor(self, self.uart)
-        self.docking_client = ActionClient(self, DockRobot, 'dock_robot', callback_group=self.docking_server_cb_group)
+        # self.docking_client = ActionClient(self, DockRobot, 'dock_robot', callback_group=self.docking_server_cb_group)
         self.stations = {}
         self.get_logger().info('Front Panel Node Intialized')
+        self.ip_cb(None)
+        self.status_cb(None)
+        # data = b'WIFI' + bytes([3]) + b'\r'
+        # self.uart.write(data)
+        time.sleep(1)
+        data = b'WIFI' + bytes([3]) + b'\r'
+        self.uart.write(data)
+        time.sleep(2)
+        data = b'WIFI' + bytes([2]) + b'\r'
+        self.uart.write(data)
+        time.sleep(1)
+        self.get_logger().info('sending')
+        data = b'WIFI' + bytes([1]) + b'\r'
+        self.uart.write(data)
+        # data = b'STATUS' + b'TESTING' + b'\r'
+        # self.uart.write(data)
+        # data = b'IP' + bytes([5]) + bytes([174]) + b'\r'
+        # data = b'WIFI' + bytes([0]) + b'\r'
+        # # data = b'STATUS' + b'AMOGUS=GOD' + b'\r'
+        # data = b'BUZZ' + bytes([1]) + bytes([1]) + b'\r'
+        # data = b'BATT' + bytes([50]) + b'\r'
+        # self.get_logger().info(f'Sending: {data.hex()}')
+        # self.uart.write(data)
+        # data = b'IP' + bytes([1]) + bytes([174]) + b'\r'
+        # self.get_logger().info(f'Sending: {data.hex()}')
+        # self.uart.write(data)
+
+        # data = b'TIME' + bytes([0]) + b'\r'
+        # self.get_logger().info(f'Sending: {data.hex()}')
+        # self.uart.write(data)
+        # data = b'BATT' + bytes([100]) + b'\r'
+        # self.get_logger().info(f'Sending: {data.hex()}')
+        # self.uart.write(data)
+        # data = b'IP' + bytes([1]) + bytes([174]) + b'\r'
+        # self.get_logger().info(f'Sending: {data.hex()}')
+        # self.uart.write(data)
+        # data = b'RGB' + bytes([2]) + bytes([1]) + bytes([255]) + bytes([255]) + bytes([0]) + b'\r'
+        # self.get_logger().info(f'Sending: {data.hex()}')
+        # self.uart.write(data)
+        # # time.sleep(5)
+        # data = b'RGB' + bytes([1]) + bytes([1]) + bytes([0]) + bytes([255]) + bytes([255]) + b'\r'
+        # self.get_logger().info(f'Sending: {data.hex()}')
+        # self.uart.write(data)
+        # time.sleep(5)
+        # data = b'RGB' + bytes([2]) + bytes([1]) + bytes([255]) + bytes([0]) + bytes([0]) + b'\r'
+        # self.get_logger().info(f'Sending: {data.hex()}')
+        # self.uart.write(data)
+        # data = b'RGB' + bytes([1]) + bytes([1]) + bytes([0]) + bytes([255]) + bytes([0]) + b'\r'
+        # self.get_logger().info(f'Sending: {data.hex()}')
+        # self.uart.write(data)
+        # data = b'TIME' + bytes([42]) + b'\r'
+        # self.get_logger().info(f'Sending: {data.hex()}')
+        # self.uart.write(data)
+
+    def test_cb(self, msg):
+        self.get_logger().info(f'Trying to dock')
+        self.navigator.cancelTask()
+        self.home()
 
     def ip_cb(self, msg: UInt32):
-        self.uart.write(f"IP{msg.data}")
+        data = b'IP' + bytes([1]) + bytes([174]) + b'\r'
+        self.uart.write(data)
 
     def status_cb(self, msg: UInt8):
-        self.uart.write(f"STATUS{msg.data}")
-        self.RGB(1, 1, self.ROBOT_STATUS[msg.data])
+        data = b'STATUS' + b'DEMO' + b'\r'
+        self.uart.write(data)
+        # self.RGB(1, 1, self.ROBOT_STATUS[msg.data])
 
     def buzz(self, mode: np.uint8, value: np.uint8):
         data = f"BUZ{mode}{value}"
-        self.uart.write(data.encode('ascii'))
+        # self.uart.write(data.encode('ascii'))
 
     def RGB(self, LED_num: np.uint8, mode: np.uint8, red: np.uint8, green: np.uint8, blue: np.uint8):
         '''
@@ -79,7 +142,8 @@ class FrontPanel(Node):
             GREEN: 000-255
             BLUE: 000-255
         '''
-        self.uart.write(f"RGB{LED_num}{mode}{red}{green}{blue}")
+        pass
+        # self.uart.write(f"RGB{LED_num}{mode}{red}{green}{blue}")
 
     def read_uart(self):
         try:
@@ -91,9 +155,9 @@ class FrontPanel(Node):
             
     def parse_lines(self, data: list):
         for line in data:
-            self.get_logger().debug(f'Received: {line}')
+            self.get_logger().info(f'Received: {line}')
             line = line.decode('ascii')
-            self.get_logger().debug(f'Decoded: {line}')
+            self.get_logger().info(f'Decoded: {line}')
             command = ''
             if line.startswith('COME'):
                 command = line.removeprefix('COME')
@@ -124,8 +188,18 @@ class FrontPanel(Node):
                 self.get_logger().warn(f'Requested station id "{station_id}" not in database')
 
     def home(self):
-        self.cancel_task()
-        self.navigator.dockRobot('Charger')
+        # self.cancel_task()
+        dock_pose = PoseStamped()
+        dock_pose.header.stamp = self.get_clock().now().to_msg()
+        dock_pose.header.frame_id = "base_link"
+        dock_pose.pose.position.x = 0.0
+        dock_pose.pose.position.y = 0.0
+        dock_pose.pose.position.z = 0.0
+        dock_pose.pose.orientation.x = 0.0
+        dock_pose.pose.orientation.y = 0.0
+        dock_pose.pose.orientation.z = 0.0
+        dock_pose.pose.orientation.w = 1.0
+        self.navigator.dockRobot(dock_pose, dock_type="simple_dock")
 
     def stay(self, duration: int = 30):
         #probably should make it so that stay timer doesn't start until navigation is finished
@@ -149,7 +223,7 @@ class FrontPanel(Node):
         if self.station_database_file != '':
             try:
                 with open(self.station_database_file, 'r') as file:
-                    stations_yaml = yaml.load(file, Loader=yaml.BaseLoader)
+                    stations_yaml = yaml.load(file, Loader=yaml.FullLoader)
                     stations = stations_yaml['Stations']
                     for station in stations:
                         self.stations[station['id']] = Station(station['name'], station['id'], station['global_pose'])
@@ -168,7 +242,7 @@ class FrontPanel(Node):
 def main(args=None):
     rclpy.init(args=args)
     executor = rclpy.executors.MultiThreadedExecutor(4)
-    navigator = OrpheusNavigator()
+    navigator = OrpheusNavigator(node_name='orpheus_navigator')
     node = FrontPanel(navigator_node=navigator)
     executor.add_node(node)
     executor.spin()

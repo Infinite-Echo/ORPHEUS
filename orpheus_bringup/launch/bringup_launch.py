@@ -261,7 +261,6 @@ def generate_launch_description():
     front_panel_node = Node(
         package='orpheus_commander',
         executable='front_panel_node',
-        name='front_panel_node',
         output='screen',
         parameters=[{'station_database_file': station_database_file}],
         condition=UnlessCondition(use_sim_time)

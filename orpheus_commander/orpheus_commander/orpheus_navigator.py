@@ -250,9 +250,9 @@ class OrpheusNavigator(Node):
     
     def dockRobot(self, dock_pose, dock_type = ""):
         """Send a `DockRobot` action request."""
-        print("Waiting for 'DockRobot' action server")
+        self.get_logger().info(f"Waiting for 'DockRobot' action server")
         while not self.docking_client.wait_for_server(timeout_sec=1.0):
-            print('"DockRobot" action server not available, waiting...')
+            self.get_logger().info(f'"DockRobot" action server not available, waiting...')
 
         goal_msg = DockRobot.Goal()
         goal_msg.use_dock_id = False
@@ -261,14 +261,14 @@ class OrpheusNavigator(Node):
         goal_msg.dock_type = dock_type
         goal_msg.navigate_to_staging_pose = True  # if want to navigate before staging
 
-        print('Docking at pose: ' + str(dock_pose) + '...')
+        self.get_logger().info(f'Docking at pose: ' + str(dock_pose) + '...')
         send_goal_future = self.docking_client.send_goal_async(goal_msg,
                                                                 self._feedbackCallback)
         rclpy.spin_until_future_complete(self, send_goal_future)
         self.goal_handle = send_goal_future.result()
 
         if not self.goal_handle.accepted:
-            print('Docking request was rejected!')
+            self.get_logger().info(f'Docking request was rejected!')
             return False
 
         self.result_future = self.goal_handle.get_result_async()
@@ -616,7 +616,7 @@ class OrpheusNavigator(Node):
         return
 
     def _feedbackCallback(self, msg):
-        self.debug('Received action feedback message')
+        self.get_logger().info(f'Received action feedback message')
         self.feedback = msg.feedback
         return
 

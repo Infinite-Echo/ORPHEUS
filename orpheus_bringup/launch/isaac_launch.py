@@ -67,10 +67,10 @@ def generate_launch_description():
         remappings=[('left/image_raw', 'image_raw'), ('left/camera_info', 'camera_info')],
         parameters=[{
             'camera_id': 0,
-            'camera_info_url': camera_info_file,
-            'camera_link_frame_name': 'imx219_pcb_link',
-            'optical_frame_name': 'imx219_link',
-        }]
+            'camera_info_url': 'file:///workspaces/isaac_ros-dev/camera_info_2.yaml',
+            'camera_link_frame_name': 'imx219_lens_link',
+            'optical_frame_name': 'optical_link',
+        }],
     )
     
     rectify_node = ComposableNode(
@@ -83,7 +83,7 @@ def generate_launch_description():
         }],
         remappings=[
             ('camera_info', '/camera_info'),
-            ('image_raw', '/image_raw'),]
+            ('image_raw', '/image_raw'),],
     )
 
     argus_mono_container = ComposableNodeContainer(
@@ -92,8 +92,8 @@ def generate_launch_description():
         executable='component_container_mt',
         composable_node_descriptions=[argus_mono_node, rectify_node],
         namespace='',
-        output='screen',
-        arguments=['--ros-args', '--log-level', log_level],
+        output='log',
+        arguments=['--ros-args', '--log-level', 'error'],
     )
 
     ld = LaunchDescription()

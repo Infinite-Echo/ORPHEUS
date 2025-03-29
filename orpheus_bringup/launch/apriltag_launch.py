@@ -92,6 +92,13 @@ def generate_launch_description():
         output='screen'
     )
 
+    dock_pose_publisher = Node(
+        package='orpheus_docking',
+        executable='dock_pose_publisher',
+        name='dock_pose_publisher',
+        parameters=[{'use_first_detection': True, 'dock_tag_id': 1}],
+    )
+
     ld = LaunchDescription()
 
     # Declare the launch options
@@ -101,5 +108,6 @@ def generate_launch_description():
     ld.add_action(declare_log_level_cmd)
 
     ld.add_action(apriltag_container)
+    ld.add_action(dock_pose_publisher)
 
     return ld
