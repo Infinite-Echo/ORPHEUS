@@ -50,6 +50,8 @@ def generate_launch_description():
     use_navigation = LaunchConfiguration('use_navigation')
     station_database_file = LaunchConfiguration('station_database_file')
     use_docking = LaunchConfiguration('use_docking')
+    use_isaac_ros_argus = LaunchConfiguration('use_isaac_ros_argus')
+    use_isaac_ros_apriltag = LaunchConfiguration('use_isaac_ros_apriltag')
 
     remappings = [('/tf', 'tf'),
                   ('/tf_static', 'tf_static')]
@@ -171,6 +173,14 @@ def generate_launch_description():
         'use_docking', default_value='True',
     )
 
+    declare_use_isaac_ros_argus_cmd = DeclareLaunchArgument(
+        'use_isaac_ros_argus', default_value='False',
+    )
+
+    declare_use_isaac_ros_apriltag_cmd = DeclareLaunchArgument(
+        'use_isaac_ros_apriltag', default_value='True',
+    )
+
     #possibly replace with ExecuteProcess later
     gz_sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -228,12 +238,6 @@ def generate_launch_description():
         output=['screen']
     )
 
-    apriltag_cmd = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            os.path.join(launch_dir, 'apriltag_launch.py')),
-        launch_arguments={'params_file': params_file,
-                          'use_sim_time': use_sim_time}.items(),)
-    
     tag_to_pose_node_cmd = Node(
         package='orpheus_localization',
         executable='tag_pose_publisher_node',
@@ -265,6 +269,8 @@ def generate_launch_description():
                           'use_navigation': use_navigation,
                           'station_database_file': station_database_file,
                           'use_docking': use_docking,
+                          'use_isaac_ros_argus': use_isaac_ros_argus,
+                          'use_isaac_ros_apriltag': use_isaac_ros_apriltag,
                           'use_respawn': use_respawn}.items())
 
     # Create the launch description and populate
@@ -296,6 +302,8 @@ def generate_launch_description():
     ld.add_action(declare_station_database_file_cmd)
     ld.add_action(declare_slam_map_file_cmd)
     ld.add_action(declare_slam_mode_cmd)
+    ld.add_action(declare_use_isaac_ros_argus_cmd)
+    ld.add_action(declare_use_isaac_ros_apriltag_cmd)
 
     # Add any conditioned actions
     ld.add_action(gz_sim)
@@ -305,7 +313,6 @@ def generate_launch_description():
     # Add the actions to launch all of the navigation nodes
     ld.add_action(start_robot_state_publisher_cmd)
     ld.add_action(joint_state_pub)
-    ld.add_action(apriltag_cmd)
     ld.add_action(tag_to_pose_node_cmd)
     # ld.add_action(robot_localization_node)
     ld.add_action(rviz_cmd)

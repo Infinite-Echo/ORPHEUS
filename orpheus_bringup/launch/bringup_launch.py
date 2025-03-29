@@ -47,7 +47,8 @@ def generate_launch_description():
     slam_mode = LaunchConfiguration('slam_mode')
     use_navigation = LaunchConfiguration('use_navigation')
     station_database_file = LaunchConfiguration('station_database_file')
-    use_isaac_ros = LaunchConfiguration('use_isaac_ros')
+    use_isaac_ros_argus = LaunchConfiguration('use_isaac_ros_argus')
+    use_isaac_ros_apriltag = LaunchConfiguration('use_isaac_ros_apriltag')
     use_docking = LaunchConfiguration('use_docking')
 
     # Map fully qualified names to relative ones so the node's namespace can be prepended.
@@ -196,8 +197,12 @@ def generate_launch_description():
         'station_database_file', default_value=os.path.join(bringup_dir, 'data', 'location_db.yaml')
     )
 
-    declare_use_isaac_ros_cmd = DeclareLaunchArgument(
-        'use_isaac_ros', default_value='False',
+    declare_use_isaac_ros_argus_cmd = DeclareLaunchArgument(
+        'use_isaac_ros_argus', default_value='True',
+    )
+
+    declare_use_isaac_ros_apriltag_cmd = DeclareLaunchArgument(
+        'use_isaac_ros_apriltag', default_value='True',
     )
 
     declare_use_docking_cmd = DeclareLaunchArgument(
@@ -218,7 +223,7 @@ def generate_launch_description():
     isaac_ros_bringup_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(bringup_dir, 'launch', 'isaac_launch.py')),
-        condition=IfCondition(use_isaac_ros),
+        condition=IfCondition(use_isaac_ros_argus),
         launch_arguments={'use_sim_time': use_sim_time,
                           'params_file': params_file,
                           'autostart': autostart,
@@ -230,7 +235,7 @@ def generate_launch_description():
     apriltag_bringup_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(bringup_dir, 'launch', 'apriltag_launch.py')),
-        condition=IfCondition(use_isaac_ros),
+        condition=IfCondition(use_isaac_ros_apriltag),
         launch_arguments={'use_sim_time': use_sim_time,
                           'params_file': params_file,
                           'log_level': log_level,}.items())
@@ -377,7 +382,8 @@ def generate_launch_description():
     ld.add_action(declare_urdf_cmd)
     ld.add_action(declare_use_navigation_cmd)
     ld.add_action(declare_station_database_file_cmd)
-    ld.add_action(declare_use_isaac_ros_cmd)
+    ld.add_action(declare_use_isaac_ros_argus_cmd)
+    ld.add_action(declare_use_isaac_ros_apriltag_cmd)
     ld.add_action(declare_use_docking_cmd)
 
     # Add the actions to launch all of the navigation nodes
