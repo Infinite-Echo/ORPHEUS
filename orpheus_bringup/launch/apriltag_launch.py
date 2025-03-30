@@ -70,6 +70,20 @@ def generate_launch_description():
 
     # Nodes launching commands
 
+    rectify_node = ComposableNode(
+        package='isaac_ros_image_proc',
+        plugin='nvidia::isaac_ros::image_proc::RectifyNode',
+        name='rectify',
+        parameters=[{
+            'output_width': 640,
+            'output_height': 480,
+            'use_sim_time': use_sim_time,
+        }],
+        remappings=[
+            ('camera_info', '/camera_info'),
+            ('image_raw', '/image_raw'),],
+    )
+
     apriltag_node = ComposableNode(
         package='isaac_ros_apriltag',
         plugin='nvidia::isaac_ros::apriltag::AprilTagNode',
@@ -79,7 +93,8 @@ def generate_launch_description():
             ('image', '/image_rect'),],
         parameters=[{'size': 0.16,
                      'max_tags': 64,
-                     'tile_size': 4}])
+                     'tile_size': 4,
+                     'use_sim_time': use_sim_time,}])
 
     apriltag_container = ComposableNodeContainer(
         package='rclcpp_components',
@@ -88,6 +103,17 @@ def generate_launch_description():
         executable='component_container_mt',
         composable_node_descriptions=[
             apriltag_node,
+        ],
+        output='screen'
+    )
+
+    rectify_container = ComposableNodeContainer(
+        package='rclcpp_components',
+        name='rectify_container',
+        namespace='',
+        executable='component_container_mt',
+        composable_node_descriptions=[
+            rectify_node,
         ],
         output='screen'
     )
@@ -108,6 +134,7 @@ def generate_launch_description():
     ld.add_action(declare_log_level_cmd)
 
     ld.add_action(apriltag_container)
+    # ld.add_action(rectify_container)
     ld.add_action(dock_pose_publisher)
 
     return ld

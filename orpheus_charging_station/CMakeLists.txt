@@ -9,29 +9,29 @@ project(orpheus_charging_station)
 # Such variables can be used lateron in the CMakeLists.txt file.
 find_package(ament_cmake REQUIRED)
 
-find_package(ignition-cmake2 REQUIRED)
-find_package(ignition-plugin1 REQUIRED COMPONENTS register)
-set(GZ_PLUGIN_VER ${ignition-plugin1_VERSION_MAJOR})
-find_package(ignition-common4 REQUIRED COMPONENTS profiler)
-set(GZ_COMMON_VER ${ignition-common4_VERSION_MAJOR})
-find_package(ignition-gazebo6 REQUIRED)
-set(GZ_SIM_VER ${ignition-gazebo6_VERSION_MAJOR})
+# find_package(ignition-cmake2 REQUIRED)
+# find_package(ignition-plugin1 REQUIRED COMPONENTS register)
+# set(GZ_PLUGIN_VER ${ignition-plugin1_VERSION_MAJOR})
+# find_package(ignition-common4 REQUIRED COMPONENTS profiler)
+# set(GZ_COMMON_VER ${ignition-common4_VERSION_MAJOR})
+# find_package(ignition-gazebo6 REQUIRED)
+# set(GZ_SIM_VER ${ignition-gazebo6_VERSION_MAJOR})
 
 # Following 'add_library' directive defines a library target named 'BasicSystem'.
 # The 'SHARED' keyword indicates that a shared library should be compiled, and
 # is followed by the list of source files for the target.
-add_library(BasicSystem
-  SHARED
-  src/BasicSystem.cc
-)
+# add_library(BasicSystem
+#   SHARED
+#   src/BasicSystem.cc
+# )
 
 # Following 'target_include_directories' directive specifies 'include' as the
 # include directory to use when compiling the 'BasicSystem' target.
 # The 'PRIVATE' keyword specifies that this directive will populate the
 # INCLUDE_DIRECTORIES property for the 'BasicSystem' target.
-target_include_directories(
-  BasicSystem PRIVATE include
-)
+# target_include_directories(
+#   BasicSystem PRIVATE include
+# )
 
 # Following 'target_link_libraries' directive specifies to use the 
 # gz-sim library when linking the 'BasicSystem' target.
@@ -39,13 +39,13 @@ target_include_directories(
 # automatically be included if the 'BasicSystem' target were to
 # be linked to anoter target. 
 # ${GZ_SIM_VER} is substituted by the value that is was set to above.
-target_link_libraries(BasicSystem PRIVATE
-  ignition-gazebo${GZ_SIM_VER}::ignition-gazebo${GZ_SIM_VER})
+# target_link_libraries(BasicSystem PRIVATE
+#   ignition-gazebo${GZ_SIM_VER}::ignition-gazebo${GZ_SIM_VER})
 
-install(
-  TARGETS BasicSystem
-  DESTINATION lib/${PROJECT_NAME}
-)
+# install(
+#   TARGETS BasicSystem
+#   DESTINATION lib/${PROJECT_NAME}
+# )
 
 
 # Following 'install' directive ensures that the 'worlds' subfolder

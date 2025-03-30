@@ -1,0 +1,120 @@
+<?xml version="1.0" ?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="charger">
+  <xacro:property name="package_name" value="charger_description"/>
+  <xacro:include filename="$(find ${package_name})/src/urdf/materials.xacro"/>
+  <xacro:include filename="$(find ${package_name})/src/urdf/gazebo.xacro"/>
+  <link name="base_link">
+    <inertial>
+      <origin xyz="2.8131152111e-02 2.1949748273e-16 -2.0000000000e-03" rpy="0.0 0.0 0.0"/>
+      <mass value="2.2768704789e+00"/>
+      <inertia ixx="2.6315755950e-02" iyy="1.1011914965e-02" izz="3.7321599260e-02" ixy="7.1175298295e-17" iyz="2.4988366931e-19" ixz="2.0328790734e-18"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0000000000e+00 0.0000000000e+00 0.0000000000e+00" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/base.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Steel,_Paint_Finish,_Dark_Gray"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0000000000e+00 0.0000000000e+00 0.0000000000e+00" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/base_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+    </collision>
+  </link>
+
+  <link name="charger_block_link">
+    <inertial>
+      <origin xyz="8.5730192222e-03 -1.6763009473e-03 8.1386436818e-02" rpy="0.0 0.0 0.0"/>
+      <mass value="1.4270153530e+00"/>
+      <inertia ixx="9.9552627018e-03" iyy="6.9277809618e-03" izz="7.5238370546e-03" ixy="-7.2572788819e-05" iyz="-1.0473103399e-04" ixz="1.9993343323e-05"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/charger_block.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Plastic,_Opaque_Black"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/charger_block_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Plastic,_Opaque_Black' in existing_contact_coefficients}">
+        <xacro:insert_block name="Plastic,_Opaque_Black_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="Rigid 3_joint" type="fixed">
+    <origin xyz="-6.1364858901e-02 3.7575139017e-18 0.0000000000e+00" rpy="0.0 0.0 0.0"/>
+    <parent link="base_link"/>
+    <child link="charger_block_link"/>
+  </joint>
+
+  <link name="charger_back_panel_link">
+    <inertial>
+      <origin xyz="1.4250000000e-01 1.3100000000e-01 2.1253603918e-01" rpy="0.0 0.0 0.0"/>
+      <mass value="2.0902522419e-01"/>
+      <inertia ixx="2.7867193767e-03" iyy="3.6296228472e-03" izz="8.4304282064e-04" ixy="-1.3010426070e-18" iyz="-8.6736173799e-19" ixz="-1.3751152994e-14"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/charger_back_panel.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <material name="Acrylic"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/charger_back_panel_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'Acrylic' in existing_contact_coefficients}">
+        <xacro:insert_block name="Acrylic_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="Rigid 4_joint" type="fixed">
+    <origin xyz="6.5000000000e-02 -1.4250000000e-01 -1.2500000000e-02" rpy="0.0 0.0 1.570796"/>
+    <parent link="charger_block_link"/>
+    <child link="charger_back_panel_link"/>
+  </joint>
+
+  <link name="charger_tag_link">
+    <inertial>
+      <origin xyz="1.5000000000e-03 0.0000000000e+00 1.0000000000e-03" rpy="0.0 0.0 0.0"/>
+      <mass value="2.1200000000e-01"/>
+      <inertia ixx="1.4133333333e-03" iyy="7.0710833333e-04" izz="7.0710833333e-04" ixy="1.6871126718e-19" iyz="-3.8562575355e-19" ixz="3.0069669628e-20"/>
+    </inertial>
+    <visual>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/april_tag_test.dae" scale="0.5 0.5 1.0"/>
+      </geometry>
+      <material name="ABS_Plastic"/>
+    </visual>
+    <collision>
+      <origin xyz="0.0 0.0 0.0" rpy="0.0 0.0 0.0"/>
+      <geometry>
+        <mesh filename="file://$(find ${package_name})/src/meshes/charger_tag_collision.stl" scale="0.001 0.001 0.001"/>
+      </geometry>
+      <xacro:if value="${'ABS_Plastic' in existing_contact_coefficients}">
+        <xacro:insert_block name="ABS_Plastic_contact_coefficients"/>
+      </xacro:if>
+
+    </collision>
+  </link>
+
+  <joint name="Rigid 5_joint" type="fixed">
+    <origin xyz="1.4150000000e-01 1.3000000000e-01 3.1250000000e-01" rpy="-1.570796 0.0 -1.570796"/>
+    <parent link="charger_back_panel_link"/>
+    <child link="charger_tag_link"/>
+  </joint>
+
+</robot>

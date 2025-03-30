@@ -282,7 +282,7 @@
           <geometry>
             <mesh>
               <scale>0.001 0.001 0.001</scale>
-              <uri>file:///home/echo/workspaces/windows_scp/install/charger_description/share/charger_description/src/meshes/base_collision.stl</uri>
+              <uri>file:///workspaces/capstone/ORPHEUS/orpheus_charging_station/models/meshes/base_collision.stl</uri>
             </mesh>
           </geometry>
         </collision>
@@ -291,7 +291,7 @@
           <geometry>
             <mesh>
               <scale>0.001 0.001 0.001</scale>
-              <uri>file:///home/echo/workspaces/windows_scp/install/charger_description/share/charger_description/src/meshes/charger_block_collision.stl</uri>
+              <uri>file:///workspaces/capstone/ORPHEUS/orpheus_charging_station/models/meshes/charger_block_collision.stl</uri>
             </mesh>
           </geometry>
         </collision>
@@ -300,7 +300,7 @@
           <geometry>
             <mesh>
               <scale>0.001 0.001 0.001</scale>
-              <uri>file:///home/echo/workspaces/windows_scp/install/charger_description/share/charger_description/src/meshes/charger_back_panel_collision.stl</uri>
+              <uri>file:///workspaces/capstone/ORPHEUS/orpheus_charging_station/models/meshes/charger_back_panel_collision.stl</uri>
             </mesh>
           </geometry>
         </collision>
@@ -309,7 +309,7 @@
           <geometry>
             <mesh>
               <scale>0.001 0.001 0.001</scale>
-              <uri>file:///home/echo/workspaces/windows_scp/install/charger_description/share/charger_description/src/meshes/charger_tag_collision.stl</uri>
+              <uri>file:///workspaces/capstone/ORPHEUS/orpheus_charging_station/models/meshes/charger_tag_collision.stl</uri>
             </mesh>
           </geometry>
         </collision>
@@ -318,7 +318,7 @@
           <geometry>
             <mesh>
               <scale>0.001 0.001 0.001</scale>
-              <uri>file:///home/echo/workspaces/windows_scp/install/charger_description/share/charger_description/src/meshes/base.stl</uri>
+              <uri>file:///workspaces/capstone/ORPHEUS/orpheus_charging_station/models/meshes/base.stl</uri>
             </mesh>
           </geometry>
         </visual>
@@ -327,7 +327,7 @@
           <geometry>
             <mesh>
               <scale>0.001 0.001 0.001</scale>
-              <uri>file:///home/echo/workspaces/windows_scp/install/charger_description/share/charger_description/src/meshes/charger_block.stl</uri>
+              <uri>file:///workspaces/capstone/ORPHEUS/orpheus_charging_station/models/meshes/charger_block.stl</uri>
             </mesh>
           </geometry>
         </visual>
@@ -336,7 +336,7 @@
           <geometry>
             <mesh>
               <scale>0.001 0.001 0.001</scale>
-              <uri>file:///home/echo/workspaces/windows_scp/install/charger_description/share/charger_description/src/meshes/charger_back_panel.stl</uri>
+              <uri>file:///workspaces/capstone/ORPHEUS/orpheus_charging_station/models/meshes/charger_back_panel.stl</uri>
             </mesh>
           </geometry>
         </visual>
@@ -345,7 +345,7 @@
           <geometry>
             <mesh>
               <scale>0.5 0.5 1</scale>
-              <uri>file:///home/echo/workspaces/capstone/ORPHEUS/orpheus_gazebo/src/april_tag_test.dae</uri>
+              <uri>file:///workspaces/capstone/ORPHEUS/orpheus_gazebo/src/april_tag_test.dae</uri>
             </mesh>
           </geometry>
         </visual>
