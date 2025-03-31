@@ -56,7 +56,7 @@ private:
           // Update header with current system time and fixed frame "odom".
           p.header = msg->header;
           p.header.stamp = this->get_clock()->now();
-          p.header.frame_id = "odom";  // Change to your desired fixed frame if needed.
+          p.header.frame_id = "imx219_link";  // Change to your desired fixed frame if needed.
           p.pose = msg->detections[i].pose.pose.pose;
           publisher_->publish(p);
           publishTransform(p);
@@ -66,7 +66,7 @@ private:
         // Use the first detection found.
         p.header = msg->header;
         p.header.stamp = this->get_clock()->now();
-        p.header.frame_id = "odom";  // Ensure consistency in your TF tree.
+        p.header.frame_id = "imx219_link";  // Ensure consistency in your TF tree.
         p.pose = msg->detections[0].pose.pose.pose;
         publisher_->publish(p);
         publishTransform(p);
