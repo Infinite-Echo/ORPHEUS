@@ -265,6 +265,11 @@
       <static>true</static>
       <pose>2 0 0.0125 0 0 3.14</pose>
       <link name='base_link'>
+        <sensor name='sensor_contact' type='contact'>
+          <contact>
+            <collision>base_link_fixed_joint_lump__charger_block_link_collision_1</collision>
+          </contact>
+        </sensor>
         <inertial>
           <pose>-0.015607 -0.00058 0.052607 0 -0 0</pose>
           <mass>4.12491</mass>
@@ -363,37 +368,39 @@
         <pose>-0.061365 0 0 0 -0 0</pose>
       </frame>
       <frame name='charger_block_link' attached_to='Rigid 3_joint'/>
-    </model>
-
-    <model name="trigger">
-      <pose>3 0 0 0 0 0</pose>
-      <static>true</static>
-      <link name="body">
-        <visual name="v1">
-          <geometry>
-            <box><size>0.1 10 0.01</size></box>
-          </geometry>
-        </visual>
-        <collision name="c1">
-          <geometry>
-            <box><size>0.1 10 0.01</size></box>
-          </geometry>
-        </collision>
-        <sensor name='sensor_contact' type='contact'>
-          <contact>
-            <collision>c1</collision>
-          </contact>
-        </sensor>
-      </link>
       <plugin
         filename="ignition-gazebo-touchplugin-system"
         name="gz::sim::systems::TouchPlugin">
         <target>orpheus</target>
-        <namespace>trigger</namespace>
+        <namespace>charger</namespace>
         <time>0.001</time>
         <enabled>true</enabled>
       </plugin>
     </model>
+
+    <plugin filename="ignition-gazebo-triggered-publisher-system"
+            name="gz::sim::systems::TriggeredPublisher">
+      <input type="ignition.msgs.Boolean" topic="/charger/touched">
+        <match>data: true</match>
+      </input>
+      <output type="ignition.msgs.Boolean" topic="/charging">
+        data: true
+      </output>
+    </plugin>
+
+    <plugin filename="ignition-gazebo-triggered-publisher-system"
+            name="gz::sim::systems::TriggeredPublisher">
+      <input type="ignition.msgs.Boolean" topic="/enable_charger">
+        <match>data: true</match>
+      </input>
+      <service
+        name="/charger/enable"
+        reqType="ignition.msgs.Boolean"
+        repType="ignition.msgs.Empty"
+        timeout="3000"
+        reqMsg="data: true">
+      </service>
+    </plugin>
 
   </world>
 </sdf>

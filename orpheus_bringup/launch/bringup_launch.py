@@ -387,7 +387,6 @@ def generate_launch_description():
     ld.add_action(declare_use_docking_cmd)
 
     # Add the actions to launch all of the navigation nodes
-    ld.add_action(apriltag_bringup_cmd)
     ld.add_action(vesc_bringup_cmd)
     ld.add_action(joint_state_publisher_node)
     ld.add_action(front_panel_node)
