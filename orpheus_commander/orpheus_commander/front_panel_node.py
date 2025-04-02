@@ -16,19 +16,20 @@ from orpheus_commander.battery_monitor import BatteryMonitor
 from orpheus_commander.orpheus_navigator import OrpheusNavigator
 import yaml
 from orpheus_commander.station import Station
+from orpheus_commander.uart_utils import *
 import time
 from std_msgs.msg import Empty
 
-RED = 0xf800
-ORANGE = 0xfc60
-YELLOW = 0xffe0
-GREEN = 0x07e0
-BLUE = 0x001f
-CYAN = 0x079f
-PURPLE = 0xd01f
+RED = [255, 0, 0]
+ORANGE = [0, 0, 0]
+YELLOW = [0, 0, 0]
+GREEN = [0, 255, 0]
+BLUE = [0, 0, 255]
+CYAN = [0, 0, 0]
+PURPLE = [255, 0, 255]
 
 class FrontPanel(Node):
-    ROBOT_STATUS = {
+    ROBOT_STATUS_COLORS = {
         0 : GREEN, #IDLING
         1 : YELLOW, #REBOOTING
         2 : BLUE, #NAVIGATING
@@ -36,6 +37,16 @@ class FrontPanel(Node):
         4 : ORANGE, #CHARGING
         5 : RED, #ERROR
         6 : PURPLE, #MANUAL
+    }
+
+    ROBOT_STATUS_STRINGS = {
+        0 : 'IDLING',
+        1 : 'REBOOTING',
+        2 : 'NAVIGATING',
+        3 : 'RECOVERING',
+        4 : 'CHARGING',
+        5 : 'ERROR',
+        6 : 'MANUAL',
     }
 
     def __init__(self, navigator_node: OrpheusNavigator):
@@ -53,62 +64,9 @@ class FrontPanel(Node):
         self.test_sub = self.create_subscription(Empty, 'test_dock', self.test_cb, 10, callback_group=self.docking_server_cb_group)
         self.uart_timer = self.create_timer(0.5, self.read_uart)
         self.battery_monitor = BatteryMonitor(self, self.uart)
-        # self.docking_client = ActionClient(self, DockRobot, 'dock_robot', callback_group=self.docking_server_cb_group)
         self.stations = {}
+        uart_send_rgb(self.uart, 0, 0, 100, 0, 0) # Set Power LED
         self.get_logger().info('Front Panel Node Intialized')
-        self.ip_cb(None)
-        self.status_cb(None)
-        # data = b'WIFI' + bytes([3]) + b'\r'
-        # self.uart.write(data)
-        time.sleep(1)
-        data = b'WIFI' + bytes([3]) + b'\r'
-        self.uart.write(data)
-        time.sleep(2)
-        data = b'WIFI' + bytes([2]) + b'\r'
-        self.uart.write(data)
-        time.sleep(1)
-        self.get_logger().info('sending')
-        data = b'WIFI' + bytes([1]) + b'\r'
-        self.uart.write(data)
-        # data = b'STATUS' + b'TESTING' + b'\r'
-        # self.uart.write(data)
-        # data = b'IP' + bytes([5]) + bytes([174]) + b'\r'
-        # data = b'WIFI' + bytes([0]) + b'\r'
-        # # data = b'STATUS' + b'AMOGUS=GOD' + b'\r'
-        # data = b'BUZZ' + bytes([1]) + bytes([1]) + b'\r'
-        # data = b'BATT' + bytes([50]) + b'\r'
-        # self.get_logger().info(f'Sending: {data.hex()}')
-        # self.uart.write(data)
-        # data = b'IP' + bytes([1]) + bytes([174]) + b'\r'
-        # self.get_logger().info(f'Sending: {data.hex()}')
-        # self.uart.write(data)
-
-        # data = b'TIME' + bytes([0]) + b'\r'
-        # self.get_logger().info(f'Sending: {data.hex()}')
-        # self.uart.write(data)
-        # data = b'BATT' + bytes([100]) + b'\r'
-        # self.get_logger().info(f'Sending: {data.hex()}')
-        # self.uart.write(data)
-        # data = b'IP' + bytes([1]) + bytes([174]) + b'\r'
-        # self.get_logger().info(f'Sending: {data.hex()}')
-        # self.uart.write(data)
-        # data = b'RGB' + bytes([2]) + bytes([1]) + bytes([255]) + bytes([255]) + bytes([0]) + b'\r'
-        # self.get_logger().info(f'Sending: {data.hex()}')
-        # self.uart.write(data)
-        # # time.sleep(5)
-        # data = b'RGB' + bytes([1]) + bytes([1]) + bytes([0]) + bytes([255]) + bytes([255]) + b'\r'
-        # self.get_logger().info(f'Sending: {data.hex()}')
-        # self.uart.write(data)
-        # time.sleep(5)
-        # data = b'RGB' + bytes([2]) + bytes([1]) + bytes([255]) + bytes([0]) + bytes([0]) + b'\r'
-        # self.get_logger().info(f'Sending: {data.hex()}')
-        # self.uart.write(data)
-        # data = b'RGB' + bytes([1]) + bytes([1]) + bytes([0]) + bytes([255]) + bytes([0]) + b'\r'
-        # self.get_logger().info(f'Sending: {data.hex()}')
-        # self.uart.write(data)
-        # data = b'TIME' + bytes([42]) + b'\r'
-        # self.get_logger().info(f'Sending: {data.hex()}')
-        # self.uart.write(data)
 
     def test_cb(self, msg):
         self.get_logger().info(f'Trying to dock')
@@ -116,23 +74,23 @@ class FrontPanel(Node):
         self.home()
 
     def ip_cb(self, msg: UInt32):
-        data = b'IP' + bytes([1]) + bytes([174]) + b'\r'
-        self.uart.write(data)
+        uart_send_ip(self.uart, 0, 123)
 
     def status_cb(self, msg: UInt8):
-        data = b'STATUS' + b'DEMO' + b'\r'
-        self.uart.write(data)
-        # self.RGB(1, 1, self.ROBOT_STATUS[msg.data])
+        status = self.ROBOT_STATUS_STRINGS[msg.data]
+        uart_send_status(self.uart, status)
+        color = self.ROBOT_STATUS_COLORS[msg.data]
+        uart_send_rgb(self.uart, 1, 0, color[0], color[1], color[2])
 
     def buzz(self, mode: np.uint8, value: np.uint8):
-        data = f"BUZ{mode}{value}"
-        # self.uart.write(data.encode('ascii'))
+        uart_send_buzz(self.uart, mode, value)
 
     def RGB(self, LED_num: np.uint8, mode: np.uint8, red: np.uint8, green: np.uint8, blue: np.uint8):
         '''
         LED_num: uint8
-            0 - Status LED 1
-            1 - Status LED 2
+            0 - Power LED
+            1 - Status LED 1
+            2 - Status LED 2
         mode: uint8
             0 - Static LED
             1 - Blinking LED
@@ -142,9 +100,8 @@ class FrontPanel(Node):
             GREEN: 000-255
             BLUE: 000-255
         '''
-        pass
-        # self.uart.write(f"RGB{LED_num}{mode}{red}{green}{blue}")
-
+        uart_send_rgb(self.uart, LED_num, mode, red, green, blue)
+        
     def read_uart(self):
         try:
             if self.uart.in_waiting >= 1:
@@ -167,7 +124,6 @@ class FrontPanel(Node):
                 command = int(command)
             elif line.startswith('RETURN'):
                 self.buzz(0,1)
-                pass
                 #send HOME command
             elif line.startswith('READY'):
                 self.front_panel_ready_flag = True
