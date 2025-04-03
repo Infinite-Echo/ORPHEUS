@@ -127,7 +127,7 @@ def generate_launch_description():
 
     declare_nav_to_pose_bt_cmd = DeclareLaunchArgument(
         'nav_to_pose_bt',
-        default_value=os.path.join(bringup_dir, 'params', 'test.xml')
+        default_value=os.path.join(bringup_dir, 'params', 'navigate_recovery_and_replanning_if_invalid.xml')
     )
 
     declare_namespace_cmd = DeclareLaunchArgument(
