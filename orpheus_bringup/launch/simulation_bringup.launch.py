@@ -67,7 +67,7 @@ def generate_launch_description():
     declare_map_yaml_cmd = DeclareLaunchArgument(
         'map',
         default_value=os.path.join(
-            bringup_dir, 'maps', 'example_map.yaml'),
+            bringup_dir, 'maps', 'doorway_sim/doorway_sim.yaml'),
         description='Full path to map file to load')
 
     declare_use_sim_time_cmd = DeclareLaunchArgument(
@@ -149,7 +149,7 @@ def generate_launch_description():
     
     declare_nav_to_pose_bt_cmd = DeclareLaunchArgument(
         'nav_to_pose_bt',
-        default_value=os.path.join(bringup_dir, 'params', 'test.xml')
+        default_value=os.path.join(bringup_dir, 'params', 'navigate_recovery_and_replanning_if_invalid.xml')
     )
 
     declare_use_navigation_cmd = DeclareLaunchArgument(
@@ -162,7 +162,7 @@ def generate_launch_description():
 
     declare_slam_map_file_cmd = DeclareLaunchArgument(
         'slam_map_file',
-        default_value=os.path.join(bringup_dir, 'maps', 'doorway_sim', 'doorway_sim'))
+        default_value=os.path.join(bringup_dir, 'maps', 'doorway_sim', 'nope'))
     
     declare_slam_mode_cmd = DeclareLaunchArgument(
         'slam_mode',
