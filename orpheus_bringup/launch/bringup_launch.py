@@ -251,7 +251,7 @@ def generate_launch_description():
                     'frame_id': 'head_link',
                     'inverted': False, 
                     'angle_compensate': True, 
-                    'scan_mode': 'Stability'}],
+                    'scan_mode': 'Boost'}],
         output='screen')
     
     robot_localization_node = Node(
