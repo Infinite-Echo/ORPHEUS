@@ -21,7 +21,7 @@ def uart_send_ip(uart: Serial, ip_0: int, ip_1: int):
     uart_send(uart, msg)
 
 def uart_send_status(uart: Serial, status: str):
-    msg = b'STAT' + status.encode('ascii') + b'\r'
+    msg = b'STATUS' + b'testing' + b'\r'
     uart_send(uart, msg)
 
 def uart_send_time(uart: Serial, time: int):
@@ -30,4 +30,8 @@ def uart_send_time(uart: Serial, time: int):
 
 def uart_send_wifi(uart: Serial, wifi: int):
     msg = b'WIFI' + bytes([wifi]) + b'\r'
+    uart_send(uart, msg)
+
+def uart_send_error(uart: Serial, error: int):
+    msg = b'ERROR' + bytes([error]) + b'\r'
     uart_send(uart, msg)
