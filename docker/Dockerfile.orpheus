@@ -62,7 +62,11 @@ RUN --mount=type=cache,target=/var/cache/apt \
 
 RUN python3 -m pip install -U\
     python-can \
+    jetson-stats \
     pyserial
+
+COPY ros-mppi.deb /tmp/
+RUN apt install -y --allow-downgrades /tmp/ros-mppi.deb && apt-mark hold ros-humble-nav2-mppi-controller
 
 RUN echo "alias orpheus_source='cd /workspaces/orpheus/ && source install/setup.bash'" | sudo tee --append /etc/bash.bashrc
 RUN echo "alias orpheus_build='cd /workspaces/orpheus/ && colcon build --symlink-install --continue-on-error'" | sudo tee --append /etc/bash.bashrc

@@ -18,6 +18,7 @@ def generate_launch_description():
     # Get the launch directory
     bringup_dir = get_package_share_directory('orpheus_bringup')
     launch_dir = os.path.join(bringup_dir, 'launch')
+    jetson_stats_dir = get_package_share_directory('isaac_ros_jetson_stats')
     lidar_dir = get_package_share_directory('sllidar_ros2')
     vesc_dir = get_package_share_directory('ros2_vesc')
     urdf_dir = get_package_share_directory('orpheus_description')
@@ -50,6 +51,7 @@ def generate_launch_description():
     use_isaac_ros_argus = LaunchConfiguration('use_isaac_ros_argus')
     use_isaac_ros_apriltag = LaunchConfiguration('use_isaac_ros_apriltag')
     use_docking = LaunchConfiguration('use_docking')
+    use_jetson_stats = LaunchConfiguration('use_jetson_stats')
 
     # Map fully qualified names to relative ones so the node's namespace can be prepended.
     # In case of the transforms (tf), currently, there doesn't seem to be a better alternative
@@ -209,6 +211,10 @@ def generate_launch_description():
         'use_docking', default_value='True',
     )
 
+    declare_use_jetson_stats_cmd = DeclareLaunchArgument(
+        'use_jetson_stats', default_value='True',
+    )
+
     vesc_bringup_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(vesc_dir, 'launch', 'vesc_diff_drive.launch.py')),
@@ -238,6 +244,13 @@ def generate_launch_description():
         condition=IfCondition(use_isaac_ros_apriltag),
         launch_arguments={'use_sim_time': use_sim_time,
                           'params_file': params_file,
+                          'log_level': log_level,}.items())
+
+    jetson_stats_bringup_cmd = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(jetson_stats_dir, 'launch', 'jtop.launch.py')),
+        condition=IfCondition(use_jetson_stats),
+        launch_arguments={'use_sim_time': use_sim_time,
                           'log_level': log_level,}.items())
 
     lidar_node = Node(
@@ -385,6 +398,7 @@ def generate_launch_description():
     ld.add_action(declare_use_isaac_ros_argus_cmd)
     ld.add_action(declare_use_isaac_ros_apriltag_cmd)
     ld.add_action(declare_use_docking_cmd)
+    ld.add_action(declare_use_jetson_stats_cmd)
 
     # Add the actions to launch all of the navigation nodes
     ld.add_action(vesc_bringup_cmd)
@@ -396,5 +410,6 @@ def generate_launch_description():
     ld.add_action(bringup_cmd_group)
     ld.add_action(apriltag_bringup_cmd)
     ld.add_action(isaac_ros_bringup_cmd)
+    ld.add_action(jetson_stats_bringup_cmd)
 
     return ld

@@ -20,13 +20,13 @@ from orpheus_commander.uart_utils import *
 import time
 from std_msgs.msg import Empty
 
-RED = [255, 0, 0]
+RED = [100, 0, 0]
 ORANGE = [0, 0, 0]
 YELLOW = [0, 0, 0]
-GREEN = [0, 255, 0]
-BLUE = [0, 0, 255]
-CYAN = [0, 0, 0]
-PURPLE = [255, 0, 255]
+GREEN = [0, 100, 0]
+BLUE = [0, 0, 100]
+CYAN = [0, 0xFF, 0xFD]
+PURPLE = [100, 0, 100]
 
 class FrontPanel(Node):
     ROBOT_STATUS_COLORS = {
@@ -127,6 +127,8 @@ class FrontPanel(Node):
                 #send HOME command
             elif line.startswith('READY'):
                 self.front_panel_ready_flag = True
+            elif line.startswith('CLEAR'):
+                self.error_flag = False
             else:
                 self.get_logger().warn(f'Received Unknown Serial Message From Front Panel: "{line}"')
         self.get_logger().debug(f'command: {command}')
