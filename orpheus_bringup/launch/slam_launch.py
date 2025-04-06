@@ -34,14 +34,15 @@ def generate_launch_description():
     autostart = LaunchConfiguration('autostart')
     use_respawn = LaunchConfiguration('use_respawn')
     log_level = LaunchConfiguration('log_level')
+    slam_map_file = LaunchConfiguration('slam_map_file')
+    slam_mode = LaunchConfiguration('slam_mode')
 
     # Variables
     lifecycle_nodes = ['map_saver']
 
     # Getting directories and launch-files
     bringup_dir = get_package_share_directory('orpheus_bringup')
-    slam_toolbox_dir = get_package_share_directory('slam_toolbox')
-    slam_launch_file = os.path.join(slam_toolbox_dir, 'launch', 'online_async_launch.py')
+    slam_launch_file = os.path.join(bringup_dir, 'launch', 'slam_toolbox_launch.py')
 
     # Create our own temporary YAML files that include substitutions
     param_substitutions = {
@@ -82,6 +83,16 @@ def generate_launch_description():
     declare_log_level_cmd = DeclareLaunchArgument(
         'log_level', default_value='info',
         description='log level')
+    
+    declare_slam_map_file_cmd = DeclareLaunchArgument(
+        'slam_map_file',
+        default_value=''
+    )
+
+    declare_slam_mode_cmd = DeclareLaunchArgument(
+        'slam_mode',
+        default_value='localization'
+    )
 
     # Nodes launching commands
 
@@ -118,7 +129,10 @@ def generate_launch_description():
     start_slam_toolbox_cmd_with_params = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(slam_launch_file),
         launch_arguments={'use_sim_time': use_sim_time,
-                          'slam_params_file': params_file}.items(),
+                          'slam_params_file': params_file,
+                          'map_file_name': slam_map_file,
+                          'mode': slam_mode,
+                          }.items(),
         condition=IfCondition(has_slam_toolbox_params))
 
     ld = LaunchDescription()
@@ -130,6 +144,8 @@ def generate_launch_description():
     ld.add_action(declare_autostart_cmd)
     ld.add_action(declare_use_respawn_cmd)
     ld.add_action(declare_log_level_cmd)
+    ld.add_action(declare_slam_map_file_cmd)
+    ld.add_action(declare_slam_mode_cmd)
 
     # Running Map Saver Server
     ld.add_action(start_map_saver_server_cmd)

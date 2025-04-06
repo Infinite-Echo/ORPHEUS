@@ -1,0 +1,406 @@
+<?xml version="1.0" ?>
+<sdf version="1.8">
+  <world name="doorway">
+    <physics name="1ms" type="ignored">
+      <max_step_size>0.001</max_step_size>
+      <real_time_factor>1</real_time_factor>
+    </physics>
+    <plugin filename="libignition-gazebo-physics-system.so" name="ignition::gazebo::systems::Physics">
+    </plugin>
+    <plugin filename="libignition-gazebo-user-commands-system.so" name="ignition::gazebo::systems::UserCommands">
+    </plugin>
+    <plugin filename="libignition-gazebo-scene-broadcaster-system.so" name="ignition::gazebo::systems::SceneBroadcaster">
+    </plugin>
+    <plugin filename="libignition-gazebo-sensors-system.so" name="ignition::gazebo::systems::Sensors">
+      <render_engine>ogre2</render_engine>
+    </plugin>
+    <plugin
+      filename="ignition-gazebo-contact-system"
+      name="ignition::gazebo::systems::Contact">
+    </plugin>
+
+    <!--light-->
+    <light type="directional" name="sun">
+      <cast_shadows>true</cast_shadows>
+      <pose>0 0 10 0 0 0</pose>
+      <diffuse>0.8 0.8 0.8 1</diffuse>
+      <specular>0.2 0.2 0.2 1</specular>
+      <attenuation>
+        <range>1000</range>
+        <constant>0.9</constant>
+        <linear>0.01</linear>
+        <quadratic>0.001</quadratic>
+      </attenuation>
+      <direction>-0.5 0.1 -0.9</direction>
+    </light>
+
+    <model name='ground_plane'>
+      <static>1</static>
+      <link name='link'>
+        <collision name='collision'>
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          <surface>
+            <friction>
+              <ode>
+                <mu>100</mu>
+                <mu2>50</mu2>
+              </ode>
+            </friction>
+            <bounce/>
+            <contact/>
+          </surface>
+        </collision>
+        <visual name='visual'>
+          <geometry>
+            <plane>
+              <normal>0 0 1</normal>
+              <size>100 100</size>
+            </plane>
+          </geometry>
+          <material>
+            <ambient>0.8 0.8 0.8 1</ambient>
+            <diffuse>0.8 0.8 0.8 1</diffuse>
+            <specular>0.8 0.8 0.8 1</specular>
+          </material>
+        </visual>
+      </link>
+      <pose>0 0 0 0 -0 0</pose>
+    </model>
+
+    <model name="wall_0">
+      <static>true</static>
+      <link name="wall_0_link">
+        <pose>0.0 -5.0 1.0 0 0 0.0</pose>
+        <collision name="wall_0_collision">
+          <geometry>
+            <box>
+              <size>10.0 0.1 2.0</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_0_visual">
+          <geometry>
+            <box>
+              <size>10.0 0.1 2.0</size>
+            </box>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_1">
+      <static>true</static>
+      <link name="wall_1_link">
+        <pose>5.0 0.0 1.0 0 0 1.5707963267948966</pose>
+        <collision name="wall_1_collision">
+          <geometry>
+            <box>
+              <size>10.0 0.1 2.0</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_1_visual">
+          <geometry>
+            <box>
+              <size>10.0 0.1 2.0</size>
+            </box>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_2">
+      <static>true</static>
+      <link name="wall_2_link">
+        <pose>0.0 5.0 1.0 0 0 3.141592653589793</pose>
+        <collision name="wall_2_collision">
+          <geometry>
+            <box>
+              <size>10.0 0.1 2.0</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_2_visual">
+          <geometry>
+            <box>
+              <size>10.0 0.1 2.0</size>
+            </box>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_3">
+      <static>true</static>
+      <link name="wall_3_link">
+        <pose>-5.0 0.0 1.0 0 0 -1.5707963267948966</pose>
+        <collision name="wall_3_collision">
+          <geometry>
+            <box>
+              <size>10.0 0.1 2.0</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_3_visual">
+          <geometry>
+            <box>
+              <size>10.0 0.1 2.0</size>
+            </box>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_4">
+      <static>true</static>
+      <link name="wall_4_link">
+        <pose>-2.5 3.75 1.0 0 0 -1.5707963267948966</pose>
+        <collision name="wall_4_collision">
+          <geometry>
+            <box>
+              <size>2.5 0.1 2.0</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_4_visual">
+          <geometry>
+            <box>
+              <size>2.5 0.1 2.0</size>
+            </box>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_5">
+      <static>true</static>
+      <link name="wall_5_link">
+        <pose>-4.1564 2.5 1.0 0 0 0.0</pose>
+        <collision name="wall_5_collision">
+          <geometry>
+            <box>
+              <size>1.6871999999999998 0.1 2.0</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_5_visual">
+          <geometry>
+            <box>
+              <size>1.6871999999999998 0.1 2.0</size>
+            </box>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_6">
+      <static>true</static>
+      <link name="wall_6_link">
+        <pose>-2.0 2.5 1.0 0 0 0.0</pose>
+        <collision name="wall_6_collision">
+          <geometry>
+            <box>
+              <size>1.0 0.1 2.0</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_6_visual">
+          <geometry>
+            <box>
+              <size>1.0 0.1 2.0</size>
+            </box>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_7">
+      <static>true</static>
+      <link name="wall_7_link">
+        <pose>0.15639999999999998 2.5 1.0 0 0 0.0</pose>
+        <collision name="wall_7_collision">
+          <geometry>
+            <box>
+              <size>1.6872 0.1 2.0</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_7_visual">
+          <geometry>
+            <box>
+              <size>1.6872 0.1 2.0</size>
+            </box>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+
+    <model name="wall_8">
+      <static>true</static>
+      <link name="wall_8_link">
+        <pose>1.0 3.75 1.0 0 0 1.5707963267948966</pose>
+        <collision name="wall_8_collision">
+          <geometry>
+            <box>
+              <size>2.5 0.1 2.0</size>
+            </box>
+          </geometry>
+        </collision>
+        <visual name="wall_8_visual">
+          <geometry>
+            <box>
+              <size>2.5 0.1 2.0</size>
+            </box>
+          </geometry>
+        </visual>
+      </link>
+    </model>
+
+    <model name='charger'>
+      <static>true</static>
+      <pose>2 0 0.0125 0 0 3.14</pose>
+      <link name='base_link'>
+        <sensor name='sensor_contact' type='contact'>
+          <contact>
+            <collision>base_link_fixed_joint_lump__charger_block_link_collision_1</collision>
+          </contact>
+        </sensor>
+        <inertial>
+          <pose>-0.015607 -0.00058 0.052607 0 -0 0</pose>
+          <mass>4.12491</mass>
+          <inertia>
+            <ixx>0.0668063</ixx>
+            <ixy>-0.000161521</ixy>
+            <ixz>0.0161595</ixz>
+            <iyy>0.0583935</iyy>
+            <iyz>-3.58907e-05</iyz>
+            <izz>0.0578685</izz>
+          </inertia>
+        </inertial>
+        <collision name='base_link_collision'>
+          <pose>0 0 0 0 -0 0</pose>
+          <geometry>
+            <mesh>
+              <scale>0.001 0.001 0.001</scale>
+              <uri>file:///workspaces/capstone/ORPHEUS/orpheus_charging_station/models/meshes/base_collision.stl</uri>
+            </mesh>
+          </geometry>
+        </collision>
+        <collision name='base_link_fixed_joint_lump__charger_block_link_collision_1'>
+          <pose>-0.061365 0 0 0 -0 0</pose>
+          <geometry>
+            <mesh>
+              <scale>0.001 0.001 0.001</scale>
+              <uri>file:///workspaces/capstone/ORPHEUS/orpheus_charging_station/models/meshes/charger_block_collision.stl</uri>
+            </mesh>
+          </geometry>
+        </collision>
+        <collision name='base_link_fixed_joint_lump__charger_back_panel_link_collision_2'>
+          <pose>0.003635 -0.1425 -0.0125 0 -0 1.5708</pose>
+          <geometry>
+            <mesh>
+              <scale>0.001 0.001 0.001</scale>
+              <uri>file:///workspaces/capstone/ORPHEUS/orpheus_charging_station/models/meshes/charger_back_panel_collision.stl</uri>
+            </mesh>
+          </geometry>
+        </collision>
+        <collision name='base_link_fixed_joint_lump__charger_tag_link_collision_3'>
+          <pose>-0.126365 -0.001 0.3 -1.5708 0 0</pose>
+          <geometry>
+            <mesh>
+              <scale>0.001 0.001 0.001</scale>
+              <uri>file:///workspaces/capstone/ORPHEUS/orpheus_charging_station/models/meshes/charger_tag_collision.stl</uri>
+            </mesh>
+          </geometry>
+        </collision>
+        <visual name='base_link_visual'>
+          <pose>0 0 0 0 -0 0</pose>
+          <geometry>
+            <mesh>
+              <scale>0.001 0.001 0.001</scale>
+              <uri>file:///workspaces/capstone/ORPHEUS/orpheus_charging_station/models/meshes/base.stl</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name='base_link_fixed_joint_lump__charger_block_link_visual_1'>
+          <pose>-0.061365 0 0 0 -0 0</pose>
+          <geometry>
+            <mesh>
+              <scale>0.001 0.001 0.001</scale>
+              <uri>file:///workspaces/capstone/ORPHEUS/orpheus_charging_station/models/meshes/charger_block.stl</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name='base_link_fixed_joint_lump__charger_back_panel_link_visual_2'>
+          <pose>0.003635 -0.1425 -0.0125 0 -0 1.5708</pose>
+          <geometry>
+            <mesh>
+              <scale>0.001 0.001 0.001</scale>
+              <uri>file:///workspaces/capstone/ORPHEUS/orpheus_charging_station/models/meshes/charger_back_panel.stl</uri>
+            </mesh>
+          </geometry>
+        </visual>
+        <visual name='base_link_fixed_joint_lump__charger_tag_link_visual_3'>
+          <pose>-0.125365 -0.001 0.3 -1.5708 0 -1.5708</pose>
+          <geometry>
+            <mesh>
+              <scale>0.5 0.5 1</scale>
+              <uri>file:///workspaces/capstone/ORPHEUS/orpheus_gazebo/src/april_tag_test.dae</uri>
+            </mesh>
+          </geometry>
+        </visual>
+      </link>
+      <plugin name='ignition::gazebo::systems::JointStatePublisher' filename='ignition-gazebo-joint-state-publisher-system'/>
+      <frame name='Rigid 5_joint' attached_to='charger_back_panel_link'>
+        <pose>0.1415 0.13 0.3125 -1.5708 -0 -1.5708</pose>
+      </frame>
+      <frame name='charger_tag_link' attached_to='Rigid 5_joint'/>
+      <frame name='Rigid 4_joint' attached_to='charger_block_link'>
+        <pose>0.065 -0.1425 -0.0125 0 -0 1.5708</pose>
+      </frame>
+      <frame name='charger_back_panel_link' attached_to='Rigid 4_joint'/>
+      <frame name='Rigid 3_joint' attached_to='base_link'>
+        <pose>-0.061365 0 0 0 -0 0</pose>
+      </frame>
+      <frame name='charger_block_link' attached_to='Rigid 3_joint'/>
+      <plugin
+        filename="ignition-gazebo-touchplugin-system"
+        name="gz::sim::systems::TouchPlugin">
+        <target>orpheus</target>
+        <namespace>charger</namespace>
+        <time>0.001</time>
+        <enabled>true</enabled>
+      </plugin>
+    </model>
+
+    <plugin filename="ignition-gazebo-triggered-publisher-system"
+            name="gz::sim::systems::TriggeredPublisher">
+      <input type="ignition.msgs.Boolean" topic="/charger/touched">
+        <match>data: true</match>
+      </input>
+      <output type="ignition.msgs.Boolean" topic="/charging">
+        data: true
+      </output>
+    </plugin>
+
+    <plugin filename="ignition-gazebo-triggered-publisher-system"
+            name="gz::sim::systems::TriggeredPublisher">
+      <input type="ignition.msgs.Boolean" topic="/enable_charger">
+        <match>data: true</match>
+      </input>
+      <service
+        name="/charger/enable"
+        reqType="ignition.msgs.Boolean"
+        repType="ignition.msgs.Empty"
+        timeout="3000"
+        reqMsg="data: true">
+      </service>
+    </plugin>
+
+  </world>
+</sdf>

@@ -43,6 +43,15 @@ def generate_launch_description():
             'Y': LaunchConfiguration('yaw', default='0.00')}
     robot_name = LaunchConfiguration('robot_name')
     robot_urdf = LaunchConfiguration('robot_urdf')
+    pub_odom_tf = LaunchConfiguration('pub_odom_tf')
+    nav_to_pose_bt = LaunchConfiguration('nav_to_pose_bt')
+    slam_map_file = LaunchConfiguration('slam_map_file')
+    slam_mode = LaunchConfiguration('slam_mode')
+    use_navigation = LaunchConfiguration('use_navigation')
+    station_database_file = LaunchConfiguration('station_database_file')
+    use_docking = LaunchConfiguration('use_docking')
+    use_isaac_ros_argus = LaunchConfiguration('use_isaac_ros_argus')
+    use_isaac_ros_apriltag = LaunchConfiguration('use_isaac_ros_apriltag')
 
     remappings = [('/tf', 'tf'),
                   ('/tf_static', 'tf_static')]
@@ -58,7 +67,7 @@ def generate_launch_description():
     declare_map_yaml_cmd = DeclareLaunchArgument(
         'map',
         default_value=os.path.join(
-            bringup_dir, 'maps', 'example_map.yaml'),
+            bringup_dir, 'maps', 'doorway_sim/doorway_sim.yaml'),
         description='Full path to map file to load')
 
     declare_use_sim_time_cmd = DeclareLaunchArgument(
@@ -76,7 +85,7 @@ def generate_launch_description():
         description='Automatically startup the nav2 stack')
 
     declare_use_composition_cmd = DeclareLaunchArgument(
-        'use_composition', default_value='False',
+        'use_composition', default_value='True',
         description='Whether to use composed bringup')
 
     declare_use_respawn_cmd = DeclareLaunchArgument(
@@ -101,7 +110,7 @@ def generate_launch_description():
 
     declare_use_rviz_cmd = DeclareLaunchArgument(
         'use_rviz',
-        default_value='True',
+        default_value='False',
         description='Whether to start RVIZ')
 
     declare_simulator_cmd = DeclareLaunchArgument(
@@ -112,13 +121,18 @@ def generate_launch_description():
     # this should override all other world configurations
     declare_world_cmd = DeclareLaunchArgument(
         'world',
-        default_value='base_world.sdf',
+        default_value='doorway.sdf',
         description='Full path to world model file to load')
 
     declare_robot_name_cmd = DeclareLaunchArgument(
         'robot_name',
         default_value='orpheus',
         description='name of the robot')
+    
+    declare_pub_odom_tf_cmd = DeclareLaunchArgument(
+        'pub_odom_tf',
+        default_value='False',
+        description='Whether to publish the transform frame for odometry')
 
     declare_robot_urdf_cmd = DeclareLaunchArgument(
         'robot_urdf',
@@ -132,6 +146,40 @@ def generate_launch_description():
     declare_use_vesc_cmd = DeclareLaunchArgument(
         'use_vesc', default_value='False',
         description='Whether to launch the vesc nodes')
+    
+    declare_nav_to_pose_bt_cmd = DeclareLaunchArgument(
+        'nav_to_pose_bt',
+        default_value=os.path.join(bringup_dir, 'params', 'navigate_recovery_and_replanning_if_invalid.xml')
+    )
+
+    declare_use_navigation_cmd = DeclareLaunchArgument(
+        'use_navigation', default_value='True'
+    )
+    
+    declare_station_database_file_cmd = DeclareLaunchArgument(
+        'station_database_file', default_value=os.path.join(bringup_dir, 'data', 'location_db.yaml')
+    )
+
+    declare_slam_map_file_cmd = DeclareLaunchArgument(
+        'slam_map_file',
+        default_value=os.path.join(bringup_dir, 'maps', 'doorway_sim', 'nope'))
+    
+    declare_slam_mode_cmd = DeclareLaunchArgument(
+        'slam_mode',
+        default_value='mapping'
+    )
+
+    declare_use_docking_cmd = DeclareLaunchArgument(
+        'use_docking', default_value='True',
+    )
+
+    declare_use_isaac_ros_argus_cmd = DeclareLaunchArgument(
+        'use_isaac_ros_argus', default_value='False',
+    )
+
+    declare_use_isaac_ros_apriltag_cmd = DeclareLaunchArgument(
+        'use_isaac_ros_apriltag', default_value='True',
+    )
 
     #possibly replace with ExecuteProcess later
     gz_sim = IncludeLaunchDescription(
@@ -171,38 +219,6 @@ def generate_launch_description():
         output="screen",
     )
 
-    # bridge = Node(
-    #     package="ros_gz_bridge",
-    #     executable="parameter_bridge",
-    #     arguments=[
-    #         # Clock (IGN -> ROS2)
-    #         "/clock@rosgraph_msgs/msg/Clock@gz.msgs.Clock",
-    #         # Joint states (IGN -> ROS2)
-    #         "/joint_states@sensor_msgs/msg/JointState@gz.msgs.Model",
-    #         # CMD VEL (ROS2 -> IGN)
-    #         "/cmd_vel@geometry_msgs/msg/Twist]gz.msgs.Twist",
-    #         # ODOM (IGN -> ROS2)
-    #         "/odom@nav_msgs/msg/Odometry@gz.msgs.Odometry",
-    #         # LIDAR (IGN -> ROS2)
-    #         "/scan@sensor_msgs/msg/LaserScan@gz.msgs.LaserScan",
-    #         # # LIDAR POINTCLOUD (IGN -> ROS2)
-    #         "/scan/points@sensor_msgs/msg/PointCloud2@gz.msgs.PointCloudPacked",
-    #         # TF (IGN -> ROS2)
-    #         "/tf@tf2_msgs/msg/TFMessage@gz.msgs.Pose_V",
-    #         # IMU LEFT (IGN -> ROS2)
-    #         "/imu_left@sensor_msgs/msg/Imu@gz.msgs.IMU",
-    #         # IMU RIGHT (IGN -> ROS2)
-    #         "/imu_right@sensor_msgs/msg/Imu@gz.msgs.IMU"
-    #     ],
-    #     remappings=[
-    #         ("/world/depot_world/model/orpheus/joint_state", "joint_states"),
-    #         ("/model/orpheus/cmd_vel", "cmd_vel"),
-    #         ("/model/orpheus/odometry", "odom"),
-    #         ("/model/orpheus/tf", "tf"),
-    #     ],
-    #     output="screen",
-    # )
-
     bridge = Node(
         package='ros_gz_bridge',
         executable='parameter_bridge',
@@ -220,14 +236,6 @@ def generate_launch_description():
         parameters=[{'use_sim_time': use_sim_time,
                      'robot_description': robot_description}],
         output=['screen']
-    )
-
-    robot_localization_node = Node(
-         package='robot_localization',
-         executable='ekf_node',
-         name='ekf_filter_node',
-         output='screen',
-         parameters=[os.path.join(bringup_dir, 'params/ekf.yaml')]
     )
 
     rviz_cmd = IncludeLaunchDescription(
@@ -248,6 +256,15 @@ def generate_launch_description():
                           'use_composition': use_composition,
                           'use_lidar': use_lidar,
                           'use_vesc': use_vesc,
+                          'pub_odom_tf': pub_odom_tf,
+                          'nav_to_pose_bt': nav_to_pose_bt,
+                          'slam_map_file': slam_map_file,
+                          'slam_mode': slam_mode,
+                          'use_navigation': use_navigation,
+                          'station_database_file': station_database_file,
+                          'use_docking': use_docking,
+                          'use_isaac_ros_argus': use_isaac_ros_argus,
+                          'use_isaac_ros_apriltag': use_isaac_ros_apriltag,
                           'use_respawn': use_respawn}.items())
 
     # Create the launch description and populate
@@ -260,8 +277,10 @@ def generate_launch_description():
     ld.add_action(declare_params_file_cmd)
     ld.add_action(declare_autostart_cmd)
     ld.add_action(declare_use_composition_cmd)
+    ld.add_action(declare_use_docking_cmd)
 
     ld.add_action(declare_rviz_config_file_cmd)
+    ld.add_action(declare_pub_odom_tf_cmd)
     ld.add_action(declare_use_simulator_cmd)
     ld.add_action(declare_use_robot_state_pub_cmd)
     ld.add_action(declare_use_rviz_cmd)
@@ -272,6 +291,13 @@ def generate_launch_description():
     ld.add_action(declare_use_respawn_cmd)
     ld.add_action(declare_use_lidar_cmd)
     ld.add_action(declare_use_vesc_cmd)
+    ld.add_action(declare_nav_to_pose_bt_cmd)
+    ld.add_action(declare_use_navigation_cmd)
+    ld.add_action(declare_station_database_file_cmd)
+    ld.add_action(declare_slam_map_file_cmd)
+    ld.add_action(declare_slam_mode_cmd)
+    ld.add_action(declare_use_isaac_ros_argus_cmd)
+    ld.add_action(declare_use_isaac_ros_apriltag_cmd)
 
     # Add any conditioned actions
     ld.add_action(gz_sim)

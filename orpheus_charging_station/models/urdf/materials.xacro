@@ -1,0 +1,19 @@
+<?xml version="1.0" ?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro" name="charger">
+  <material name="Steel">
+    <color rgba="1.0 1.0 1.0 1.0"/>
+  </material>
+  <material name="ABS_Plastic">
+    <color rgba="0.9647058823529412 0.9647058823529412 0.9529411764705882 1.0"/>
+  </material>
+  <material name="Steel,_Paint_Finish,_Dark_Gray">
+    <color rgba="0.34901960784313724 0.34901960784313724 0.34901960784313724 1.0"/>
+  </material>
+  <material name="Plastic,_Opaque_Black">
+    <color rgba="0.09803921568627451 0.09803921568627451 0.09803921568627451 1.0"/>
+  </material>
+  <material name="Acrylic">
+    <color rgba="0.027450980392156862 0.027450980392156862 0.027450980392156862 1.0"/>
+  </material>
+  <xacro:property name="existing_contact_coefficients" value="[]"/>
+</robot>
