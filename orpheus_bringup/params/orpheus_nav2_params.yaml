@@ -493,16 +493,16 @@ docking_server:
       plugin: 'opennav_docking::SimpleChargingDock'
       docking_threshold: 0.05
       staging_x_offset: -0.7
-      use_external_detection_pose: false
+      use_external_detection_pose: true
       use_battery_status: true
       use_stall_detection: false
 
       external_detection_timeout: 5.0
-      # external_detection_translation_x: 0.0
-      # external_detection_translation_y: 0.0
-      # external_detection_rotation_roll: 0.0
-      # external_detection_rotation_pitch: 3.14
-      # external_detection_rotation_yaw: 0.0
+      external_detection_translation_x: 0.0
+      external_detection_translation_y: 0.05
+      external_detection_rotation_roll: 0.0
+      external_detection_rotation_pitch: -1.57
+      external_detection_rotation_yaw: 0.0
 
     # Dock instances
     docks: ['home_dock']
@@ -514,8 +514,8 @@ docking_server:
     controller:
       k_phi: 3.0
       k_delta: 2.0
-      v_linear_min: 0.15
-      v_linear_max: 0.15
+      v_linear_min: 0.05
+      v_linear_max: 0.25
 
 ekf_filter_node:
   ros__parameters:
