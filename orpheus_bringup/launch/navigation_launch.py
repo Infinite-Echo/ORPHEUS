@@ -144,30 +144,9 @@ def generate_launch_description():
                 output='screen',
                 respawn=use_respawn,
                 respawn_delay=2.0,
-                parameters=[controller_configured_params],
-                arguments=['--ros-args', '--log-level', log_level],
-                remappings=remappings,
-                condition=IfCondition(
-                    PythonExpression([
-                        has_controller_params,
-                        ' and ',
-                        use_controller_params_file
-                    ]))),
-            Node(
-                package='nav2_controller',
-                executable='controller_server',
-                output='screen',
-                respawn=use_respawn,
-                respawn_delay=2.0,
                 parameters=[configured_params],
                 arguments=['--ros-args', '--log-level', log_level],
-                remappings=remappings,
-                condition=UnlessCondition(
-                    PythonExpression([
-                        has_controller_params,
-                        ' and ',
-                        use_controller_params_file
-                    ]))),
+                remappings=remappings,),
             Node(
                 package='nav2_planner',
                 executable='planner_server',
@@ -228,26 +207,8 @@ def generate_launch_description():
                 package='nav2_controller',
                 plugin='nav2_controller::ControllerServer',
                 name='controller_server',
-                parameters=[controller_configured_params],
-                remappings=remappings,
-                condition=IfCondition(
-                    PythonExpression([
-                        has_controller_params,
-                        ' and ',
-                        use_controller_params_file
-                    ]))),
-            ComposableNode(
-                package='nav2_controller',
-                plugin='nav2_controller::ControllerServer',
-                name='controller_server',
                 parameters=[configured_params],
-                remappings=remappings,
-                condition=UnlessCondition(
-                    PythonExpression([
-                        has_controller_params,
-                        ' and ',
-                        use_controller_params_file
-                    ]))),
+                remappings=remappings,),
             ComposableNode(
                 package='nav2_planner',
                 plugin='nav2_planner::PlannerServer',
