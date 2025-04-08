@@ -53,8 +53,6 @@ def generate_launch_description():
     use_isaac_ros_localization = LaunchConfiguration('use_isaac_ros_localization')
     use_docking = LaunchConfiguration('use_docking')
     use_jetson_stats = LaunchConfiguration('use_jetson_stats')
-    controller_params_file = LaunchConfiguration('controller_params_file')
-    use_controller_params_file = LaunchConfiguration('controller_params_file')
 
     # Map fully qualified names to relative ones so the node's namespace can be prepended.
     # In case of the transforms (tf), currently, there doesn't seem to be a better alternative
@@ -157,7 +155,7 @@ def generate_launch_description():
     
     declare_pub_odom_tf_cmd = DeclareLaunchArgument(
         'pub_odom_tf',
-        default_value='True',
+        default_value='False',
         description='Whether to publish the transform frame for odometry')
 
     declare_use_sim_time_cmd = DeclareLaunchArgument(

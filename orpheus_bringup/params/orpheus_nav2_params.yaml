@@ -128,6 +128,7 @@ bt_navigator_rclcpp_node:
 controller_server:
   ros__parameters:
     use_sim_time: True
+    use_realtime_priority: True
     controller_frequency: 20.0
     min_x_velocity_threshold: 0.001
     min_y_velocity_threshold: 0.5
@@ -471,7 +472,7 @@ ekf_filter_node:
 # frequency specified here, regardless of whether it receives more measurements. Defaults to 30 if unspecified.
     frequency: 20.0
     transform_time_offset: 0.5
-    
+    permit_corrected_publication: true
 # ekf_localization_node and ukf_localization_node both use a 3D omnidirectional motion model. If this parameter is
 # set to true, no 3D information will be used in your state estimate. Use this if you are operating in a planar
 # environment and want to ignore the effect of small variations in the ground plane that might otherwise be detected
