@@ -5,6 +5,7 @@ import numpy as np
 from sensor_msgs.msg import BatteryState
 from serial import Serial
 import struct
+from orpheus_commander.uart_utils import *
 
 class BatteryMonitor():
     INA260_ADDRESS          = 0x41
@@ -21,6 +22,7 @@ class BatteryMonitor():
 
     def __init__(self, node: Node, uart: Serial):
         self.node = node
+        self.uart = uart
         self.i2c = SMBus(7)
         self.last_percentage_sent = 0.0
         self.batt_pub = self.node.create_publisher(BatteryState, '/battery_state', 10)
@@ -38,7 +40,7 @@ class BatteryMonitor():
         self.batt_pub.publish(self.battery_msg)
         if abs(self.battery_msg.percentage - self.last_percentage_sent) >= 0.01:
             self.last_percentage_sent = round(self.battery_msg.percentage, 2)
-            self.node.uart.write(f'BATT{self.last_percentage_sent*100}\r'.encode('ascii'))
+            uart_send_batt(self.uart, self.last_percentage_sent)
 
     def get_battery_status(self):
         if self.battery_msg.percentage >= 1.0 and self.battery_msg.voltage >= 13.6:
@@ -55,9 +57,9 @@ class BatteryMonitor():
     def calculate_battery_percentage(self):
         self.node.get_logger().debug(f'charge: {self.battery_msg.charge}')
         self.node.get_logger().debug(f'Percentage: {self.battery_msg.percentage}')
-        charge = self.battery_msg.charge + ((self.battery_msg.current/20.0) * (1/3600))
+        charge = self.battery_msg.charge + ((self.battery_msg.current/50.0) * (1/3600))
         self.battery_msg.charge = charge
-        self.battery_msg.percentage = self.battery_msg.charge / 20.0
+        self.battery_msg.percentage = self.battery_msg.charge / 50.0
         if self.battery_msg.percentage > 1.0:
             self.battery_msg.percentage = 1.0
 
@@ -73,10 +75,10 @@ class BatteryMonitor():
         self.battery_msg.power_supply_technology = BatteryState.POWER_SUPPLY_TECHNOLOGY_LIFE
         self.battery_msg.power_supply_health = BatteryState.POWER_SUPPLY_HEALTH_UNKNOWN
         self.battery_msg.power_supply_status = BatteryState.POWER_SUPPLY_STATUS_UNKNOWN
-        self.battery_msg.capacity = 20.0
-        self.battery_msg.design_capacity = 20.0
+        self.battery_msg.capacity = 50.0
+        self.battery_msg.design_capacity = 50.0
         self.battery_msg.percentage = self.estimate_SoC_from_voltage(self.get_bus_voltage())
-        self.battery_msg.charge = 20.0 * self.battery_msg.percentage
+        self.battery_msg.charge = 50.0 * self.battery_msg.percentage
         self.battery_msg.header.frame_id = 'base_link'
         self.battery_msg.header.stamp = self.node.get_clock().now().to_msg()
 

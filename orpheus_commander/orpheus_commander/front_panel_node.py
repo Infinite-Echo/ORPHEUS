@@ -16,17 +16,20 @@ from orpheus_commander.battery_monitor import BatteryMonitor
 from orpheus_commander.orpheus_navigator import OrpheusNavigator
 import yaml
 from orpheus_commander.station import Station
+from orpheus_commander.uart_utils import *
+import time
+from std_msgs.msg import Empty
 
-RED = 0xf800
-ORANGE = 0xfc60
-YELLOW = 0xffe0
-GREEN = 0x07e0
-BLUE = 0x001f
-CYAN = 0x079f
-PURPLE = 0xd01f
+RED = [100, 0, 0]
+ORANGE = [0, 0, 0]
+YELLOW = [0, 0, 0]
+GREEN = [0, 100, 0]
+BLUE = [0, 0, 100]
+CYAN = [0, 0xFF, 0xFD]
+PURPLE = [100, 0, 100]
 
 class FrontPanel(Node):
-    ROBOT_STATUS = {
+    ROBOT_STATUS_COLORS = {
         0 : GREEN, #IDLING
         1 : YELLOW, #REBOOTING
         2 : BLUE, #NAVIGATING
@@ -34,6 +37,16 @@ class FrontPanel(Node):
         4 : ORANGE, #CHARGING
         5 : RED, #ERROR
         6 : PURPLE, #MANUAL
+    }
+
+    ROBOT_STATUS_STRINGS = {
+        0 : 'IDLING',
+        1 : 'REBOOTING',
+        2 : 'NAVIGATING',
+        3 : 'RECOVERING',
+        4 : 'CHARGING',
+        5 : 'ERROR',
+        6 : 'MANUAL',
     }
 
     def __init__(self, navigator_node: OrpheusNavigator):
@@ -45,31 +58,39 @@ class FrontPanel(Node):
         self.front_panel_ready_flag = True
         self.command_pub = self.create_publisher(String, '/commands', 10)
         self.uart = serial.Serial(port="/dev/ttyTHS1", baudrate=115200, parity=serial.PARITY_NONE, timeout=0.5)
-        self.docking_server_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
+        self.docking_server_cb_group = rclpy.callback_groups.ReentrantCallbackGroup()
         self.status_sub = self.create_subscription(UInt8, '/status', self.status_cb, 10)
         self.ip_sub = self.create_subscription(UInt32, '/ip', self.ip_cb, 10)
+        self.test_sub = self.create_subscription(Empty, 'test_dock', self.test_cb, 10, callback_group=self.docking_server_cb_group)
         self.uart_timer = self.create_timer(0.5, self.read_uart)
         self.battery_monitor = BatteryMonitor(self, self.uart)
-        self.docking_client = ActionClient(self, DockRobot, 'dock_robot', callback_group=self.docking_server_cb_group)
         self.stations = {}
+        uart_send_rgb(self.uart, 0, 0, 100, 0, 0) # Set Power LED
         self.get_logger().info('Front Panel Node Intialized')
 
+    def test_cb(self, msg):
+        self.get_logger().info(f'Trying to dock')
+        self.navigator.cancelTask()
+        self.home()
+
     def ip_cb(self, msg: UInt32):
-        self.uart.write(f"IP{msg.data}")
+        uart_send_ip(self.uart, 0, 123)
 
     def status_cb(self, msg: UInt8):
-        self.uart.write(f"STATUS{msg.data}")
-        self.RGB(1, 1, self.ROBOT_STATUS[msg.data])
+        status = self.ROBOT_STATUS_STRINGS[msg.data]
+        uart_send_status(self.uart, status)
+        color = self.ROBOT_STATUS_COLORS[msg.data]
+        uart_send_rgb(self.uart, 1, 0, color[0], color[1], color[2])
 
     def buzz(self, mode: np.uint8, value: np.uint8):
-        data = f"BUZ{mode}{value}"
-        self.uart.write(data.encode('ascii'))
+        uart_send_buzz(self.uart, mode, value)
 
     def RGB(self, LED_num: np.uint8, mode: np.uint8, red: np.uint8, green: np.uint8, blue: np.uint8):
         '''
         LED_num: uint8
-            0 - Status LED 1
-            1 - Status LED 2
+            0 - Power LED
+            1 - Status LED 1
+            2 - Status LED 2
         mode: uint8
             0 - Static LED
             1 - Blinking LED
@@ -79,8 +100,8 @@ class FrontPanel(Node):
             GREEN: 000-255
             BLUE: 000-255
         '''
-        self.uart.write(f"RGB{LED_num}{mode}{red}{green}{blue}")
-
+        uart_send_rgb(self.uart, LED_num, mode, red, green, blue)
+        
     def read_uart(self):
         try:
             if self.uart.in_waiting >= 1:
@@ -91,9 +112,9 @@ class FrontPanel(Node):
             
     def parse_lines(self, data: list):
         for line in data:
-            self.get_logger().debug(f'Received: {line}')
+            self.get_logger().info(f'Received: {line}')
             line = line.decode('ascii')
-            self.get_logger().debug(f'Decoded: {line}')
+            self.get_logger().info(f'Decoded: {line}')
             command = ''
             if line.startswith('COME'):
                 command = line.removeprefix('COME')
@@ -103,10 +124,11 @@ class FrontPanel(Node):
                 command = int(command)
             elif line.startswith('RETURN'):
                 self.buzz(0,1)
-                pass
                 #send HOME command
             elif line.startswith('READY'):
                 self.front_panel_ready_flag = True
+            elif line.startswith('CLEAR'):
+                self.error_flag = False
             else:
                 self.get_logger().warn(f'Received Unknown Serial Message From Front Panel: "{line}"')
         self.get_logger().debug(f'command: {command}')
@@ -124,8 +146,18 @@ class FrontPanel(Node):
                 self.get_logger().warn(f'Requested station id "{station_id}" not in database')
 
     def home(self):
-        self.cancel_task()
-        self.navigator.dockRobot('Charger')
+        # self.cancel_task()
+        dock_pose = PoseStamped()
+        dock_pose.header.stamp = self.get_clock().now().to_msg()
+        dock_pose.header.frame_id = "base_link"
+        dock_pose.pose.position.x = 0.0
+        dock_pose.pose.position.y = 0.0
+        dock_pose.pose.position.z = 0.0
+        dock_pose.pose.orientation.x = 0.0
+        dock_pose.pose.orientation.y = 0.0
+        dock_pose.pose.orientation.z = 0.0
+        dock_pose.pose.orientation.w = 1.0
+        self.navigator.dockRobot(dock_pose, dock_type="simple_dock")
 
     def stay(self, duration: int = 30):
         #probably should make it so that stay timer doesn't start until navigation is finished
@@ -149,7 +181,7 @@ class FrontPanel(Node):
         if self.station_database_file != '':
             try:
                 with open(self.station_database_file, 'r') as file:
-                    stations_yaml = yaml.load(file)
+                    stations_yaml = yaml.load(file, Loader=yaml.FullLoader)
                     stations = stations_yaml['Stations']
                     for station in stations:
                         self.stations[station['id']] = Station(station['name'], station['id'], station['global_pose'])
@@ -168,11 +200,13 @@ class FrontPanel(Node):
 def main(args=None):
     rclpy.init(args=args)
     executor = rclpy.executors.MultiThreadedExecutor(4)
-    navigator = OrpheusNavigator()
+    navigator = OrpheusNavigator(node_name='orpheus_navigator')
     node = FrontPanel(navigator_node=navigator)
     executor.add_node(node)
     executor.spin()
     node.destroy_node()
+    navigator.destroyNode()
+    executor.shutdown()
     rclpy.shutdown()
 
 if __name__ == '__main__':

@@ -7,6 +7,27 @@
       name="ignition::gazebo::systems::Imu">
     </plugin>
 
+    <plugin filename="gz-sim-linearbatteryplugin-system"
+        name="gz::sim::systems::LinearBatteryPlugin">
+        <!--Li-ion battery spec from LIR18650 datasheet-->
+        <battery_name>linear_battery</battery_name>
+        <voltage>4.2</voltage>
+        <open_circuit_voltage_constant_coef>4.2</open_circuit_voltage_constant_coef>
+        <open_circuit_voltage_linear_coef>-2.0</open_circuit_voltage_linear_coef>
+        <initial_charge>2.5</initial_charge>
+        <capacity>2.5 </capacity>
+        <resistance>0.07</resistance>
+        <smooth_current_tau>2.0</smooth_current_tau>
+        <enable_recharge>true</enable_recharge>
+        <!-- charging I = c / t, discharging I = P / V,
+          charging I should be > discharging I -->
+        <charging_time>3.0</charging_time>
+        <soc_threshold>0.51</soc_threshold>
+        <!-- Consumer-specific -->
+        <power_load>2.1</power_load>
+        <start_on_motion>true</start_on_motion>
+      </plugin>
+
     <plugin filename="gz-sim-diff-drive-system" name="gz::sim::systems::DiffDrive">
       <left_joint>left_motor_joint</left_joint>
       <right_joint>right_motor_joint</right_joint>
@@ -33,45 +54,21 @@
     <sensor name="camera" type="camera">
       <always_on>true</always_on>
       <visualize>true</visualize>
-      <update_rate>30</update_rate>
-      <topic>camera/image_raw</topic>
-      <gz_frame_id>imx219_lens_link</gz_frame_id>
+      <update_rate>15</update_rate>
+      <topic>/image_rect</topic>
+      <gz_frame_id>imx219_link</gz_frame_id>
       <camera name="imx219">
-        <camera_info_topic>camera/camera_info</camera_info_topic>
-        <horizontal_fov>2.707</horizontal_fov>
+        <camera_info_topic>/camera_info_rect</camera_info_topic>
+        <horizontal_fov>1.047</horizontal_fov>
         <image>
-          <width>1920</width>
-          <height>1080</height>
+          <width>640</width>
+          <height>480</height>
           <format>R8G8B8</format>
         </image>
         <clip>
           <near>0.05</near>
-          <far>100</far>
+          <far>3</far>
         </clip>
-        <noise>
-          <type>gaussian</type>
-          <!-- Noise is sampled independently per pixel on each frame.
-                That pixel's noise value is added to each of its color
-                channels, which at that point lie in the range [0,1]. -->
-          <mean>0.0</mean>
-          <stddev>0.007</stddev>
-        </noise>
-        <lens>
-          <type>custom</type>
-          <intrinsics>
-            <fx>1920</fx>  <!-- Approximate focal length in pixels -->
-            <fy>1080</fy>
-            <cx>960</cx>  <!-- Center of the image -->
-            <cy>540</cy>
-          </intrinsics>
-          <distortion>
-            <k1>0.0</k1>  <!-- Approximate distortion coefficient -->
-            <k2>0.0</k2>
-            <k3>0.0</k3>
-            <p1>0.0</p1>
-            <p2>0.0</p2>
-          </distortion>
-        </lens>
       </camera>
     </sensor>
   </gazebo>

@@ -18,6 +18,7 @@ def generate_launch_description():
     # Get the launch directory
     bringup_dir = get_package_share_directory('orpheus_bringup')
     launch_dir = os.path.join(bringup_dir, 'launch')
+    jetson_stats_dir = get_package_share_directory('isaac_ros_jetson_stats')
     lidar_dir = get_package_share_directory('sllidar_ros2')
     vesc_dir = get_package_share_directory('ros2_vesc')
     urdf_dir = get_package_share_directory('orpheus_description')
@@ -47,6 +48,11 @@ def generate_launch_description():
     slam_mode = LaunchConfiguration('slam_mode')
     use_navigation = LaunchConfiguration('use_navigation')
     station_database_file = LaunchConfiguration('station_database_file')
+    use_isaac_ros_argus = LaunchConfiguration('use_isaac_ros_argus')
+    use_isaac_ros_apriltag = LaunchConfiguration('use_isaac_ros_apriltag')
+    use_isaac_ros_localization = LaunchConfiguration('use_isaac_ros_localization')
+    use_docking = LaunchConfiguration('use_docking')
+    use_jetson_stats = LaunchConfiguration('use_jetson_stats')
 
     # Map fully qualified names to relative ones so the node's namespace can be prepended.
     # In case of the transforms (tf), currently, there doesn't seem to be a better alternative
@@ -85,11 +91,11 @@ def generate_launch_description():
 
     declare_slam_map_file_cmd = DeclareLaunchArgument(
         'slam_map_file',
-        default_value='')
+        default_value=os.path.join(bringup_dir, 'maps', 'capstone_room', 'capstone_room_apr6'))
     
     declare_slam_mode_cmd = DeclareLaunchArgument(
         'slam_mode',
-        default_value='localization'
+        default_value='mapping'
     )
 
     declare_left_vesc_id_cmd = DeclareLaunchArgument(
@@ -124,7 +130,7 @@ def generate_launch_description():
 
     declare_nav_to_pose_bt_cmd = DeclareLaunchArgument(
         'nav_to_pose_bt',
-        default_value=os.path.join(bringup_dir, 'params', 'test.xml')
+        default_value=os.path.join(bringup_dir, 'params', 'navigate_recovery_and_replanning_if_invalid.xml')
     )
 
     declare_namespace_cmd = DeclareLaunchArgument(
@@ -144,12 +150,12 @@ def generate_launch_description():
 
     declare_map_yaml_cmd = DeclareLaunchArgument(
         'map',
-        default_value=os.path.join(bringup_dir, 'maps', 'orpheus_test_map.yaml'),
+        default_value=os.path.join(bringup_dir, 'maps', 'capstone_room', 'capstone_room_apr6.yaml'),
         description='Full path to map yaml file to load')
     
     declare_pub_odom_tf_cmd = DeclareLaunchArgument(
         'pub_odom_tf',
-        default_value='True',
+        default_value='False',
         description='Whether to publish the transform frame for odometry')
 
     declare_use_sim_time_cmd = DeclareLaunchArgument(
@@ -167,7 +173,7 @@ def generate_launch_description():
         description='Automatically startup the nav2 stack')
 
     declare_use_composition_cmd = DeclareLaunchArgument(
-        'use_composition', default_value='False',
+        'use_composition', default_value='True',
         description='Whether to use composed bringup')
 
     declare_use_respawn_cmd = DeclareLaunchArgument(
@@ -194,6 +200,34 @@ def generate_launch_description():
         'station_database_file', default_value=os.path.join(bringup_dir, 'data', 'location_db.yaml')
     )
 
+    declare_use_isaac_ros_argus_cmd = DeclareLaunchArgument(
+        'use_isaac_ros_argus', default_value='True',
+    )
+
+    declare_use_isaac_ros_apriltag_cmd = DeclareLaunchArgument(
+        'use_isaac_ros_apriltag', default_value='True',
+    )
+
+    declare_use_isaac_ros_localization_cmd = DeclareLaunchArgument(
+        'use_isaac_ros_localization', default_value='True',
+    )
+
+    declare_use_docking_cmd = DeclareLaunchArgument(
+        'use_docking', default_value='True',
+    )
+
+    declare_use_jetson_stats_cmd = DeclareLaunchArgument(
+        'use_jetson_stats', default_value='True',
+    )
+
+    declare_controller_params_file_cmd = DeclareLaunchArgument(
+        'controller_params_file', default_value=os.path.join(bringup_dir, 'params', 'nav2_controller_config.yaml'),
+    )
+
+    declare_use_controller_params_file_cmd = DeclareLaunchArgument(
+        'use_controller_params_file', default_value='False',
+    )
+
     vesc_bringup_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(vesc_dir, 'launch', 'vesc_diff_drive.launch.py')),
@@ -204,6 +238,33 @@ def generate_launch_description():
                           'wheel_radius': wheel_radius,
                           'gear_ratio': gear_ratio,
                           'pub_odom_tf': pub_odom_tf}.items())
+    
+    isaac_ros_bringup_cmd = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(bringup_dir, 'launch', 'isaac_launch.py')),
+        condition=IfCondition(use_isaac_ros_argus),
+        launch_arguments={'use_sim_time': use_sim_time,
+                          'params_file': params_file,
+                          'autostart': autostart,
+                          'use_composition': use_composition,
+                          'use_respawn': use_respawn,
+                          'log_level': log_level,
+                          'urdf': urdf,}.items())
+    
+    apriltag_bringup_cmd = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(bringup_dir, 'launch', 'apriltag_launch.py')),
+        condition=IfCondition(use_isaac_ros_apriltag),
+        launch_arguments={'use_sim_time': use_sim_time,
+                          'params_file': params_file,
+                          'log_level': log_level,}.items())
+
+    jetson_stats_bringup_cmd = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(
+            os.path.join(jetson_stats_dir, 'launch', 'jtop.launch.py')),
+        condition=IfCondition(use_jetson_stats),
+        launch_arguments={'use_sim_time': use_sim_time,
+                          'log_level': log_level,}.items())
 
     lidar_node = Node(
         condition=IfCondition(use_lidar),
@@ -216,7 +277,7 @@ def generate_launch_description():
                     'frame_id': 'head_link',
                     'inverted': False, 
                     'angle_compensate': True, 
-                    'scan_mode': 'Stability'}],
+                    'scan_mode': 'Boost'}],
         output='screen')
     
     robot_localization_node = Node(
@@ -231,7 +292,6 @@ def generate_launch_description():
     front_panel_node = Node(
         package='orpheus_commander',
         executable='front_panel_node',
-        name='front_panel_node',
         output='screen',
         parameters=[{'station_database_file': station_database_file}],
         condition=UnlessCondition(use_sim_time)
@@ -272,6 +332,15 @@ def generate_launch_description():
             output='screen'),
 
         IncludeLaunchDescription(
+            PythonLaunchDescriptionSource(os.path.join(launch_dir, 'docking_launch.py')),
+            condition=IfCondition(use_docking),
+            launch_arguments={'namespace': namespace,
+                              'use_sim_time': use_sim_time,
+                              'autostart': autostart,
+                              'use_respawn': use_respawn,
+                              'params_file': params_file}.items()),
+
+        IncludeLaunchDescription(
             PythonLaunchDescriptionSource(os.path.join(launch_dir, 'slam_launch.py')),
             condition=IfCondition(slam),
             launch_arguments={'namespace': namespace,
@@ -288,6 +357,7 @@ def generate_launch_description():
             condition=IfCondition(PythonExpression(['not ', slam])),
             launch_arguments={'namespace': namespace,
                               'map': map_yaml_file,
+                              'use_isaac_ros_localization': use_isaac_ros_localization,
                               'use_sim_time': use_sim_time,
                               'autostart': autostart,
                               'params_file': params_file,
@@ -339,6 +409,13 @@ def generate_launch_description():
     ld.add_action(declare_urdf_cmd)
     ld.add_action(declare_use_navigation_cmd)
     ld.add_action(declare_station_database_file_cmd)
+    ld.add_action(declare_use_isaac_ros_argus_cmd)
+    ld.add_action(declare_use_isaac_ros_apriltag_cmd)
+    ld.add_action(declare_use_isaac_ros_localization_cmd)
+    ld.add_action(declare_use_docking_cmd)
+    ld.add_action(declare_use_jetson_stats_cmd)
+    ld.add_action(declare_controller_params_file_cmd)
+    ld.add_action(declare_use_controller_params_file_cmd)
 
     # Add the actions to launch all of the navigation nodes
     ld.add_action(vesc_bringup_cmd)
@@ -348,5 +425,8 @@ def generate_launch_description():
     ld.add_action(robot_localization_node)
     ld.add_action(robot_state_publisher_node)
     ld.add_action(bringup_cmd_group)
+    ld.add_action(apriltag_bringup_cmd)
+    ld.add_action(isaac_ros_bringup_cmd)
+    ld.add_action(jetson_stats_bringup_cmd)
 
     return ld

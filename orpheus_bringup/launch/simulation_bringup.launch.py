@@ -49,6 +49,9 @@ def generate_launch_description():
     slam_mode = LaunchConfiguration('slam_mode')
     use_navigation = LaunchConfiguration('use_navigation')
     station_database_file = LaunchConfiguration('station_database_file')
+    use_docking = LaunchConfiguration('use_docking')
+    use_isaac_ros_argus = LaunchConfiguration('use_isaac_ros_argus')
+    use_isaac_ros_apriltag = LaunchConfiguration('use_isaac_ros_apriltag')
 
     remappings = [('/tf', 'tf'),
                   ('/tf_static', 'tf_static')]
@@ -64,7 +67,7 @@ def generate_launch_description():
     declare_map_yaml_cmd = DeclareLaunchArgument(
         'map',
         default_value=os.path.join(
-            bringup_dir, 'maps', 'example_map.yaml'),
+            bringup_dir, 'maps', 'doorway_sim/doorway_sim.yaml'),
         description='Full path to map file to load')
 
     declare_use_sim_time_cmd = DeclareLaunchArgument(
@@ -82,7 +85,7 @@ def generate_launch_description():
         description='Automatically startup the nav2 stack')
 
     declare_use_composition_cmd = DeclareLaunchArgument(
-        'use_composition', default_value='False',
+        'use_composition', default_value='True',
         description='Whether to use composed bringup')
 
     declare_use_respawn_cmd = DeclareLaunchArgument(
@@ -146,7 +149,7 @@ def generate_launch_description():
     
     declare_nav_to_pose_bt_cmd = DeclareLaunchArgument(
         'nav_to_pose_bt',
-        default_value=os.path.join(bringup_dir, 'params', 'test.xml')
+        default_value=os.path.join(bringup_dir, 'params', 'navigate_recovery_and_replanning_if_invalid.xml')
     )
 
     declare_use_navigation_cmd = DeclareLaunchArgument(
@@ -159,11 +162,23 @@ def generate_launch_description():
 
     declare_slam_map_file_cmd = DeclareLaunchArgument(
         'slam_map_file',
-        default_value=os.path.join(bringup_dir, 'maps', 'doorway_sim', 'doorway_sim'))
+        default_value=os.path.join(bringup_dir, 'maps', 'doorway_sim', 'nope'))
     
     declare_slam_mode_cmd = DeclareLaunchArgument(
         'slam_mode',
         default_value='mapping'
+    )
+
+    declare_use_docking_cmd = DeclareLaunchArgument(
+        'use_docking', default_value='True',
+    )
+
+    declare_use_isaac_ros_argus_cmd = DeclareLaunchArgument(
+        'use_isaac_ros_argus', default_value='False',
+    )
+
+    declare_use_isaac_ros_apriltag_cmd = DeclareLaunchArgument(
+        'use_isaac_ros_apriltag', default_value='True',
     )
 
     #possibly replace with ExecuteProcess later
@@ -223,18 +238,6 @@ def generate_launch_description():
         output=['screen']
     )
 
-    apriltag_cmd = IncludeLaunchDescription(
-        PythonLaunchDescriptionSource(
-            os.path.join(launch_dir, 'apriltag_launch.py')),
-        launch_arguments={'params_file': params_file,
-                          'use_sim_time': use_sim_time}.items(),)
-    
-    tag_to_pose_node_cmd = Node(
-        package='orpheus_localization',
-        executable='tag_pose_publisher_node',
-        parameters=[{'use_sim_time': use_sim_time}],
-    )
-
     rviz_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(launch_dir, 'rviz_launch.py')),
@@ -259,6 +262,9 @@ def generate_launch_description():
                           'slam_mode': slam_mode,
                           'use_navigation': use_navigation,
                           'station_database_file': station_database_file,
+                          'use_docking': use_docking,
+                          'use_isaac_ros_argus': use_isaac_ros_argus,
+                          'use_isaac_ros_apriltag': use_isaac_ros_apriltag,
                           'use_respawn': use_respawn}.items())
 
     # Create the launch description and populate
@@ -271,6 +277,7 @@ def generate_launch_description():
     ld.add_action(declare_params_file_cmd)
     ld.add_action(declare_autostart_cmd)
     ld.add_action(declare_use_composition_cmd)
+    ld.add_action(declare_use_docking_cmd)
 
     ld.add_action(declare_rviz_config_file_cmd)
     ld.add_action(declare_pub_odom_tf_cmd)
@@ -289,6 +296,8 @@ def generate_launch_description():
     ld.add_action(declare_station_database_file_cmd)
     ld.add_action(declare_slam_map_file_cmd)
     ld.add_action(declare_slam_mode_cmd)
+    ld.add_action(declare_use_isaac_ros_argus_cmd)
+    ld.add_action(declare_use_isaac_ros_apriltag_cmd)
 
     # Add any conditioned actions
     ld.add_action(gz_sim)
@@ -298,8 +307,6 @@ def generate_launch_description():
     # Add the actions to launch all of the navigation nodes
     ld.add_action(start_robot_state_publisher_cmd)
     ld.add_action(joint_state_pub)
-    ld.add_action(apriltag_cmd)
-    ld.add_action(tag_to_pose_node_cmd)
     # ld.add_action(robot_localization_node)
     ld.add_action(rviz_cmd)
     ld.add_action(bringup_cmd)
