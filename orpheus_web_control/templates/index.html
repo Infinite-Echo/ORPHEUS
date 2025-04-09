@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Robot Control Interface</title>
+    <script src="https://cdn.socket.io/4.4.1/socket.io.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/nipplejs/0.8.7/nipplejs.min.js"></script>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #087904;
+            text-align: center;
+            margin: 0;
+            padding: 0;
+        }
+
+        #header {
+            background-color: #222;
+            color: white;
+            padding: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        #status {
+            font-size: 1.5rem;
+            margin-left: 20px;
+        }
+
+        #battery {
+            margin-right: 20px;
+            display: flex;
+            align-items: center;
+        }
+
+        #battery-bar {
+            width: 100px;
+            height: 20px;
+            border: 1px solid white;
+            margin-left: 10px;
+            position: relative;
+        }
+
+        #battery-level {
+            background-color: limegreen;
+            height: 100%;
+            width: 100%; /* Placeholder */
+        }
+
+        #command-buttons {
+            margin-top: 30px;
+        }
+
+        .come-btn {
+            padding: 15px 30px;
+            margin: 10px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 8px;
+            background-color: #007BFF;
+            color: white;
+            cursor: pointer;
+        }
+
+        .stay-btn {
+            padding: 15px 30px;
+            margin: 10px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 8px;
+            background-color: #00ff15;
+            color: white;
+            cursor: pointer;
+        }
+
+        .home-btn {
+            padding: 15px 30px;
+            margin: 10px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 8px;
+            background-color: #7c0202;
+            color: white;
+            cursor: pointer;
+        }
+
+        #joystick-zone {
+            margin-top: 40px;
+            width: 200px;
+            height: 200px;
+            margin-left: auto;
+            margin-right: auto;
+            position: relative;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="header">
+        <div id="status">STATUS:</div>
+        <div id="battery">
+            <span>100%</span>
+            <div id="battery-bar">
+                <div id="battery-level"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="command-buttons">
+        <button class="come-btn" onclick="sendCommand('come')">COME</button>
+        <button class="stay-btn" onclick="sendCommand('stay')">STAY</button>
+        <button class="home-btn" onclick="sendCommand('home')">HOME</button>
+    </div>
+
+    <div id="joystick-zone"></div>
+
+    <script>
+        const socket = io();
+
+        function sendCommand(command) {
+            socket.emit('command', { command });
+        }
+
+        const joystick = nipplejs.create({
+            zone: document.getElementById('joystick-zone'),
+            mode: 'static',
+            position: { left: '50%', top: '50%' },
+            color: 'black'
+        });
+
+        joystick.on('move', function (evt, data) {
+            if (data && data.vector) {
+                const linear = data.vector.y * 0.5;
+                const angular = -data.vector.x * 1.0;
+                socket.emit('joystick', { linear, angular });
+            }
+        });
+        
+        socket.on('status', function (data) {
+            document.getElementById('status').textContent = 'STATUS: ' + data.status;
+        });
+
+        socket.on('battery', function (data) {
+            const level = data.percentage;
+            document.querySelector('#battery span').textContent = level + '%';
+            document.getElementById('battery-level').style.width = level + '%';
+
+            // Change color based on level
+            const color = level > 50 ? 'limegreen' : level > 20 ? 'orange' : 'red';
+            document.getElementById('battery-level').style.backgroundColor = color;
+        });
+
+        joystick.on('end', function () {
+            socket.emit('joystick', { linear: 0, angular: 0 });
+        });
+    </script>
+
+</body>
+</html>
