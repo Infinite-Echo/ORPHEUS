@@ -1,7 +1,7 @@
 from flask import Flask, render_template
 from flask_socketio import SocketIO
 import threading
-from ros2_publisher import Ros2Publisher
+from ros2_publisher import OrpheusWebServer
 import rclpy
 
 # Initialize ROS2 before creating any nodes
@@ -9,7 +9,7 @@ rclpy.init()
 
 app = Flask(__name__)
 socketio = SocketIO(app)
-ros_pub = Ros2Publisher()
+ros_pub = OrpheusWebServer()
 
 @app.route('/')
 def index():

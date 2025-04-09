@@ -7,16 +7,18 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/nipplejs/0.8.7/nipplejs.min.js"></script>
     <style>
         body {
+            background: fixed;
+            background-image: linear-gradient(#4A6F96, #1D2D44);
             font-family: Arial, sans-serif;
-            background-color: #087904;
             text-align: center;
             margin: 0;
             padding: 0;
         }
 
         #header {
-            background-color: #222;
-            color: white;
+            background: fixed;
+            background-image: linear-gradient(45deg, BLACK, #1D2D44);
+            color: #F0EBD8;
             padding: 10px;
             display: flex;
             justify-content: space-between;
@@ -45,44 +47,84 @@
         #battery-level {
             background-color: limegreen;
             height: 100%;
-            width: 100%; /* Placeholder */
+            width: 100%;
         }
 
-        #command-buttons {
-            margin-top: 30px;
-        }
-
-        .come-btn {
+        .command-btn {
             padding: 15px 30px;
             margin: 10px;
             font-size: 1.2rem;
             border: none;
             border-radius: 8px;
-            background-color: #007BFF;
             color: white;
             cursor: pointer;
         }
 
-        .stay-btn {
-            padding: 15px 30px;
-            margin: 10px;
-            font-size: 1.2rem;
-            border: none;
-            border-radius: 8px;
-            background-color: #00ff15;
-            color: white;
-            cursor: pointer;
+        .come-btn { 
+            background-color: green; 
+            border-color: darkslategray;
+            border-style: ridge;
+            border-width: thick;
         }
-
-        .home-btn {
-            padding: 15px 30px;
-            margin: 10px;
-            font-size: 1.2rem;
-            border: none;
-            border-radius: 8px;
-            background-color: #7c0202;
-            color: white;
-            cursor: pointer;
+        .stay-btn { 
+            background-color: goldenrod; 
+            border-color: darkslategray;
+            border-style: ridge;
+            border-width: thick;
+        }
+        .home-btn { 
+            background-color: #7c0202; 
+            border-color: darkslategray;
+            border-style: ridge;
+            border-width: thick;
+        }
+        .back-btn { 
+            background-color: brown; 
+            border-color: darkslategray;
+            border-style: ridge;
+            border-width: thick;
+        }
+        .confirm-btn { 
+            background-color: forestgreen; 
+            border-color: darkslategray;
+            border-style: ridge;
+            border-width: thick;
+        }
+        .number-btn { 
+            background-color: #444; 
+            border-color: darkslategray;
+            border-style: ridge;
+            border-width: thick;
+        }
+        .number-btn1 { 
+            background-color: crimson; 
+            border-color: darkslategray;
+            border-style: ridge;
+            border-width: thick;
+        }
+        .number-btn2 { 
+            background-color: chocolate; 
+            border-color: darkslategray;
+            border-style: ridge;
+            border-width: thick;
+        }
+        .number-btn3 { 
+            background-color: goldenrod; 
+            border-color: darkslategray;
+            border-style: ridge;
+            border-width: thick;
+        }
+        .number-btn4 { 
+            background-color: seagreen; 
+            border-color: darkslategray;
+            border-style: ridge;
+            border-width: thick;
+        }
+        .number-btn5 { 
+            background-color: lightseagreen; 
+            border-color: darkslategray;
+            border-style: ridge;
+            border-width: thick;
         }
 
         #joystick-zone {
@@ -92,7 +134,15 @@
             margin-left: auto;
             margin-right: auto;
             position: relative;
+            color: #F0EBD8;
+            border-radius: 50%;
+            background-image: radial-gradient(#B2BCC2, #5f5a5a);
         }
+
+        #command-buttons, #number-buttons, #confirm-buttons {
+            margin-top: 30px;
+        }
+
     </style>
 </head>
 <body>
@@ -107,26 +157,131 @@
         </div>
     </div>
 
+    <!-- Main command buttons -->
     <div id="command-buttons">
-        <button class="come-btn" onclick="sendCommand('come')">COME</button>
-        <button class="stay-btn" onclick="sendCommand('stay')">STAY</button>
-        <button class="home-btn" onclick="sendCommand('home')">HOME</button>
+        <button class="command-btn come-btn" onclick="showNumberButtons()">COME</button>
+        <button class="command-btn stay-btn" onclick="showStayTimer()">STAY</button>
+        <button class="command-btn home-btn" onclick="showHomeConfirm()">HOME</button>
     </div>
 
+    <!-- COME number buttons 1–5 + Back -->
+    <div id="number-buttons" style="display: none;"></div>
+
+    <!-- STAY: timer input + back/confirm -->
+    <div id="stay-timer" style="display: none;">
+        <button class="command-btn back-btn" onclick="resetUI()">Back</button>
+        <input id="stay-time-input" type="text" placeholder="1-60" style="margin: 15px; width: 60px; font-size: 1.2rem; text-align: center;" />
+        <button class="command-btn confirm-btn" onclick="confirmStay()">Confirm</button>
+    </div>
+
+    <!-- HOME: back/confirm -->
+    <div id="home-confirm" style="display: none;">
+        <button class="command-btn back-btn" onclick="resetUI()">Back</button>
+        <button class="command-btn confirm-btn" onclick="confirmHome()">Confirm</button>
+    </div>
+
+    <!-- COME confirmation buttons -->
+    <div id="confirm-buttons" style="display: none;">
+        <button class="command-btn back-btn" onclick="goBackToNumbers()">Back</button>
+        <button class="command-btn confirm-btn" onclick="confirmNumber()">Confirm</button>
+    </div>
+
+    <!-- Joystick -->
     <div id="joystick-zone"></div>
 
     <script>
         const socket = io();
+        let selectedNumber = null;
 
         function sendCommand(command) {
             socket.emit('command', { command });
         }
 
+        function resetUI() {
+            document.getElementById('command-buttons').style.display = 'block';
+            document.getElementById('number-buttons').style.display = 'none';
+            document.getElementById('confirm-buttons').style.display = 'none';
+            document.getElementById('stay-timer').style.display = 'none';
+            document.getElementById('home-confirm').style.display = 'none';
+        }
+
+        // COME
+        function showNumberButtons() {
+            document.getElementById('command-buttons').style.display = 'none';
+            const container = document.getElementById('number-buttons');
+            container.innerHTML = '';
+
+            const backBtn = document.createElement('button');
+            backBtn.className = 'command-btn back-btn';
+            backBtn.innerText = 'Back';
+            backBtn.onclick = resetUI;
+            container.appendChild(backBtn);
+
+            for (let i = 1; i <= 5; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'command-btn number-btn' + String(i);
+                btn.innerText = i;
+                btn.onclick = () => {
+                    selectedNumber = i;
+                    container.style.display = 'none';
+                    document.getElementById('confirm-buttons').style.display = 'block';
+                };
+                container.appendChild(btn);
+            }
+
+            container.style.display = 'block';
+        }
+
+        function goBackToNumbers() {
+            document.getElementById('confirm-buttons').style.display = 'none';
+            document.getElementById('number-buttons').style.display = 'block';
+        }
+
+        function confirmNumber() {
+            if (selectedNumber !== null) {
+                sendCommand(`COME${selectedNumber}`);
+            }
+            selectedNumber = null;
+            resetUI();
+        }
+
+        // STAY
+        function showStayTimer() {
+            document.getElementById('command-buttons').style.display = 'none';
+            document.getElementById('stay-timer').style.display = 'flex';
+            document.getElementById('stay-timer').style.justifyContent = 'center';
+            document.getElementById('stay-timer').style.gap = '10px';
+        }
+
+        function confirmStay() {
+            let value = parseInt(document.getElementById('stay-time-input').value);
+            if (isNaN(value) || value < 1 || value > 60) {
+                document.getElementById('stay-time-input').value = '1';
+            }
+            else {
+                sendCommand(`STAY${value}`);
+                document.getElementById('stay-time-input').value = '';
+                resetUI();
+            }
+        }
+
+        // HOME
+        function showHomeConfirm() {
+            document.getElementById('command-buttons').style.display = 'none';
+            document.getElementById('home-confirm').style.display = 'block';
+        }
+
+        function confirmHome() {
+            sendCommand('HOME');
+            resetUI();
+        }
+
+        // Joystick
         const joystick = nipplejs.create({
             zone: document.getElementById('joystick-zone'),
             mode: 'static',
             position: { left: '50%', top: '50%' },
-            color: 'black'
+            color: '#F0EBD8'
         });
 
         joystick.on('move', function (evt, data) {
@@ -136,7 +291,12 @@
                 socket.emit('joystick', { linear, angular });
             }
         });
-        
+
+        joystick.on('end', function () {
+            socket.emit('joystick', { linear: 0, angular: 0 });
+        });
+
+        // Status + battery
         socket.on('status', function (data) {
             document.getElementById('status').textContent = 'STATUS: ' + data.status;
         });
@@ -144,17 +304,10 @@
         socket.on('battery', function (data) {
             const level = data.percentage;
             document.querySelector('#battery span').textContent = level + '%';
-            document.getElementById('battery-level').style.width = level + '%';
-
-            // Change color based on level
-            const color = level > 50 ? 'limegreen' : level > 20 ? 'orange' : 'red';
-            document.getElementById('battery-level').style.backgroundColor = color;
-        });
-
-        joystick.on('end', function () {
-            socket.emit('joystick', { linear: 0, angular: 0 });
+            const batteryBar = document.getElementById('battery-level');
+            batteryBar.style.width = level + '%';
+            batteryBar.style.backgroundColor = level > 50 ? 'limegreen' : level > 20 ? 'orange' : 'red';
         });
     </script>
-
 </body>
 </html>

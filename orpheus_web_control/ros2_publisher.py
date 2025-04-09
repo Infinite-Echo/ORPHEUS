@@ -7,10 +7,10 @@ from flask import Flask, render_template, redirect, url_for
 from flask_socketio import SocketIO, emit
 import threading
 
-class Ros2Publisher(Node):
+class OrpheusWebServer(Node):
     def __init__(self):
-        super().__init__('web_interface_publisher')
-        self.lastest_status = 'STATUS: INITIALIZING'
+        super().__init__('orpheus_web_server')
+        self.lastest_status = 'INITIALIZING'
         self.latest_battery = 100
         self.app = Flask(__name__)
         self.socketio = SocketIO(self.app)
@@ -22,10 +22,6 @@ class Ros2Publisher(Node):
         @self.app.route('/')
         def index():
             return render_template('index.html')
-        
-        @self.app.route('/test', methods=['POST', 'GET'])
-        def test():
-            return render_template('confirm_screen.html')
 
         @self.socketio.on('joystick')
         def handle_joystick(data):
@@ -59,7 +55,6 @@ class Ros2Publisher(Node):
         self.get_logger().info(f'got {cmd}')
         if cmd == 'come':
             self.get_logger().info('Got COME')
-            self.socketio.emit('navigate', {'url': '/test'})  
             # Display buttons 1–5 on frontend
             self.socketio.emit('show_buttons', {'buttons': [1, 2, 3, 4, 5]})
         elif cmd == 'stay':
@@ -93,7 +88,7 @@ class Ros2Publisher(Node):
 
 def main(args=None):
     rclpy.init(args=args)
-    node = Ros2Publisher()
+    node = OrpheusWebServer()
     node.start_server()
     try:
         rclpy.spin(node)
