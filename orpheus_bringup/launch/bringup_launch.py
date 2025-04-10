@@ -50,6 +50,7 @@ def generate_launch_description():
     station_database_file = LaunchConfiguration('station_database_file')
     use_isaac_ros_argus = LaunchConfiguration('use_isaac_ros_argus')
     use_isaac_ros_apriltag = LaunchConfiguration('use_isaac_ros_apriltag')
+    use_isaac_ros_localization = LaunchConfiguration('use_isaac_ros_localization')
     use_docking = LaunchConfiguration('use_docking')
     use_jetson_stats = LaunchConfiguration('use_jetson_stats')
 
@@ -90,7 +91,7 @@ def generate_launch_description():
 
     declare_slam_map_file_cmd = DeclareLaunchArgument(
         'slam_map_file',
-        default_value=os.path.join(bringup_dir, 'maps', 'capstone_room', 'capstone_room_mar21'))
+        default_value=os.path.join(bringup_dir, 'maps', 'capstone_room', 'capstone_room_apr6'))
     
     declare_slam_mode_cmd = DeclareLaunchArgument(
         'slam_mode',
@@ -149,12 +150,12 @@ def generate_launch_description():
 
     declare_map_yaml_cmd = DeclareLaunchArgument(
         'map',
-        default_value=os.path.join(bringup_dir, 'maps', 'orpheus_test_map.yaml'),
+        default_value=os.path.join(bringup_dir, 'maps', 'capstone_room', 'capstone_room_apr6.yaml'),
         description='Full path to map yaml file to load')
     
     declare_pub_odom_tf_cmd = DeclareLaunchArgument(
         'pub_odom_tf',
-        default_value='True',
+        default_value='False',
         description='Whether to publish the transform frame for odometry')
 
     declare_use_sim_time_cmd = DeclareLaunchArgument(
@@ -207,12 +208,24 @@ def generate_launch_description():
         'use_isaac_ros_apriltag', default_value='True',
     )
 
+    declare_use_isaac_ros_localization_cmd = DeclareLaunchArgument(
+        'use_isaac_ros_localization', default_value='True',
+    )
+
     declare_use_docking_cmd = DeclareLaunchArgument(
         'use_docking', default_value='True',
     )
 
     declare_use_jetson_stats_cmd = DeclareLaunchArgument(
         'use_jetson_stats', default_value='True',
+    )
+
+    declare_controller_params_file_cmd = DeclareLaunchArgument(
+        'controller_params_file', default_value=os.path.join(bringup_dir, 'params', 'nav2_controller_config.yaml'),
+    )
+
+    declare_use_controller_params_file_cmd = DeclareLaunchArgument(
+        'use_controller_params_file', default_value='False',
     )
 
     vesc_bringup_cmd = IncludeLaunchDescription(
@@ -344,6 +357,7 @@ def generate_launch_description():
             condition=IfCondition(PythonExpression(['not ', slam])),
             launch_arguments={'namespace': namespace,
                               'map': map_yaml_file,
+                              'use_isaac_ros_localization': use_isaac_ros_localization,
                               'use_sim_time': use_sim_time,
                               'autostart': autostart,
                               'params_file': params_file,
@@ -397,8 +411,11 @@ def generate_launch_description():
     ld.add_action(declare_station_database_file_cmd)
     ld.add_action(declare_use_isaac_ros_argus_cmd)
     ld.add_action(declare_use_isaac_ros_apriltag_cmd)
+    ld.add_action(declare_use_isaac_ros_localization_cmd)
     ld.add_action(declare_use_docking_cmd)
     ld.add_action(declare_use_jetson_stats_cmd)
+    ld.add_action(declare_controller_params_file_cmd)
+    ld.add_action(declare_use_controller_params_file_cmd)
 
     # Add the actions to launch all of the navigation nodes
     ld.add_action(vesc_bringup_cmd)

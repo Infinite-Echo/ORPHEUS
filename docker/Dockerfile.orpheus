@@ -43,6 +43,15 @@ RUN --mount=type=cache,target=/var/cache/apt \
     ros-humble-isaac-ros-apriltag-interfaces=3.1.0-0jammy \
     ros-humble-isaac-ros-nitros-april-tag-detection-array-type=3.1.0-0jammy \
     ros-humble-isaac-ros-jetson-stats=3.1.0-0jammy \
+    ros-humble-gxf-isaac-cuda=3.1.0-0jammy \
+    ros-humble-gxf-isaac-flatscan-localization=3.1.0-0jammy \
+    ros-humble-gxf-isaac-localization=3.1.0-0jammy \
+    ros-humble-gxf-isaac-ros-cuda=3.1.0-0jammy \
+    ros-humble-isaac-ros-nitros-flat-scan-type=3.1.0-0jammy \
+    ros-humble-isaac-ros-nitros-pose-cov-stamped-type=3.1.0-0jammy \
+    ros-humble-isaac-ros-occupancy-grid-localizer=3.1.0-0jammy \
+    ros-humble-isaac-ros-pointcloud-interfaces=3.1.0-0jammy \
+    ros-humble-isaac-ros-pointcloud-utils=3.1.0-0jammy \
     libc6 libconsole-bridge1.0 libgcc-s1 libstdc++6 libweston-9-0 \
     && ln -s /usr/lib/aarch64-linux-gnu/libweston-desktop-9.so.0 /usr/lib/aarch64-linux-gnu/libweston-desktop-6.so.0 \
     && ln -s /usr/lib/aarch64-linux-gnu/libweston-9.so.0 /usr/lib/aarch64-linux-gnu/libweston-6.so.0 \

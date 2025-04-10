@@ -1,0 +1,88 @@
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    background: #f4f4f4;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+.header {
+    display: flex;
+    justify-content: space-between;
+    padding: 20px;
+    background: #333;
+    color: white;
+}
+
+.status {
+    font-size: 24px;
+}
+
+.battery {
+    display: flex;
+    align-items: center;
+}
+
+.battery-bar {
+    width: 150px;
+    height: 25px;
+    background: #ccc;
+    border: 1px solid #aaa;
+    margin-left: 10px;
+    position: relative;
+    overflow: hidden;
+}
+
+#battery-level {
+    height: 100%;
+    background: #4caf50;
+    transition: width 0.3s;
+}
+
+.content {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+    flex: 1;
+}
+
+.buttons button {
+    padding: 15px 30px;
+    font-size: 18px;
+    margin: 10px;
+    cursor: pointer;
+    background: #007bff;
+    color: white;
+    border: none;
+    transition: 0.3s;
+}
+
+.buttons button:hover {
+    background: #0056b3;
+}
+
+.joystick-container {
+    width: 300px;
+    height: 300px;
+    background: #ddd;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+#joystick {
+    width: 100px;
+    height: 100px;
+    background: #007bff;
+    border-radius: 50%;
+    position: relative;
+    align-self: center;
+    cursor: grab;
+}
