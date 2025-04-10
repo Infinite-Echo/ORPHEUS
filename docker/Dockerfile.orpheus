@@ -60,10 +60,6 @@ RUN --mount=type=cache,target=/var/cache/apt \
 RUN --mount=type=cache,target=/var/cache/apt \
     apt-get update && apt-get install -y \
     ros-humble-joint-state-publisher \
-    ros-humble-nav2-core \
-    ros-humble-nav2-mppi-controller \
-    ros-humble-nav2-simple-commander \
-    ros-humble-nav2-smac-planner \
     ros-humble-opennav-docking \
     ros-humble-slam-toolbox \
     ros-humble-xacro \
@@ -73,6 +69,15 @@ RUN python3 -m pip install -U\
     python-can \
     jetson-stats \
     pyserial
+
+# RUN --mount=type=cache,target=/var/cache/apt \
+#     apt-get remove -y ros-humble-nav2-controller*
+
+# COPY ros-humble-nav2-util_1.1.18-0jammy_arm64.deb /tmp/
+# RUN apt install -y --allow-downgrades /tmp/ros-humble-nav2-util_1.1.18-0jammy_arm64.deb && apt-mark hold ros-humble-nav2-util
+
+# COPY ros-humble-nav2-controller_1.1.18-0jammy_arm64.deb /tmp/
+# RUN apt install -y --allow-downgrades /tmp/ros-humble-nav2-controller_1.1.18-0jammy_arm64.deb && apt-mark hold ros-humble-nav2-controller
 
 COPY ros-mppi.deb /tmp/
 RUN apt install -y --allow-downgrades /tmp/ros-mppi.deb && apt-mark hold ros-humble-nav2-mppi-controller
