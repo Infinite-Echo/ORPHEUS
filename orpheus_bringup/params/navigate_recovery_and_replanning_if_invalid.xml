@@ -8,7 +8,7 @@
   <BehaviorTree ID="MainTree">
     <RecoveryNode number_of_retries="6" name="NavigateRecovery">
       <PipelineSequence>
-        <RateController hz="1.0" name="RateControllerComputePathToPose">
+        <RateController hz="0.5" name="RateControllerComputePathToPose">
           <RecoveryNode number_of_retries="1" name="RecoveryComputePathToPose">
             <Fallback name="FallbackComputePathToPose">
               <ReactiveSequence name="CheckIfNewPathNeeded">
@@ -30,13 +30,13 @@
       <ReactiveFallback name="FallbackRecoveries">
         <GoalUpdated/>
         <RoundRobin name="RecoveryActions">
-          <Sequence name="ClearingActions">
+          <!-- <Sequence name="ClearingActions">
             <ClearEntireCostmap name="ClearLocalCostmap-Subtree" service_name="local_costmap/clear_entirely_local_costmap"/>
             <ClearEntireCostmap name="ClearGlobalCostmap-Subtree" service_name="global_costmap/clear_entirely_global_costmap"/>
-          </Sequence>
-          <Spin name="SpinRecovery" spin_dist="1.57"/>
-          <Wait name="WaitRecovery" wait_duration="5"/>
-          <BackUp name="BackUpRecovery" backup_dist="0.30" backup_speed="0.15"/>
+          </Sequence> -->
+          <!-- <Spin name="SpinRecovery" spin_dist="1.57"/> -->
+          <Wait name="WaitRecovery" wait_duration="2"/>
+          <!-- <BackUp name="BackUpRecovery" backup_dist="0.30" backup_speed="0.15"/> -->
         </RoundRobin>
       </ReactiveFallback>
     </RecoveryNode>
