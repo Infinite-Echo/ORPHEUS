@@ -7,7 +7,7 @@ from launch.actions import (DeclareLaunchArgument, GroupAction,
                             IncludeLaunchDescription, SetEnvironmentVariable)
 from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
-from launch.substitutions import Command, LaunchConfiguration, PythonExpression
+from launch.substitutions import Command, LaunchConfiguration, PythonExpression, TextSubstitution
 from launch_ros.actions import Node, ComposableNodeContainer
 from launch_ros.actions import PushRosNamespace
 from launch_ros.descriptions import ParameterFile, ComposableNode
@@ -58,7 +58,7 @@ def generate_launch_description():
         description='log level')
 
     declare_camera_info_file_cmd = DeclareLaunchArgument(
-        'camera_info_file', default_value=os.path.join(bringup_dir, 'params', 'camera_info.yaml'))
+        'camera_info_file', default_value=os.path.join('file://', bringup_dir, 'params', 'camera_info_720.yaml'))
 
     argus_mono_node = ComposableNode(
         name='argus_mono',
@@ -67,7 +67,8 @@ def generate_launch_description():
         remappings=[('left/image_raw', 'image_raw'), ('left/camera_info', 'camera_info')],
         parameters=[{
             'camera_id': 0,
-            'camera_info_url': 'file:///workspaces/isaac_ros-dev/camera_info_2.yaml',
+            'camera_info_url': 'file:///workspaces/orpheus/src/ORPHEUS/orpheus_bringup/params/camera_info.yaml',
+            'mode': 4,
             'camera_link_frame_name': 'imx219_lens_link',
             'optical_frame_name': 'optical_link',
         }],

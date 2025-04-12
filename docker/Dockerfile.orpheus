@@ -73,11 +73,11 @@ RUN python3 -m pip install -U\
 # RUN --mount=type=cache,target=/var/cache/apt \
 #     apt-get remove -y ros-humble-nav2-controller*
 
-# COPY ros-humble-nav2-util_1.1.18-0jammy_arm64.deb /tmp/
-# RUN apt install -y --allow-downgrades /tmp/ros-humble-nav2-util_1.1.18-0jammy_arm64.deb && apt-mark hold ros-humble-nav2-util
+COPY ros-humble-nav2-util_1.1.18-0jammy_arm64.deb /tmp/
+RUN apt install -y --allow-downgrades /tmp/ros-humble-nav2-util_1.1.18-0jammy_arm64.deb && apt-mark hold ros-humble-nav2-util
 
-# COPY ros-humble-nav2-controller_1.1.18-0jammy_arm64.deb /tmp/
-# RUN apt install -y --allow-downgrades /tmp/ros-humble-nav2-controller_1.1.18-0jammy_arm64.deb && apt-mark hold ros-humble-nav2-controller
+COPY ros-humble-nav2-controller_1.1.18-0jammy_arm64.deb /tmp/
+RUN apt install -y --allow-downgrades /tmp/ros-humble-nav2-controller_1.1.18-0jammy_arm64.deb && apt-mark hold ros-humble-nav2-controller
 
 COPY ros-mppi.deb /tmp/
 RUN apt install -y --allow-downgrades /tmp/ros-mppi.deb && apt-mark hold ros-humble-nav2-mppi-controller
