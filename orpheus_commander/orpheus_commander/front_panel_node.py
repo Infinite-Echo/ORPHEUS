@@ -63,7 +63,7 @@ class FrontPanel(Node):
         self.status_sub = self.create_subscription(UInt8, '/status', self.status_cb, 10, callback_group=self.command_cb_group)
         self.ip_sub = self.create_subscription(String, '/ip', self.ip_cb, 10, callback_group=self.command_cb_group)
         self.uart_timer = self.create_timer(0.5, self.read_uart, self.command_cb_group)
-        # self.battery_monitor = BatteryMonitor(self, self.uart)
+        self.battery_monitor = BatteryMonitor(self, self.uart)
         uart_send_rgb(self.uart, 0, 0, 100, 0, 0) # Set Power LED
         self.get_logger().info('Front Panel Node Intialized')
 
