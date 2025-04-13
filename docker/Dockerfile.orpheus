@@ -65,8 +65,13 @@ RUN --mount=type=cache,target=/var/cache/apt \
     ros-humble-xacro \
     ros-humble-robot-localization
 
-RUN python3 -m pip install -U\
+RUN python3 -m pip install --upgrade pip
+
+RUN sudo python3 -m pip install --ignore-installed -U\
     python-can \
+    smbus2 \
+    Flask \
+    Flask-SocketIO \
     jetson-stats \
     pyserial
 

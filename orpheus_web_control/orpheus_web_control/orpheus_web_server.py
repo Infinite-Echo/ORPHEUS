@@ -19,7 +19,7 @@ class OrpheusWebServer(Node):
         self.latest_battery = 100
         self.app = Flask(__name__, template_folder=template_dir, static_folder=static_dir)
         self.socketio = SocketIO(self.app)
-        self.cmd_pub = self.create_publisher(String, 'web_commands', 10)
+        self.cmd_pub = self.create_publisher(String, 'commands', 10)
         self.vel_pub = self.create_publisher(Twist, 'cmd_vel', 10)
         self.status_sub = self.create_subscription(String, 'status', self.status_cb, 10)
         self.batt_sub = self.create_subscription(BatteryState, 'battery_state', self.batt_cb, 10)
@@ -46,30 +46,26 @@ class OrpheusWebServer(Node):
     def status_cb(self, status: String):
         # Display status on web page where placeholder is
         self.lastest_status = status.data
-        self.get_logger().info(f'Received status: {self.lastest_status}')
+        self.get_logger().debug(f'Received status: {self.lastest_status}')
         self.socketio.emit('status', {'status': self.lastest_status})
 
     def batt_cb(self, batt_state: BatteryState):
-        self.latest_battery = batt_state.percentage
-        batt_percentage = round(self.latest_battery * 100)
+        if batt_state.percentage != self.latest_battery:
+            self.latest_battery = batt_state.percentage
+            batt_percentage = round(self.latest_battery * 100)
         # Update battery indicator on web page
-        self.get_logger().info(f'Battery: {batt_percentage}%')
-        self.socketio.emit('battery', {'percentage': batt_percentage})
+        # self.get_logger().info(f'Battery: {batt_percentage}%')
+            self.socketio.emit('battery', {'percentage': batt_percentage})
 
-    def handle_button(self, cmd):
+    def handle_button(self, cmd: str):
         self.get_logger().info(f'got {cmd}')
-        if cmd == 'come':
-            self.get_logger().info('Got COME')
-            # Display buttons 1–5 on frontend
-            self.socketio.emit('show_buttons', {'buttons': [1, 2, 3, 4, 5]})
-        elif cmd == 'stay':
-            self.get_logger().info('Got STAY')
-            # Display timer input
-            self.socketio.emit('show_timer_input', {})
-        elif cmd == 'return':
-            self.get_logger().info('Got RETURN')
-            # Display confirmation screen
-            self.display_confirm_screen()
+        if cmd.startswith('COME'):
+            self.cmd_pub.publish(String(data=cmd))
+            self.cmd_pub.publish(String(data='TIME5'))
+        elif cmd == 'STAY':
+            self.cmd_pub.publish(String(data=f'TIME{int(cmd.removeprefix("STAY"))}'))
+        elif cmd == 'RETURN':
+            self.cmd_pub.publish(String(data=f'RETURN'))
 
     def display_confirm_screen(self):
         self.socketio.emit('show_confirm', {})
@@ -88,7 +84,7 @@ class OrpheusWebServer(Node):
     def start_server(self):
         self.get_logger().info('Starting web server on http://localhost:8000')
         thread = threading.Thread(target=self.socketio.run, args=(self.app,), kwargs={'host': '0.0.0.0', 'port': 5000, 'debug': False,
-                                                                                      'log_output': False})
+                                                                                      'log_output': False, 'allow_unsafe_werkzeug': True})
         thread.daemon = True
         thread.start()
 

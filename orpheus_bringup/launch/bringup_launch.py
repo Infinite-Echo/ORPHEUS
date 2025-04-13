@@ -53,6 +53,8 @@ def generate_launch_description():
     use_isaac_ros_localization = LaunchConfiguration('use_isaac_ros_localization')
     use_docking = LaunchConfiguration('use_docking')
     use_jetson_stats = LaunchConfiguration('use_jetson_stats')
+    use_web_server = LaunchConfiguration('use_web_server')
+    front_panel_serial_port = LaunchConfiguration('front_panel_serial_port')
 
     # Map fully qualified names to relative ones so the node's namespace can be prepended.
     # In case of the transforms (tf), currently, there doesn't seem to be a better alternative
@@ -228,6 +230,14 @@ def generate_launch_description():
         'use_controller_params_file', default_value='False',
     )
 
+    declare_use_web_server_cmd = DeclareLaunchArgument(
+        'use_web_server', default_value='True',
+    )
+
+    declare_front_panel_serial_port_cmd = DeclareLaunchArgument(
+        'front_panel_serial_port', default_value='/dev/ttyTHS1',
+    )
+
     vesc_bringup_cmd = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(vesc_dir, 'launch', 'vesc_diff_drive.launch.py')),
@@ -293,8 +303,15 @@ def generate_launch_description():
         package='orpheus_commander',
         executable='front_panel_node',
         output='screen',
-        parameters=[{'station_database_file': station_database_file}],
-        condition=UnlessCondition(use_sim_time)
+        parameters=[{'station_database_file': station_database_file,
+                     'serial_port': front_panel_serial_port}],
+    )
+
+    web_server = Node(
+        package='orpheus_web_control',
+        executable='orpheus_web_server',
+        output='screen',
+        condition=IfCondition(use_web_server)
     )
 
     robot_description = Command(["xacro ", urdf])
@@ -416,11 +433,14 @@ def generate_launch_description():
     ld.add_action(declare_use_jetson_stats_cmd)
     ld.add_action(declare_controller_params_file_cmd)
     ld.add_action(declare_use_controller_params_file_cmd)
+    ld.add_action(declare_use_web_server_cmd)
+    ld.add_action(declare_front_panel_serial_port_cmd)
 
     # Add the actions to launch all of the navigation nodes
     ld.add_action(vesc_bringup_cmd)
     ld.add_action(joint_state_publisher_node)
     ld.add_action(front_panel_node)
+    ld.add_action(web_server)
     ld.add_action(lidar_node)
     ld.add_action(robot_localization_node)
     ld.add_action(robot_state_publisher_node)

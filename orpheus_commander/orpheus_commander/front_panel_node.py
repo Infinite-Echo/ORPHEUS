@@ -9,7 +9,6 @@ from std_msgs.msg import String, UInt32, UInt8
 import rclpy.time
 from opennav_docking_msgs.action import DockRobot
 import serial
-from smbus2 import SMBus
 import numpy as np
 from sensor_msgs.msg import BatteryState
 from orpheus_commander.battery_monitor import BatteryMonitor
@@ -19,6 +18,7 @@ from orpheus_commander.station import Station
 from orpheus_commander.uart_utils import *
 import time
 from std_msgs.msg import Empty
+from nav2_msgs.action import NavigateThroughPoses, NavigateToPose
 
 RED = [100, 0, 0]
 ORANGE = [0, 0, 0]
@@ -30,56 +30,49 @@ PURPLE = [100, 0, 100]
 
 class FrontPanel(Node):
     ROBOT_STATUS_COLORS = {
-        0 : GREEN, #IDLING
-        1 : YELLOW, #REBOOTING
-        2 : BLUE, #NAVIGATING
-        3 : CYAN, #RECOVERING
-        4 : ORANGE, #CHARGING
-        5 : RED, #ERROR
-        6 : PURPLE, #MANUAL
+        'IDLING': GREEN, #IDLING
+        'REBOOTING': YELLOW, #REBOOTING
+        'NAVIGATING': BLUE, #NAVIGATING
+        'RECOVERING': CYAN, #RECOVERING
+        'CHARGING': ORANGE, #CHARGING
+        'ERROR': RED, #ERROR
+        'MANUAL': PURPLE, #MANUAL
     }
 
-    ROBOT_STATUS_STRINGS = {
-        0 : 'IDLING',
-        1 : 'REBOOTING',
-        2 : 'NAVIGATING',
-        3 : 'RECOVERING',
-        4 : 'CHARGING',
-        5 : 'ERROR',
-        6 : 'MANUAL',
-    }
+    # ROBOT_STATUS_STRINGS = {
+    #     'IDLING': GREEN,
+    #     'REBOOTING': YELLOW,
+    #     'NAVIGATING': BLUE,
+    #     'RECOVERING': CYAN,
+    #     'CHARGING': ORANGE,
+    #     'ERROR': RED,
+    #     'MANUAL': PURPLE,
+    # }
 
     def __init__(self, navigator_node: OrpheusNavigator):
         super().__init__('front_panel_node')
         self.stations = {}
         self.init_params()
-        self.navigator = navigator_node
+        self.stations = {}
         self.uart_tx_buffer = []
         self.front_panel_ready_flag = True
-        self.command_pub = self.create_publisher(String, '/commands', 10)
-        self.uart = serial.Serial(port="/dev/ttyTHS1", baudrate=115200, parity=serial.PARITY_NONE, timeout=0.5)
-        self.docking_server_cb_group = rclpy.callback_groups.ReentrantCallbackGroup()
-        self.status_sub = self.create_subscription(UInt8, '/status', self.status_cb, 10)
-        self.ip_sub = self.create_subscription(UInt32, '/ip', self.ip_cb, 10)
-        self.test_sub = self.create_subscription(Empty, 'test_dock', self.test_cb, 10, callback_group=self.docking_server_cb_group)
-        self.uart_timer = self.create_timer(0.5, self.read_uart)
-        self.battery_monitor = BatteryMonitor(self, self.uart)
-        self.stations = {}
+        self.navigator = navigator_node
+        self.command_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
+        self.command_sub = self.create_subscription(String, '/commands', self.parse_command, 10, callback_group=self.command_cb_group)
+        self.uart = serial.Serial(port=self.serial_port, baudrate=115200, parity=serial.PARITY_NONE, timeout=0.5)
+        self.status_sub = self.create_subscription(UInt8, '/status', self.status_cb, 10, callback_group=self.command_cb_group)
+        self.ip_sub = self.create_subscription(String, '/ip', self.ip_cb, 10, callback_group=self.command_cb_group)
+        self.uart_timer = self.create_timer(0.5, self.read_uart, self.command_cb_group)
+        # self.battery_monitor = BatteryMonitor(self, self.uart)
         uart_send_rgb(self.uart, 0, 0, 100, 0, 0) # Set Power LED
         self.get_logger().info('Front Panel Node Intialized')
 
-    def test_cb(self, msg):
-        self.get_logger().info(f'Trying to dock')
-        self.navigator.cancelTask()
-        self.home()
+    def ip_cb(self, msg: String):
+        uart_send_ip(self.uart, msg.data)
 
-    def ip_cb(self, msg: UInt32):
-        uart_send_ip(self.uart, 0, 123)
-
-    def status_cb(self, msg: UInt8):
-        status = self.ROBOT_STATUS_STRINGS[msg.data]
-        uart_send_status(self.uart, status)
+    def status_cb(self, msg: String):
         color = self.ROBOT_STATUS_COLORS[msg.data]
+        uart_send_status(self.uart, msg.data)
         uart_send_rgb(self.uart, 1, 0, color[0], color[1], color[2])
 
     def buzz(self, mode: np.uint8, value: np.uint8):
@@ -101,7 +94,7 @@ class FrontPanel(Node):
             BLUE: 000-255
         '''
         uart_send_rgb(self.uart, LED_num, mode, red, green, blue)
-        
+
     def read_uart(self):
         try:
             if self.uart.in_waiting >= 1:
@@ -112,26 +105,28 @@ class FrontPanel(Node):
             
     def parse_lines(self, data: list):
         for line in data:
-            self.get_logger().info(f'Received: {line}')
-            line = line.decode('ascii')
-            self.get_logger().info(f'Decoded: {line}')
-            command = ''
-            if line.startswith('COME'):
-                command = line.removeprefix('COME')
-                command = int(command)
-            elif line.startswith('TIME'):
-                command = line.removeprefix('TIME').removesuffix('\x00')
-                command = int(command)
-            elif line.startswith('RETURN'):
-                self.buzz(0,1)
-                #send HOME command
-            elif line.startswith('READY'):
-                self.front_panel_ready_flag = True
-            elif line.startswith('CLEAR'):
-                self.error_flag = False
-            else:
-                self.get_logger().warn(f'Received Unknown Serial Message From Front Panel: "{line}"')
-        self.get_logger().debug(f'command: {command}')
+            self.get_logger().debug(f'Received: {line}')
+            msg = String(data=line.decode('ascii'))
+            self.parse_command(msg=msg)
+
+    def parse_command(self, msg: String):
+        line = msg.data
+        command = ''
+        if line.startswith('COME'):
+            command = line.removeprefix('COME')
+            command = int(command)
+        elif line.startswith('TIME'):
+            command = line.removeprefix('TIME').removesuffix('\x00')
+            command = int(command)
+        elif line.startswith('RETURN'):
+            self.buzz(0,1)
+            #send HOME command
+        elif line.startswith('READY'):
+            self.front_panel_ready_flag = True
+        elif line.startswith('CLEAR'):
+            self.error_flag = False
+        else:
+            self.get_logger().warn(f'Received Unknown Serial Message From Front Panel: "{line}"')
 
     def navigate_to_station(self, station_id: int = 0, duration: int = 30):
         if station_id == 0:
@@ -146,7 +141,7 @@ class FrontPanel(Node):
                 self.get_logger().warn(f'Requested station id "{station_id}" not in database')
 
     def home(self):
-        # self.cancel_task()
+        self.cancel_task()
         dock_pose = PoseStamped()
         dock_pose.header.stamp = self.get_clock().now().to_msg()
         dock_pose.header.frame_id = "base_link"
@@ -165,16 +160,21 @@ class FrontPanel(Node):
         self.stay_timer = self.create_timer(duration*60, self.timer_finished)
 
     def destroy_stay_timer(self):
-        result = self.destroy_timer(self.stay_timer)
-        if not result:
-            self.get_logger().warn('Failed to destroy stay timer')
+        try:
+            result = self.destroy_timer(self.stay_timer)
+            if not result:
+                self.get_logger().warn('Failed to destroy stay timer')
+        except:
+            self.get_logger().warn('Failed to Destroy Stay Timer. No Stay Timer Exists.')
 
     def timer_finished(self):
         self.home()
 
     def init_params(self):
         self.declare_parameter('station_database_file', '')
+        self.declare_parameter('serial_port', '/dev/ttyTHS1')
         self.station_database_file = self.get_parameter('station_database_file').get_parameter_value().string_value
+        self.serial_port = self.get_parameter('serial_port').get_parameter_value().string_value
         self.init_stations()
 
     def init_stations(self):

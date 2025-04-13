@@ -52,6 +52,9 @@ def generate_launch_description():
     use_docking = LaunchConfiguration('use_docking')
     use_isaac_ros_argus = LaunchConfiguration('use_isaac_ros_argus')
     use_isaac_ros_apriltag = LaunchConfiguration('use_isaac_ros_apriltag')
+    use_jetson_stats = LaunchConfiguration('use_jetson_stats')
+    use_isaac_ros_localization = LaunchConfiguration('use_isaac_ros_localization')
+    front_panel_serial_port = LaunchConfiguration('front_panel_serial_port')
 
     remappings = [('/tf', 'tf'),
                   ('/tf_static', 'tf_static')]
@@ -181,6 +184,18 @@ def generate_launch_description():
         'use_isaac_ros_apriltag', default_value='True',
     )
 
+    declare_use_jetson_stats_cmd = DeclareLaunchArgument(
+        'use_jetson_stats', default_value='False',
+    )
+
+    declare_use_isaac_ros_localization_cmd = DeclareLaunchArgument(
+        'use_isaac_ros_localization', default_value='False',
+    )
+
+    declare_front_panel_serial_port_cmd = DeclareLaunchArgument(
+        'front_panel_serial_port', default_value='/dev/pts/3',
+    )
+
     #possibly replace with ExecuteProcess later
     gz_sim = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
@@ -265,6 +280,9 @@ def generate_launch_description():
                           'use_docking': use_docking,
                           'use_isaac_ros_argus': use_isaac_ros_argus,
                           'use_isaac_ros_apriltag': use_isaac_ros_apriltag,
+                          'use_isaac_ros_localization': use_isaac_ros_localization,
+                          'use_jetson_stats': use_jetson_stats,
+                          'front_panel_serial_port': front_panel_serial_port,
                           'use_respawn': use_respawn}.items())
 
     # Create the launch description and populate
@@ -278,6 +296,9 @@ def generate_launch_description():
     ld.add_action(declare_autostart_cmd)
     ld.add_action(declare_use_composition_cmd)
     ld.add_action(declare_use_docking_cmd)
+    ld.add_action(declare_use_jetson_stats_cmd)
+    ld.add_action(declare_use_isaac_ros_localization_cmd)
+    ld.add_action(declare_front_panel_serial_port_cmd)
 
     ld.add_action(declare_rviz_config_file_cmd)
     ld.add_action(declare_pub_odom_tf_cmd)

@@ -16,12 +16,12 @@ def uart_send_buzz(uart: Serial, mode: int, val: int):
     msg = b'BUZZ' + bytes([mode, val]) + b'\r'
     uart_send(uart, msg)
 
-def uart_send_ip(uart: Serial, ip_0: int, ip_1: int):
-    msg = b'IP' + bytes([ip_0, ip_1]) + b'\r'
+def uart_send_ip(uart: Serial, ip: str):
+    msg = b'IP' + bytes(ip, 'ascii') + b'\r'
     uart_send(uart, msg)
 
 def uart_send_status(uart: Serial, status: str):
-    msg = b'STATUS' + b'testing' + b'\r'
+    msg = b'STATUS' + bytes(status, 'ascii') + b'\r'
     uart_send(uart, msg)
 
 def uart_send_time(uart: Serial, time: int):
