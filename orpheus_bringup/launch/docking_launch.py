@@ -88,6 +88,7 @@ def generate_launch_description():
         respawn=use_respawn,
         respawn_delay=2.0,
         arguments=['--ros-args', '--log-level', log_level],
+        prefix=['taskset -c 5'],
         parameters=[params_file],
     )
 
@@ -97,6 +98,7 @@ def generate_launch_description():
         name='lifecycle_manager_docking',
         output='screen',
         arguments=['--ros-args', '--log-level', log_level],
+        prefix=['taskset -c 5'],
         parameters=[{'autostart': autostart, 
                      'use_sim_time': use_sim_time}, {'node_names': ['docking_server']}],
     )

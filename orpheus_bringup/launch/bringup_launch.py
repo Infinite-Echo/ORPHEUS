@@ -219,7 +219,7 @@ def generate_launch_description():
     )
 
     declare_use_jetson_stats_cmd = DeclareLaunchArgument(
-        'use_jetson_stats', default_value='True',
+        'use_jetson_stats', default_value='False',
     )
 
     declare_controller_params_file_cmd = DeclareLaunchArgument(
@@ -281,6 +281,7 @@ def generate_launch_description():
         name='sllidar_node',
         package='sllidar_ros2',
         executable='sllidar_node',
+        prefix=['taskset -c 0-1'],
         parameters=[{'channel_type':'serial',
                     'serial_port': '/dev/ttyUSB0', 
                     'serial_baudrate': 115200, 
@@ -295,6 +296,7 @@ def generate_launch_description():
          executable='ekf_node',
          name='ekf_filter_node',
          output='screen',
+         prefix=['taskset -c 2'],
          parameters=[configured_params],
          condition=UnlessCondition(pub_odom_tf)
     )
@@ -303,6 +305,7 @@ def generate_launch_description():
         package='orpheus_commander',
         executable='front_panel_node',
         output='screen',
+        prefix=['taskset -c 0-1'],
         parameters=[{'station_database_file': station_database_file,
                      'serial_port': front_panel_serial_port}],
     )
@@ -311,6 +314,7 @@ def generate_launch_description():
         package='orpheus_web_control',
         executable='orpheus_web_server',
         output='screen',
+        prefix=['taskset -c 0-1'],
         condition=IfCondition(use_web_server)
     )
 
@@ -320,6 +324,7 @@ def generate_launch_description():
         package='robot_state_publisher',
         executable='robot_state_publisher',
         output='screen',
+        prefix=['taskset -c 0'],
         parameters=[{'robot_description': robot_description}],
         condition=UnlessCondition(use_sim_time)
     )
@@ -328,6 +333,7 @@ def generate_launch_description():
         executable='joint_state_publisher',
         name='joint_state_publisher',
         output='screen',
+        prefix=['taskset -c 0'],
         parameters=[{'robot_description': robot_description}],
         condition=UnlessCondition(use_sim_time)
     )
@@ -343,6 +349,7 @@ def generate_launch_description():
             name='nav2_container',
             package='rclcpp_components',
             executable='component_container_isolated',
+            prefix=['taskset -c 5'],
             parameters=[configured_params, {'autostart': autostart}],
             arguments=['--ros-args', '--log-level', log_level],
             remappings=remappings,
@@ -437,13 +444,13 @@ def generate_launch_description():
     ld.add_action(declare_front_panel_serial_port_cmd)
 
     # Add the actions to launch all of the navigation nodes
-    ld.add_action(vesc_bringup_cmd)
     ld.add_action(joint_state_publisher_node)
+    ld.add_action(robot_state_publisher_node)
+    ld.add_action(vesc_bringup_cmd)
+    ld.add_action(lidar_node)
     ld.add_action(front_panel_node)
     ld.add_action(web_server)
-    ld.add_action(lidar_node)
     ld.add_action(robot_localization_node)
-    ld.add_action(robot_state_publisher_node)
     ld.add_action(bringup_cmd_group)
     ld.add_action(apriltag_bringup_cmd)
     ld.add_action(isaac_ros_bringup_cmd)

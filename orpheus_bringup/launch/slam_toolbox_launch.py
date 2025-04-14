@@ -35,7 +35,7 @@ def generate_launch_description():
 
     declare_slam_mode_cmd = DeclareLaunchArgument(
         'slam_mode',
-        default_value='localization'
+        default_value='mapping'
     )
 
     declare_use_sim_time_argument = DeclareLaunchArgument(
@@ -66,6 +66,7 @@ def generate_launch_description():
           'use_sim_time': use_sim_time,},
         ],
         package='slam_toolbox',
+        prefix=['taskset -c 4'],
         executable='async_slam_toolbox_node',
         name='slam_toolbox',
         output='screen')

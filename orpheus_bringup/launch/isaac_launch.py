@@ -9,9 +9,10 @@ from launch.conditions import IfCondition, UnlessCondition
 from launch.launch_description_sources import PythonLaunchDescriptionSource
 from launch.substitutions import Command, LaunchConfiguration, PythonExpression, TextSubstitution
 from launch_ros.actions import Node, ComposableNodeContainer
-from launch_ros.actions import PushRosNamespace
+from launch_ros.actions import PushRosNamespace, LoadComposableNodes
 from launch_ros.descriptions import ParameterFile, ComposableNode
 from nav2_common.launch import RewrittenYaml, ReplaceString
+
 
 def generate_launch_description():
     bringup_dir = get_package_share_directory('orpheus_bringup')
@@ -79,8 +80,8 @@ def generate_launch_description():
         plugin='nvidia::isaac_ros::image_proc::RectifyNode',
         name='rectify',
         parameters=[{
-            'output_width': 640,
-            'output_height': 480,
+            'output_width': 1280,
+            'output_height': 720,
         }],
         remappings=[
             ('camera_info', '/camera_info'),
@@ -93,8 +94,9 @@ def generate_launch_description():
         executable='component_container_mt',
         composable_node_descriptions=[argus_mono_node, rectify_node],
         namespace='',
+        prefix=['taskset -c 3'],
         output='log',
-        arguments=['--ros-args', '--log-level', 'error'],
+        arguments=['--ros-args', '--log-level', 'info'],
     )
 
     ld = LaunchDescription()

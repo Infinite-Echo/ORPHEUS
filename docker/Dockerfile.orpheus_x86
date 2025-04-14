@@ -65,7 +65,9 @@ RUN --mount=type=cache,target=/var/cache/apt \
     ros-humble-opennav-docking \
     ros-humble-slam-toolbox \
     ros-humble-xacro \
-    ros-humble-robot-localization
+    ros-humble-robot-localization \
+    htop \
+    nano
 
 RUN python3 -m pip install --upgrade pip
 

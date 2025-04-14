@@ -90,6 +90,7 @@ def generate_launch_description():
         composable_node_descriptions=[
             apriltag_node,
         ],
+        prefix=['taskset -c 3'],
         output='screen'
     )
 
@@ -98,6 +99,7 @@ def generate_launch_description():
         executable='dock_pose_publisher',
         name='dock_pose_publisher',
         parameters=[{'use_first_detection': True, 'dock_tag_id': 1}],
+        prefix=['taskset -c 3'],
     )
 
     ld = LaunchDescription()

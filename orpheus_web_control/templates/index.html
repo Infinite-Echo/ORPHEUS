@@ -284,16 +284,44 @@
             color: '#F0EBD8'
         });
 
+        let currentLinear = 0;
+        let currentAngular = 0;
+        let sendingInterval = null;
+
         joystick.on('move', function (evt, data) {
             if (data && data.vector) {
-                const linear = data.vector.y * 0.5;
-                const angular = -data.vector.x * 1.0;
-                socket.emit('joystick', { linear, angular });
+                currentLinear = data.vector.y * 0.5;
+                currentAngular = -data.vector.x * 1.0;
+
+                // If we're not already sending, start
+                if (!sendingInterval) {
+                    sendingInterval = setInterval(() => {
+                        if (currentLinear !== 0 || currentAngular !== 0) {
+                            socket.emit('joystick', {
+                                linear: currentLinear,
+                                angular: currentAngular
+                            });
+                        }
+                    }, 500); // Send every 0.5 sec
+                }
             }
         });
 
         joystick.on('end', function () {
-            socket.emit('joystick', { linear: 0, angular: 0 });
+            // Stop the interval when joystick is released
+            if (sendingInterval) {
+                clearInterval(sendingInterval);
+                sendingInterval = null;
+            }
+
+            // Send one last zero command
+            socket.emit('joystick', {
+                linear: 0,
+                angular: 0
+            });
+
+            currentLinear = 0;
+            currentAngular = 0;
         });
 
         // Status + battery

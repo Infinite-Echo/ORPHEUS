@@ -63,7 +63,9 @@ RUN --mount=type=cache,target=/var/cache/apt \
     ros-humble-opennav-docking \
     ros-humble-slam-toolbox \
     ros-humble-xacro \
-    ros-humble-robot-localization
+    ros-humble-robot-localization \
+    htop \
+    nano
 
 RUN python3 -m pip install --upgrade pip
 
@@ -86,6 +88,8 @@ RUN apt install -y --allow-downgrades /tmp/ros-humble-nav2-controller_1.1.18-0ja
 
 COPY ros-mppi.deb /tmp/
 RUN apt install -y --allow-downgrades /tmp/ros-mppi.deb && apt-mark hold ros-humble-nav2-mppi-controller
+
+COPY argus_camera_mono_node.yaml /opt/ros/humble/share/isaac_ros_argus_camera/config/argus_camera_mono_node.yaml
 
 RUN echo "alias orpheus_source='cd /workspaces/orpheus/ && source install/setup.bash'" | sudo tee --append /etc/bash.bashrc
 RUN echo "alias orpheus_build='cd /workspaces/orpheus/ && colcon build --symlink-install --continue-on-error'" | sudo tee --append /etc/bash.bashrc
