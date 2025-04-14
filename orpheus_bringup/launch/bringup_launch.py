@@ -93,7 +93,7 @@ def generate_launch_description():
 
     declare_slam_map_file_cmd = DeclareLaunchArgument(
         'slam_map_file',
-        default_value=os.path.join(bringup_dir, 'maps', 'capstone_room', 'capstone_room_apr6'))
+        default_value=os.path.join(bringup_dir, 'maps', 'capstone_room', 'capstone_room_apr14_1403'))
     
     declare_slam_mode_cmd = DeclareLaunchArgument(
         'slam_mode',
@@ -152,7 +152,7 @@ def generate_launch_description():
 
     declare_map_yaml_cmd = DeclareLaunchArgument(
         'map',
-        default_value=os.path.join(bringup_dir, 'maps', 'capstone_room', 'capstone_room_apr6.yaml'),
+        default_value=os.path.join(bringup_dir, 'maps', 'capstone_room', 'capstone_room_apr14_1403.yaml'),
         description='Full path to map yaml file to load')
     
     declare_pub_odom_tf_cmd = DeclareLaunchArgument(

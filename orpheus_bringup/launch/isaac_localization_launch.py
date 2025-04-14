@@ -42,7 +42,7 @@ def generate_launch_description():
     
     declare_map_file_cmd = DeclareLaunchArgument(
         'map_file',
-        default_value=os.path.join(bringup_dir, 'maps', 'capstone_room', 'capstone_room_apr6.yaml'))
+        default_value=os.path.join(bringup_dir, 'maps', 'capstone_room', 'capstone_room_apr14_1403.yaml'))
     
     occupancy_grid_localizer_node = ComposableNode(
             package='isaac_ros_occupancy_grid_localizer',
@@ -52,7 +52,7 @@ def generate_launch_description():
                 'use_sim_time': use_sim_time,
                 'loc_result_frame': 'map',
                 'map_yaml_path': map_file,
-                'image': 'capstone_room_apr6.png'
+                'image': 'capstone_room_apr14_1403.png'
             }],
             remappings=[('localization_result', '/initialpose')])
 
