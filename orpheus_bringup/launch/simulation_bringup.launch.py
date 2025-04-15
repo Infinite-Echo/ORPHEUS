@@ -70,7 +70,7 @@ def generate_launch_description():
     declare_map_yaml_cmd = DeclareLaunchArgument(
         'map',
         default_value=os.path.join(
-            bringup_dir, 'maps', 'doorway_sim/doorway_sim.yaml'),
+            bringup_dir, 'maps', 'doorway_sim/doorway_sim_new.yaml'),
         description='Full path to map file to load')
 
     declare_use_sim_time_cmd = DeclareLaunchArgument(
@@ -189,7 +189,7 @@ def generate_launch_description():
     )
 
     declare_use_isaac_ros_localization_cmd = DeclareLaunchArgument(
-        'use_isaac_ros_localization', default_value='False',
+        'use_isaac_ros_localization', default_value='True',
     )
 
     declare_front_panel_serial_port_cmd = DeclareLaunchArgument(

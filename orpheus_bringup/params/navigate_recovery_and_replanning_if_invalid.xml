@@ -16,13 +16,14 @@
                   <GlobalUpdatedGoal/>
                 </Inverter>
                 <IsPathValid path="{path}"/>
+                <TimeExpired seconds="2.0"/>
               </ReactiveSequence>
               <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
             </Fallback>
             <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
           </RecoveryNode>
         </RateController>
-        <RecoveryNode number_of_retries="1" name="RecoveryFollowPath">
+        <RecoveryNode number_of_retries="2" name="RecoveryFollowPath">
           <FollowPath path="{path}" controller_id="FollowPath"/>
           <ClearEntireCostmap name="ClearLocalCostmap-Context" service_name="local_costmap/clear_entirely_local_costmap"/>
         </RecoveryNode>
@@ -35,8 +36,10 @@
             <ClearEntireCostmap name="ClearGlobalCostmap-Subtree" service_name="global_costmap/clear_entirely_global_costmap"/>
           </Sequence> -->
           <!-- <Spin name="SpinRecovery" spin_dist="1.57"/> -->
-          <Wait name="WaitRecovery" wait_duration="2"/>
-          <!-- <BackUp name="BackUpRecovery" backup_dist="0.30" backup_speed="0.15"/> -->
+          <Sequence name="BackupAndWait">
+            <BackUp name="BackUpRecovery" backup_dist="0.30" backup_speed="0.3"/>
+            <Wait name="WaitRecovery" wait_duration="2"/>
+          </Sequence>
         </RoundRobin>
       </ReactiveFallback>
     </RecoveryNode>

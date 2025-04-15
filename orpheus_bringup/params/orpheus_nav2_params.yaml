@@ -126,6 +126,17 @@ bt_navigator_rclcpp_node:
   ros__parameters:
     use_sim_time: True
 
+behavior_server:
+  ros__parameters:
+    use_sim_time: True
+    global_frame: odom
+    robot_base_frame: base_link
+    transform_tolerance: 0.5
+    simulate_ahead_time: 1.0
+    max_rotational_vel: 1.0
+    min_rotational_vel: 0.4
+    rotational_acc_lim: 3.2
+
 controller_server:
   ros__parameters:
     use_sim_time: True
@@ -168,7 +179,7 @@ controller_server:
       regulated_linear_scaling_min_speed: 0.25
       use_rotate_to_heading: true
       allow_reversing: false
-      rotate_to_heading_min_angle: 0.785
+      rotate_to_heading_min_angle: 0.2
       max_angular_accel: 3.2
       max_robot_pose_search_dist: 10.0
 
@@ -301,6 +312,7 @@ planner_server_rclcpp_node:
 
 recoveries_server:
   ros__parameters:
+    use_sim_time: True
     costmap_topic: local_costmap/costmap_raw
     footprint_topic: local_costmap/published_footprint
     cycle_frequency: 10.0
@@ -326,7 +338,6 @@ recoveries_server:
     global_frame: odom
     robot_base_frame: base_link
     transform_timeout: 0.5
-    use_sim_time: true
     simulate_ahead_time: 2.0
     max_rotational_vel: 1.0
     min_rotational_vel: 0.4
@@ -386,8 +397,8 @@ slam_toolbox:
     # General Parameters
     use_scan_matching: true
     use_scan_barycenter: false #maybe affects turning lag but keep false for now
-    minimum_travel_distance: 0.01
-    minimum_travel_heading: 0.01
+    minimum_travel_distance: 0.1
+    minimum_travel_heading: 0.1
     scan_buffer_size: 10
     scan_buffer_maximum_scan_distance: 4.0
     link_match_minimum_response_fine: 0.1  

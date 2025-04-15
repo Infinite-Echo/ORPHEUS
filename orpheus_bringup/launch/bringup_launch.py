@@ -308,7 +308,17 @@ def generate_launch_description():
         prefix=['taskset -c 0-1'],
         parameters=[{'station_database_file': station_database_file,
                      'serial_port': front_panel_serial_port}],
+        condition=UnlessCondition(use_sim_time),
     )
+
+    commander_node = Node(
+        package='orpheus_commander',
+        executable='commander_node',
+        output=['screen'],
+        parameters=[{'station_database_file': station_database_file,}],
+        condition=IfCondition(use_sim_time),
+    )
+
 
     web_server = Node(
         package='orpheus_web_control',
@@ -449,6 +459,7 @@ def generate_launch_description():
     ld.add_action(vesc_bringup_cmd)
     ld.add_action(lidar_node)
     ld.add_action(front_panel_node)
+    ld.add_action(commander_node)
     ld.add_action(web_server)
     ld.add_action(robot_localization_node)
     ld.add_action(bringup_cmd_group)

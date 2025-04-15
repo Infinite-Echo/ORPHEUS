@@ -6,6 +6,7 @@ from sensor_msgs.msg import BatteryState
 from flask import Flask, render_template, redirect, url_for
 from flask_socketio import SocketIO, emit
 import threading
+from std_srvs.srv import Empty
 
 import os
 from ament_index_python.packages import get_package_share_directory
@@ -23,6 +24,7 @@ class OrpheusWebServer(Node):
         self.vel_pub = self.create_publisher(Twist, 'cmd_vel', 10)
         self.status_sub = self.create_subscription(String, 'status', self.status_cb, 10)
         self.batt_sub = self.create_subscription(BatteryState, 'battery_state', self.batt_cb, 10)
+        self.localize_client = self.create_client(Empty, '/trigger_grid_search_localization')
 
         @self.app.route('/')
         def index():
@@ -64,8 +66,11 @@ class OrpheusWebServer(Node):
             self.cmd_pub.publish(String(data='TIME5'))
         elif cmd == 'STAY':
             self.cmd_pub.publish(String(data=f'TIME{int(cmd.removeprefix("STAY"))}'))
-        elif cmd == 'RETURN':
+        elif cmd == 'HOME':
             self.cmd_pub.publish(String(data=f'RETURN'))
+        elif cmd == 'LOCALIZE':
+            if self.localize_client.service_is_ready():
+                self.localize_client.call_async(Empty.Request())
 
     def display_confirm_screen(self):
         self.socketio.emit('show_confirm', {})
