@@ -28,7 +28,7 @@ from slam_toolbox.srv import DeserializePoseGraph
 from geometry_msgs.msg import Pose2D, PoseWithCovarianceStamped, PoseWithCovariance
 from transforms3d.euler import quat2euler
 
-WHITE = [20, 20, 20]
+WHITE = [100, 100, 100]
 RED = [100, 0, 0]
 ORANGE = [0, 0, 0]
 YELLOW = [0, 0, 0]
@@ -39,7 +39,7 @@ PURPLE = [100, 0, 100]
 
 class FrontPanel(Node):
     ROBOT_STATUS_COLORS = {
-        'INITIALIZING': WHITE, #IDLING
+        'INIT': WHITE, #IDLING
         'SUCCESS': WHITE, #IDLING
         'IDLING': GREEN, #IDLING
         'REBOOTING': YELLOW, #REBOOTING
@@ -48,6 +48,12 @@ class FrontPanel(Node):
         'CHARGING': ORANGE, #CHARGING
         'ERROR': RED, #ERROR
         'MANUAL': PURPLE, #MANUAL
+        'DOCKING FAILED': RED, #MANUAL
+        'UNDOCKING FAILED': RED, #MANUAL
+        'NAV FAILED': RED, #MANUAL
+        'RESUMING': BLUE, #MANUAL
+        'SUCCESS': GREEN, #MANUAL
+        'RECOVER FAILED': RED, #MANUAL
     }
 
     # ROBOT_STATUS_STRINGS = {
@@ -65,12 +71,13 @@ class FrontPanel(Node):
         self.stations = {}
         self.init_params()
         self.uart_tx_buffer = []
-        self.status = 'Initializing'
+        self.last_status_sent = ''
+        self.status = 'INIT'
         self.status_time = self.get_clock().now()
         self.front_panel_ready_flag = True
         self.navigator = navigator_node
         self.command_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
-        self.status_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
+        self.status_cb_group = rclpy.callback_groups.ReentrantCallbackGroup()
         self.command_sub = self.create_subscription(String, '/commands', self.parse_command, 10, callback_group=self.command_cb_group)
         self.uart = serial.Serial(port=self.serial_port, baudrate=115200, parity=serial.PARITY_NONE, timeout=0.5)
         self.status_pub = self.create_publisher(String, '/status', 10, callback_group=self.command_cb_group)
@@ -89,12 +96,13 @@ class FrontPanel(Node):
                                                                self.recovery_status_cb, 10, callback_group=self.status_cb_group)
         self.localize_sub = self.create_subscription(PoseWithCovarianceStamped, '/localization_result', self.localize_cb, 
                                                                 10, callback_group=self.command_cb_group)
-        self.grid_search_client = self.create_client(EmptySrv, '/trigger_grid_search_localization')
+        self.grid_search_client = self.create_client(EmptySrv, '/trigger_grid_search_localization', callback_group=self.command_cb_group)
         self.localize_client = self.create_client(DeserializePoseGraph, '/slam_toolbox/deserialize_map', callback_group=self.command_cb_group)
         self.ip_sub = self.create_subscription(String, '/ip', self.ip_cb, 10, callback_group=self.command_cb_group)
         self.uart_timer = self.create_timer(0.5, self.read_uart, self.command_cb_group)
         self.battery_monitor = BatteryMonitor(self, self.uart)
         uart_send_rgb(self.uart, 0, 0, 100, 0, 0) # Set Power LED
+        # uart_send_rgb(self.uart, 1, 0, 100, 0, 0) # Set Power LED
         self.get_logger().info('Front Panel Node Intialized')
 
     def ip_cb(self, msg: String):
@@ -174,14 +182,17 @@ class FrontPanel(Node):
                 #potentially send error
 
     def status_cb(self):
-        self.status_pub.publish(String(data=self.status))
-        try:
-            color = self.ROBOT_STATUS_COLORS[self.status.upper()]
-            self.get_logger().debug(f'STATUS: {self.status}')
+        if self.status != self.last_status_sent:
+            self.status_pub.publish(String(data=self.status))
             uart_send_status(self.uart, self.status)
-            uart_send_rgb(self.uart, 1, 0, color[0], color[1], color[2])
-        except KeyError:
-            self.get_logger().warn(f'Unknown Status: "{self.status}"')
+            try:
+                color = self.ROBOT_STATUS_COLORS[self.status.upper()]
+                self.get_logger().info(f'STATUS: {self.status}')
+                uart_send_rgb(self.uart, 1, 1, color[0], color[1], color[2])
+                uart_send_rgb(self.uart, 2, 1, color[0], color[1], color[2])
+            except KeyError:
+                self.get_logger().warn(f'Unknown Status: "{self.status}"')
+            self.last_status_sent = self.status
 
     def buzz(self, mode: np.uint8, value: np.uint8):
         uart_send_buzz(self.uart, mode, value)
@@ -220,6 +231,7 @@ class FrontPanel(Node):
     def parse_command(self, msg: String):
         line = msg.data
         command = ''
+        self.get_logger().info(f'Got Command: {line}')
         if line.startswith('COME'):
             command = line.removeprefix('COME')
             command = int(command)
@@ -227,6 +239,7 @@ class FrontPanel(Node):
         elif line.startswith('TIME'):
             command = line.removeprefix('TIME').removesuffix('\x00')
             command = int(command)
+            self.stay(command)
         elif line.startswith('RETURN'):
             self.buzz(0,1)
             self.home()
@@ -257,23 +270,14 @@ class FrontPanel(Node):
 
     def home(self):
         self.cancel_task()
-        dock_pose = PoseStamped()
-        dock_pose.header.stamp = self.get_clock().now().to_msg()
-        dock_pose.header.frame_id = "map"
-        dock_pose.pose.position.x = 0.0
-        dock_pose.pose.position.y = 0.0
-        dock_pose.pose.position.z = 0.0
-        dock_pose.pose.orientation.x = 0.0
-        dock_pose.pose.orientation.y = 0.0
-        dock_pose.pose.orientation.z = 0.0
-        dock_pose.pose.orientation.w = 1.0
-        self.navigator.goToPose(dock_pose)
-        # self.navigator.dockRobot(dock_pose, dock_type="simple_dock")
+        dock_pose = self.stations[0].get_pose(self)
+        # self.navigator.goToPose(dock_pose)
+        self.navigator.dockRobot(dock_pose, dock_type="simple_dock")
 
     def stay(self, duration: int = 30):
         #probably should make it so that stay timer doesn't start until navigation is finished
         # May need to handle what happens if another timer is already active
-        self.stay_timer = self.create_timer(duration*60, self.timer_finished)
+        self.stay_timer = self.create_timer(float(duration*60), self.timer_finished)
 
     def destroy_stay_timer(self):
         try:

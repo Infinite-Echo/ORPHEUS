@@ -3,13 +3,13 @@ Map: '' # Path or name of slam map
 Stations:
   - name: 'Charger'
     id: 0
-    global_pose: [0.0, 0.0, 0.0]
-    global_orientation: [0.0, 0.0, 0.0, 1.0]
+    global_pose: [0.847850702632442, 0.3267638269141073, 0.0]
+    global_orientation: [0.0, 0.0, -0.3636933384063282, 0.9315187360428453]
     use_docking: True
   - name: 'Station 1'
     id: 1
-    global_pose: [3.884468983231462, 0.8067239426408191, 0.0] #x, y, yaw (yaw being the direction the robot should end in)
-    global_orientation: [0.0, 0.0, -0.39290188522879027, 0.9195803981075622]
+    global_pose: [4.086804513017227, 0.9209472015489453, 0.0] #x, y, yaw (yaw being the direction the robot should end in)
+    global_orientation: [0.0, 0.0, -0.29182805019479513, 0.9564707988848923]
     use_docking: False #maybe implement dock database instead of this
   - name: 'Station 2'
     id: 2

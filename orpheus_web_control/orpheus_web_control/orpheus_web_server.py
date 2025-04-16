@@ -63,7 +63,7 @@ class OrpheusWebServer(Node):
         if cmd.startswith('COME'):
             self.cmd_pub.publish(String(data=cmd))
             self.cmd_pub.publish(String(data='TIME5'))
-        elif cmd == 'STAY':
+        elif cmd.startswith('STAY'):
             self.cmd_pub.publish(String(data=f'TIME{int(cmd.removeprefix("STAY"))}'))
         elif cmd == 'HOME':
             self.cmd_pub.publish(String(data=f'RETURN'))
