@@ -307,7 +307,8 @@ def generate_launch_description():
         output='screen',
         prefix=['taskset -c 0-1'],
         parameters=[{'station_database_file': station_database_file,
-                     'serial_port': front_panel_serial_port}],
+                     'serial_port': front_panel_serial_port,
+                     'map_file': slam_map_file}],
         condition=UnlessCondition(use_sim_time),
     )
 
@@ -318,7 +319,6 @@ def generate_launch_description():
         parameters=[{'station_database_file': station_database_file,}],
         condition=IfCondition(use_sim_time),
     )
-
 
     web_server = Node(
         package='orpheus_web_control',
@@ -347,6 +347,15 @@ def generate_launch_description():
         parameters=[{'robot_description': robot_description}],
         condition=UnlessCondition(use_sim_time)
     )
+
+    isaac_ros_localization = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(bringup_dir, 'launch',
+                                                    'isaac_localization_launch.py')),
+        condition=IfCondition(use_isaac_ros_localization),
+        launch_arguments={'map_file': map_yaml_file,
+                            'use_sim_time': use_sim_time,
+                            'params_file': params_file,
+                            'use_composition': use_composition,}.items())
 
     # Specify the actions
     bringup_cmd_group = GroupAction([
@@ -463,6 +472,7 @@ def generate_launch_description():
     ld.add_action(web_server)
     ld.add_action(robot_localization_node)
     ld.add_action(bringup_cmd_group)
+    ld.add_action(isaac_ros_localization)
     ld.add_action(apriltag_bringup_cmd)
     ld.add_action(isaac_ros_bringup_cmd)
     ld.add_action(jetson_stats_bringup_cmd)

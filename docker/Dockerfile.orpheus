@@ -75,6 +75,7 @@ RUN sudo python3 -m pip install --ignore-installed -U\
     Flask \
     Flask-SocketIO \
     jetson-stats \
+    transforms3d \
     pyserial
 
 # RUN --mount=type=cache,target=/var/cache/apt \

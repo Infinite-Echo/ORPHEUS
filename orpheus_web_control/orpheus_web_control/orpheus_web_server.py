@@ -24,7 +24,6 @@ class OrpheusWebServer(Node):
         self.vel_pub = self.create_publisher(Twist, 'cmd_vel', 10)
         self.status_sub = self.create_subscription(String, 'status', self.status_cb, 10)
         self.batt_sub = self.create_subscription(BatteryState, 'battery_state', self.batt_cb, 10)
-        self.localize_client = self.create_client(Empty, '/trigger_grid_search_localization')
 
         @self.app.route('/')
         def index():
@@ -69,8 +68,7 @@ class OrpheusWebServer(Node):
         elif cmd == 'HOME':
             self.cmd_pub.publish(String(data=f'RETURN'))
         elif cmd == 'LOCALIZE':
-            if self.localize_client.service_is_ready():
-                self.localize_client.call_async(Empty.Request())
+            self.cmd_pub.publish(String(data=f'LOCALIZE'))
 
     def display_confirm_screen(self):
         self.socketio.emit('show_confirm', {})

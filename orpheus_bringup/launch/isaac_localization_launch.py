@@ -52,14 +52,19 @@ def generate_launch_description():
                 'use_sim_time': use_sim_time,
                 'loc_result_frame': 'map',
                 'map_yaml_path': map_file,
-                'image': 'capstone_room_apr14_1403.png'
+                'image': 'capstone_room_apr14_1403.png',
+                'origin': [-4.47, -5.7, 0.0],
             }],
-            remappings=[('localization_result', '/initialpose')])
+            # remappings=[('localization_result', '/initialpose')]
+            )
 
     laserscan_to_flatscan_node = ComposableNode(
         package='isaac_ros_pointcloud_utils',
         plugin='nvidia::isaac_ros::pointcloud_utils::LaserScantoFlatScanNode',
         name='laserscan_to_flatscan',
+        parameters=[{
+                'use_sim_time': use_sim_time,
+        }],
         # remappings=[('flatscan', '/flatscan_localization')],
         )
 
@@ -72,6 +77,7 @@ def generate_launch_description():
             occupancy_grid_localizer_node,
             laserscan_to_flatscan_node
         ],
+        prefix=['taskset -c 4'],
         output='screen'
     )
 

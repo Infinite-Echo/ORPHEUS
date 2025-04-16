@@ -175,14 +175,14 @@ def generate_launch_description():
         ],
     )
 
-    isaac_ros_localization = IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(os.path.join(bringup_dir, 'launch',
-                                                       'isaac_localization_launch.py')),
-            condition=IfCondition(use_isaac_ros_localization),
-            launch_arguments={'map_file': map_yaml_file,
-                              'use_sim_time': use_sim_time,
-                              'params_file': params_file,
-                              'use_composition': use_composition,}.items())
+    # isaac_ros_localization = IncludeLaunchDescription(
+    #         PythonLaunchDescriptionSource(os.path.join(bringup_dir, 'launch',
+    #                                                    'isaac_localization_launch.py')),
+    #         condition=IfCondition(use_isaac_ros_localization),
+    #         launch_arguments={'map_file': map_yaml_file,
+    #                           'use_sim_time': use_sim_time,
+    #                           'params_file': params_file,
+    #                           'use_composition': use_composition,}.items())
 
     # Create the launch description and populate
     ld = LaunchDescription()
@@ -205,6 +205,6 @@ def generate_launch_description():
     # Add the actions to launch all of the localiztion nodes
     ld.add_action(load_nodes)
     ld.add_action(load_composable_nodes)
-    ld.add_action(isaac_ros_localization)
+    # ld.add_action(isaac_ros_localization)
 
     return ld
