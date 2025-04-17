@@ -20,6 +20,7 @@ setup(
     tests_require=['pytest'],
     py_modules=['orpheus_commander.battery_monitor',
                 'orpheus_commander.station',
+                'orpheus_commander.status',
                 'orpheus_commander.uart_utils',
                 'orpheus_commander.orpheus_navigator'],
     entry_points={

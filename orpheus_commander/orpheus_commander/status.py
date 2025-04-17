@@ -1,0 +1,39 @@
+WHITE = [50,50,50]
+RED = [50,0,0]
+ORANGE = [50,25,0]
+YELLOW = [25,25,0]
+GREEN = [0,50,0]
+BLUE = [0,0,50]
+CYAN = [0,0xFF,0xFD]
+PURPLE = [50,0,50]
+OFF = [0, 0, 0]
+
+STATIC = 0
+FLASHING = 1
+
+ROBOT_STATUS_LED1_LUT = {
+    'INIT'            : (FLASHING, WHITE),
+    'INITIALIZING'    : (FLASHING, WHITE),
+    'IDLE'            : (STATIC, WHITE),
+    'IDLING'          : (STATIC, WHITE),
+    'CHARGING'        : (FLASHING, ORANGE),
+    'FULLY CHARGED'   : (STATIC, ORANGE),
+    'REBOOTING'       : (FLASHING, WHITE),
+    'RECOVERING'      : (FLASHING, YELLOW),
+    'RESUMING'        : (FLASHING, GREEN),
+    'NAVIGATING'      : (FLASHING, GREEN),
+    'SUCCESS'         : (STATIC, GREEN),
+    'ERROR'           : (FLASHING, RED),
+    'NAV FAILED'      : (STATIC, RED),
+    'DOCKING FAILED'  : (FLASHING, RED),
+    'UNDOCKING FAILED': (FLASHING, RED),
+    'MANUAL'          : (FLASHING, PURPLE),
+}
+
+ROBOT_STATUS_LED2_LUT = {
+    'RECOVERING'      : (FLASHING, GREEN),
+    'RESUMING'        : (STATIC, GREEN),
+    'SUCCESS'         : (STATIC, OFF),
+    'RECOVER FAILED'  : (STATIC, RED),
+    'NAV FAILED'      : (STATIC, RED),
+}

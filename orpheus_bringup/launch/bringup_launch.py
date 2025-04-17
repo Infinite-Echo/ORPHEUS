@@ -298,6 +298,7 @@ def generate_launch_description():
          output='screen',
          prefix=['taskset -c 2'],
          parameters=[configured_params],
+         remappings=[('/odometry/filtered', '/odom')],
          condition=UnlessCondition(pub_odom_tf)
     )
 

@@ -1,4 +1,5 @@
 from serial import Serial
+from rclpy.logging import get_logger
 
 def uart_send(uart: Serial, msg: bytes):
     uart.write(msg)
