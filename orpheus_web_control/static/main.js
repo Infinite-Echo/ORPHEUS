@@ -13,6 +13,7 @@ function resetUI() {
     document.getElementById('home-confirm').style.display = 'none';
     document.getElementById('tools-buttons').style.display = 'none';
     document.getElementById('tools-station-buttons').style.display = 'none';
+    document.getElementById('map-tools-zone').style.display = 'none';
 }
 
 // COME
@@ -103,9 +104,10 @@ function requestMap(selectElement) {
     socket.emit('request_map', { 'map_name':selectedMap });
 }
 
-function confirmMap(map_element) {
-    const selectedMap = map_element.value;
+function confirmMap() {
+    const selectedMap = document.getElementById('map-select').value;
     socket.emit('change_map', {'map_name':selectedMap});
+    resetUI();
 }
 
 function confirmStationCreation() {
