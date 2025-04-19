@@ -16,7 +16,7 @@ static_dir = os.path.join(get_package_share_directory('orpheus_web_control'), 's
 class OrpheusWebServer(Node):
     def __init__(self):
         super().__init__('orpheus_web_server')
-        self.lastest_status = 'INITIALIZING'
+        self.latest_status = 'INITIALIZING'
         self.latest_battery = 100
         self.app = Flask(__name__, template_folder=template_dir, static_folder=static_dir)
         self.socketio = SocketIO(self.app)
@@ -41,14 +41,14 @@ class OrpheusWebServer(Node):
         
         @self.socketio.on('connect')
         def handle_connect():
-            self.socketio.emit('status', {'status': self.lastest_status})
+            self.socketio.emit('status', {'status': self.latest_status})
             self.socketio.emit('battery', {'percentage': self.latest_battery})
 
     def status_cb(self, status: String):
         # Display status on web page where placeholder is
-        self.lastest_status = status.data
-        self.get_logger().debug(f'Received status: {self.lastest_status}')
-        self.socketio.emit('status', {'status': self.lastest_status})
+        self.latest_status = status.data
+        self.get_logger().debug(f'Received status: {self.latest_status}')
+        self.socketio.emit('status', {'status': self.latest_status})
 
     def batt_cb(self, batt_state: BatteryState):
         if batt_state.percentage != self.latest_battery:
@@ -69,6 +69,10 @@ class OrpheusWebServer(Node):
             self.cmd_pub.publish(String(data=f'RETURN'))
         elif cmd == 'LOCALIZE':
             self.cmd_pub.publish(String(data=f'LOCALIZE'))
+        elif cmd.startswith('STATION'):
+            self.cmd_pub.publish(String(data=cmd))
+        elif cmd.startswith('LOAD'):
+            self.cmd_pub.publish(String(data='LOAD'))
 
     def display_confirm_screen(self):
         self.socketio.emit('show_confirm', {})

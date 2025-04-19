@@ -21,6 +21,7 @@ def generate_launch_description():
     use_composition = LaunchConfiguration('use_composition')
     log_level = LaunchConfiguration('log_level')
     map_file = LaunchConfiguration('map_file')
+    grid_occupancy_image = LaunchConfiguration('grid_occupancy_image')
     
     declare_use_sim_time_cmd = DeclareLaunchArgument(
         'use_sim_time',
@@ -44,6 +45,10 @@ def generate_launch_description():
         'map_file',
         default_value=os.path.join(bringup_dir, 'maps', 'capstone_room', 'capstone_room_apr16.yaml'))
     
+    declare_grid_occupancy_image_cmd = DeclareLaunchArgument(
+        'grid_occupancy_image', default_value='capstone_room_apr16.png',
+    )
+    
     occupancy_grid_localizer_node = ComposableNode(
             package='isaac_ros_occupancy_grid_localizer',
             plugin='nvidia::isaac_ros::occupancy_grid_localizer::OccupancyGridLocalizerNode',
@@ -52,8 +57,8 @@ def generate_launch_description():
                 'use_sim_time': use_sim_time,
                 'loc_result_frame': 'map',
                 'map_yaml_path': map_file,
-                'image': 'capstone_room_apr16.png',
-                'origin': [-5.9, -4.43, 0.0],
+                'image': grid_occupancy_image,
+                'origin': [-5.08, -5.03, 0.0],
             }],
             # remappings=[('localization_result', '/initialpose')]
             )
@@ -88,6 +93,7 @@ def generate_launch_description():
     ld.add_action(declare_use_composition_cmd)
     ld.add_action(declare_log_level_cmd)
     ld.add_action(declare_map_file_cmd)
+    ld.add_action(declare_grid_occupancy_image_cmd)
     ld.add_action(occupancy_grid_localizer_container)
 
     return ld

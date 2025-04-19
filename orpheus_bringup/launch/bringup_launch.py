@@ -47,7 +47,6 @@ def generate_launch_description():
     slam_map_file = LaunchConfiguration('slam_map_file')
     slam_mode = LaunchConfiguration('slam_mode')
     use_navigation = LaunchConfiguration('use_navigation')
-    station_database_file = LaunchConfiguration('station_database_file')
     use_isaac_ros_argus = LaunchConfiguration('use_isaac_ros_argus')
     use_isaac_ros_apriltag = LaunchConfiguration('use_isaac_ros_apriltag')
     use_isaac_ros_localization = LaunchConfiguration('use_isaac_ros_localization')
@@ -55,6 +54,11 @@ def generate_launch_description():
     use_jetson_stats = LaunchConfiguration('use_jetson_stats')
     use_web_server = LaunchConfiguration('use_web_server')
     front_panel_serial_port = LaunchConfiguration('front_panel_serial_port')
+    grid_occupancy_image = LaunchConfiguration('grid_occupancy_image')
+    map_dir = LaunchConfiguration('map_dir')
+    map_name = LaunchConfiguration('map_name')
+    stations_dir = LaunchConfiguration('stations_dir')
+    station_database_name = LaunchConfiguration('station_database_name')
 
     # Map fully qualified names to relative ones so the node's namespace can be prepended.
     # In case of the transforms (tf), currently, there doesn't seem to be a better alternative
@@ -197,10 +201,6 @@ def generate_launch_description():
     declare_use_navigation_cmd = DeclareLaunchArgument(
         'use_navigation', default_value='True'
     )
-    
-    declare_station_database_file_cmd = DeclareLaunchArgument(
-        'station_database_file', default_value=os.path.join(bringup_dir, 'data', 'location_db.yaml')
-    )
 
     declare_use_isaac_ros_argus_cmd = DeclareLaunchArgument(
         'use_isaac_ros_argus', default_value='True',
@@ -236,6 +236,26 @@ def generate_launch_description():
 
     declare_front_panel_serial_port_cmd = DeclareLaunchArgument(
         'front_panel_serial_port', default_value='/dev/ttyTHS1',
+    )
+
+    declare_grid_occupancy_image_cmd = DeclareLaunchArgument(
+        'grid_occupancy_image', default_value='doorway_sim_new.png',
+    )
+
+    declare_map_dir_cmd = DeclareLaunchArgument(
+        'map_dir', default_value=os.path.join(bringup_dir, 'maps'),
+    )
+
+    declare_map_name_cmd = DeclareLaunchArgument(
+        'map_name', default_value='doorway_sim_new',
+    )
+
+    declare_stations_dir_cmd = DeclareLaunchArgument(
+        'stations_dir', default_value=os.path.join(bringup_dir, 'stations'),
+    )
+
+    declare_station_database_name_cmd = DeclareLaunchArgument(
+        'station_database_name', default_value='doorway_sim_new',
     )
 
     vesc_bringup_cmd = IncludeLaunchDescription(
@@ -307,9 +327,11 @@ def generate_launch_description():
         executable='front_panel_node',
         output='screen',
         prefix=['taskset -c 0-1'],
-        parameters=[{'station_database_file': station_database_file,
-                     'serial_port': front_panel_serial_port,
-                     'map_file': slam_map_file}],
+        parameters=[{'serial_port': front_panel_serial_port,
+                     'map_dir': map_dir,
+                     'map_name': map_name,
+                     'stations_dir': stations_dir,
+                     'station_database_name': station_database_name,}],
         condition=UnlessCondition(use_sim_time),
     )
 
@@ -317,7 +339,12 @@ def generate_launch_description():
         package='orpheus_commander',
         executable='commander_node',
         output=['screen'],
-        parameters=[{'station_database_file': station_database_file,}],
+        parameters=[{'serial_port': front_panel_serial_port,
+                     'use_sim_time': use_sim_time,
+                     'map_dir': map_dir,
+                     'map_name': map_name,
+                     'stations_dir': stations_dir,
+                     'station_database_name': station_database_name,}],
         condition=IfCondition(use_sim_time),
     )
 
@@ -356,6 +383,7 @@ def generate_launch_description():
         launch_arguments={'map_file': map_yaml_file,
                             'use_sim_time': use_sim_time,
                             'params_file': params_file,
+                            'grid_occupancy_image': grid_occupancy_image,
                             'use_composition': use_composition,}.items())
 
     # Specify the actions
@@ -452,7 +480,6 @@ def generate_launch_description():
     ld.add_action(declare_pub_odom_tf_cmd)
     ld.add_action(declare_urdf_cmd)
     ld.add_action(declare_use_navigation_cmd)
-    ld.add_action(declare_station_database_file_cmd)
     ld.add_action(declare_use_isaac_ros_argus_cmd)
     ld.add_action(declare_use_isaac_ros_apriltag_cmd)
     ld.add_action(declare_use_isaac_ros_localization_cmd)
@@ -462,6 +489,11 @@ def generate_launch_description():
     ld.add_action(declare_use_controller_params_file_cmd)
     ld.add_action(declare_use_web_server_cmd)
     ld.add_action(declare_front_panel_serial_port_cmd)
+    ld.add_action(declare_grid_occupancy_image_cmd)
+    ld.add_action(declare_map_dir_cmd)
+    ld.add_action(declare_map_name_cmd)
+    ld.add_action(declare_stations_dir_cmd)
+    ld.add_action(declare_station_database_name_cmd)
 
     # Add the actions to launch all of the navigation nodes
     ld.add_action(joint_state_publisher_node)

@@ -84,6 +84,18 @@
             border-style: ridge;
             border-width: thick;
         }
+        .tools-btn { 
+            background-color: darkturquoise; 
+            border-color: darkslategray;
+            border-style: ridge;
+            border-width: thick;
+        }
+        .create-station-btn { 
+            background-color: darkturquoise; 
+            border-color: darkslategray;
+            border-style: ridge;
+            border-width: thick;
+        }
         .back-btn { 
             background-color: brown; 
             border-color: darkslategray;
@@ -169,6 +181,8 @@
         <button class="command-btn stay-btn" onclick="showStayTimer()">STAY</button>
         <button class="command-btn home-btn" onclick="showHomeConfirm()">HOME</button>
         <button class="command-btn localize-btn" onclick="sendCommand('LOCALIZE')">LOCALIZE</button>
+        <button class="command-btn tools-btn" onclick="showToolsMenu()">TOOLS</button>
+        <button class="command-btn tools-btn" onclick="sendCommand('LOAD')">LOAD</button>
     </div>
 
     <!-- COME number buttons 1–5 + Back -->
@@ -179,6 +193,19 @@
         <button class="command-btn back-btn" onclick="resetUI()">Back</button>
         <input id="stay-time-input" type="text" placeholder="1-60" style="margin: 15px; width: 60px; font-size: 1.2rem; text-align: center;" />
         <button class="command-btn confirm-btn" onclick="confirmStay()">Confirm</button>
+    </div>
+
+    <!-- TOOLS:  + back/confirm -->
+    <div id="tools-buttons" style="display: none;">
+        <button class="command-btn back-btn" onclick="resetUI()">Back</button>
+        <button class="command-btn create-station-btn" onclick="showCreateStation()">Create Station</button>
+    </div>
+
+    <div id="tools-station-buttons" style="display: none;">
+        <button class="command-btn back-btn" onclick="showToolsMenu()">Back</button>
+        <input id="tools-station-id-input" type="text" placeholder="0-5" 
+               style="margin: 15px; width: 60px; font-size: 1.2rem; text-align: center;" />
+        <button class="command-btn confirm-btn" onclick="confirmStationCreation()">Confirm</button>
     </div>
 
     <!-- HOME: back/confirm -->
@@ -210,6 +237,8 @@
             document.getElementById('confirm-buttons').style.display = 'none';
             document.getElementById('stay-timer').style.display = 'none';
             document.getElementById('home-confirm').style.display = 'none';
+            document.getElementById('tools-buttons').style.display = 'none';
+            document.getElementById('tools-station-buttons').style.display = 'none';
         }
 
         // COME
@@ -268,6 +297,33 @@
             else {
                 sendCommand(`STAY${value}`);
                 document.getElementById('stay-time-input').value = '';
+                resetUI();
+            }
+        }
+
+        function showToolsMenu() {
+            document.getElementById('command-buttons').style.display = 'none';
+            document.getElementById('tools-station-buttons').style.display = 'none';
+            document.getElementById('tools-buttons').style.display = 'flex';
+            document.getElementById('tools-buttons').style.justifyContent = 'center';
+            document.getElementById('tools-buttons').style.gap = '10px';
+        }
+
+        function showCreateStation() {
+            document.getElementById('tools-buttons').style.display = 'none';
+            document.getElementById('tools-station-buttons').style.display = 'flex';
+            document.getElementById('tools-station-buttons').style.justifyContent = 'center';
+            document.getElementById('tools-station-buttons').style.gap = '10px';
+        }
+
+        function confirmStationCreation() {
+            let value = parseInt(document.getElementById('tools-station-id-input').value);
+            if (isNaN(value) || value < 0 || value > 5) {
+                document.getElementById('tools-station-id-input').value = '1';
+            }
+            else {
+                sendCommand(`STATION${value}`);
+                document.getElementById('tools-station-id-input').value = '';
                 resetUI();
             }
         }

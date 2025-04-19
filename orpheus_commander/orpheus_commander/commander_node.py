@@ -1,166 +1,57 @@
 import rclpy
-import rclpy.callback_groups
-import rclpy.exceptions
 import rclpy.executors
+import rclpy.exceptions
+import rclpy.callback_groups
 from rclpy import Parameter
-from rclpy.action import ActionClient
 from rclpy.node import Node
-from geometry_msgs.msg import PoseStamped
+from rclpy.action import ActionClient
 from std_msgs.msg import String, UInt32, UInt8
-import rclpy.time
-from opennav_docking_msgs.action import DockRobot
-import serial
-import numpy as np
+from geometry_msgs.msg import PoseStamped
 from sensor_msgs.msg import BatteryState
 from orpheus_commander.battery_monitor import BatteryMonitor
 from orpheus_commander.orpheus_navigator import OrpheusNavigator
-import yaml
-from orpheus_commander.station import Station
+from orpheus_commander.station import StationManager
+from orpheus_commander.status import StatusManager
 from orpheus_commander.uart_utils import *
-import time
-from action_msgs.msg import GoalStatusArray, GoalInfo, GoalStatus
-from std_msgs.msg import Empty
-from builtin_interfaces.msg import Time as TimeMsg
-from rclpy.time import Time
-from nav2_msgs.action import NavigateThroughPoses, NavigateToPose
-
-WHITE = [20, 20, 20]
-RED = [100, 0, 0]
-ORANGE = [0, 0, 0]
-YELLOW = [0, 0, 0]
-GREEN = [0, 100, 0]
-BLUE = [0, 0, 100]
-CYAN = [0, 0xFF, 0xFD]
-PURPLE = [100, 0, 100]
+from std_srvs.srv import Empty as EmptySrv
+from slam_toolbox.srv import DeserializePoseGraph
+from geometry_msgs.msg import Pose2D, PoseWithCovarianceStamped, PoseWithCovariance
+from transforms3d.euler import quat2euler
+import yaml
+import serial
+import numpy as np
 
 class FrontPanel(Node):
-    ROBOT_STATUS_COLORS = {
-        'INITIALIZING': WHITE, #IDLING
-        'IDLING': GREEN, #IDLING
-        'REBOOTING': YELLOW, #REBOOTING
-        'NAVIGATING': BLUE, #NAVIGATING
-        'RECOVERING': CYAN, #RECOVERING
-        'CHARGING': ORANGE, #CHARGING
-        'ERROR': RED, #ERROR
-        'MANUAL': PURPLE, #MANUAL
-    }
-
-    # ROBOT_STATUS_STRINGS = {
-    #     'IDLING': GREEN,
-    #     'REBOOTING': YELLOW,
-    #     'NAVIGATING': BLUE,
-    #     'RECOVERING': CYAN,
-    #     'CHARGING': ORANGE,
-    #     'ERROR': RED,
-    #     'MANUAL': PURPLE,
-    # }
-
     def __init__(self, navigator_node: OrpheusNavigator):
         super().__init__('front_panel_node')
         self.stations = {}
         self.init_params()
         self.uart_tx_buffer = []
-        self.status = 'Initializing'
-        self.status_time = self.get_clock().now()
         self.front_panel_ready_flag = True
+        self.last_known_pose = PoseWithCovarianceStamped()
         self.navigator = navigator_node
-        self.command_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
-        self.status_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
-        self.command_sub = self.create_subscription(String, '/commands', self.parse_command, 10, callback_group=self.command_cb_group)
+        self.status_manager = StatusManager(self)
+        self.station_manager = StationManager(self)
+        self.pose_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
+        self.pose_sub = self.create_subscription(PoseWithCovarianceStamped, '/pose', self.pose_cb, 10, callback_group=self.pose_cb_group)
         # self.uart = serial.Serial(port=self.serial_port, baudrate=115200, parity=serial.PARITY_NONE, timeout=0.5)
-        self.status_pub = self.create_publisher(String, '/status', 10, callback_group=self.command_cb_group)
-        self.status_timer = self.create_timer(1.0, self.status_cb, callback_group=self.status_cb_group)
-        self.navigate_to_pose_status_sub = self.create_subscription(GoalStatusArray, '/navigate_to_pose/_action/status', 
-                                                               self.navigate_to_pose_status_cb, 10, callback_group=self.status_cb_group)
-        self.dock_status_sub = self.create_subscription(GoalStatusArray, '/dock_robot/_action/status', 
-                                                               self.dock_robot_status_cb, 10, callback_group=self.status_cb_group)
-        self.undock_status_sub = self.create_subscription(GoalStatusArray, '/undock_robot/_action/status', 
-                                                               self.undock_robot_status_cb, 10, callback_group=self.status_cb_group)
-        self.wait_status_sub = self.create_subscription(GoalStatusArray, '/wait/_action/status', 
-                                                               self.recovery_status_cb, 10, callback_group=self.status_cb_group)
-        self.backup_status_sub = self.create_subscription(GoalStatusArray, '/backup/_action/status', 
-                                                               self.recovery_status_cb, 10, callback_group=self.status_cb_group)
-        self.spin_status_sub = self.create_subscription(GoalStatusArray, '/backup/_action/spin', 
-                                                               self.recovery_status_cb, 10, callback_group=self.status_cb_group)
+        # self.battery_monitor = BatteryMonitor(self, self.uart)
+        self.command_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
+        self.command_sub = self.create_subscription(String, '/commands', self.parse_command, 10, callback_group=self.command_cb_group)
         self.ip_sub = self.create_subscription(String, '/ip', self.ip_cb, 10, callback_group=self.command_cb_group)
         # self.uart_timer = self.create_timer(0.5, self.read_uart, self.command_cb_group)
-        # self.battery_monitor = BatteryMonitor(self, self.uart)
         # uart_send_rgb(self.uart, 0, 0, 100, 0, 0) # Set Power LED
         self.get_logger().info('Front Panel Node Intialized')
 
     def ip_cb(self, msg: String):
-        # uart_send_ip(self.uart, msg.data)
-        pass
+        uart_send_ip(self.uart, msg.data)
 
-    def navigate_to_pose_status_cb(self, msg: GoalStatusArray):
-        goal_info = msg.status_list.pop()
-        goal_time = Time.from_msg(goal_info.goal_info.stamp)
-        self.get_logger().info(f'Status Time: {goal_time}')
-        if goal_time >= self.status_time:
-            self.status_time = goal_time
-            if goal_info.status == GoalStatus.STATUS_EXECUTING:
-                self.status = 'NAVIGATING'
-            elif goal_info.status == GoalStatus.STATUS_SUCCEEDED:
-                self.status = 'SUCCESS'
-            elif goal_info.status == GoalStatus.STATUS_ABORTED:
-                self.status = 'NAV FAILED'
-                #potentially send error
-
-    def dock_robot_status_cb(self, msg: GoalStatusArray):
-        goal_info = msg.status_list.pop()
-        goal_time = Time.from_msg(goal_info.goal_info.stamp)
-        if goal_time >= self.status_time:
-            self.status_time = goal_time
-            if goal_info.status == GoalStatus.STATUS_EXECUTING:
-                self.status = 'DOCKING'
-            elif goal_info.status == GoalStatus.STATUS_SUCCEEDED:
-                self.status = 'CHARGING'
-                #NOTE: confirm charging with batt monitor in deployment
-            elif goal_info.status == GoalStatus.STATUS_ABORTED:
-                self.status = 'DOCKING FAILED'
-                #potentially send error
-
-    def undock_robot_status_cb(self, msg: GoalStatusArray):
-        goal_info = msg.status_list.pop()
-        goal_time = Time.from_msg(goal_info.goal_info.stamp)
-        if goal_time >= self.status_time:
-            self.status_time = goal_time
-            if goal_info.status == GoalStatus.STATUS_EXECUTING:
-                self.status = 'UNDOCKING'
-            elif goal_info.status == GoalStatus.STATUS_SUCCEEDED:
-                self.status = 'IDLING'
-                #NOTE: Possibly need to relocalize after undocking (apriltag or occupancy grid)
-            elif goal_info.status == GoalStatus.STATUS_ABORTED:
-                self.status = 'UNDOCKING FAILED'
-                #potentially send error
-
-    def recovery_status_cb(self, msg: GoalStatusArray):
-        goal_info = msg.status_list.pop()
-        goal_time = Time.from_msg(goal_info.goal_info.stamp)
-        if goal_time >= self.status_time:
-            self.status_time = goal_time
-            if goal_info.status == GoalStatus.STATUS_EXECUTING:
-                self.status = 'RECOVERING'
-            elif goal_info.status == GoalStatus.STATUS_SUCCEEDED:
-                self.status = 'RESUMING'
-                #NOTE: Possibly need to relocalize after undocking (apriltag or occupancy grid)
-            elif goal_info.status == GoalStatus.STATUS_ABORTED:
-                self.status = 'RECOVER FAILED'
-                #potentially send error
-
-    def status_cb(self):
-        self.status_pub.publish(String(data=self.status))
-        try:
-            color = self.ROBOT_STATUS_COLORS[self.status]
-            self.get_logger().debug(f'STATUS: {self.status}')
-            # uart_send_status(self.uart, msg.data)
-            # uart_send_rgb(self.uart, 1, 0, color[0], color[1], color[2])
-        except KeyError:
-            self.get_logger().warn(f'Unknown Status: "{self.status}"')
+    def pose_cb(self, msg: PoseWithCovarianceStamped):
+        self.last_known_pose = msg
 
     def buzz(self, mode: np.uint8, value: np.uint8):
         # uart_send_buzz(self.uart, mode, value)
-        self.get_logger().info(f'BUZZ: Mode={mode}, Value={value}')
+        pass
 
     def RGB(self, LED_num: np.uint8, mode: np.uint8, red: np.uint8, green: np.uint8, blue: np.uint8):
         '''
@@ -178,7 +69,7 @@ class FrontPanel(Node):
             BLUE: 000-255
         '''
         # uart_send_rgb(self.uart, LED_num, mode, red, green, blue)
-        self.get_logger().info(f'RGB: LED_num={LED_num}, Mode={mode}, Red={red}, Green={green}, Blue={blue}')
+        pass
 
     def read_uart(self):
         try:
@@ -197,6 +88,7 @@ class FrontPanel(Node):
     def parse_command(self, msg: String):
         line = msg.data
         command = ''
+        self.get_logger().info(f'Got Command: {line}')
         if line.startswith('COME'):
             command = line.removeprefix('COME')
             command = int(command)
@@ -204,6 +96,7 @@ class FrontPanel(Node):
         elif line.startswith('TIME'):
             command = line.removeprefix('TIME').removesuffix('\x00')
             command = int(command)
+            self.stay(command)
         elif line.startswith('RETURN'):
             self.buzz(0,1)
             self.home()
@@ -212,6 +105,16 @@ class FrontPanel(Node):
             self.front_panel_ready_flag = True
         elif line.startswith('CLEAR'):
             self.error_flag = False
+        elif line.startswith('LOCALIZE'):
+            self.station_manager.localize()
+        elif line.startswith('STATUS'):
+            self.status_manager.set_status(line.removeprefix('STATUS'))
+        elif line.startswith('STATION'):
+            self.station_manager.create_station_at_pose(self.last_known_pose,
+                                                        station_id=int(line.removeprefix('STATION')))
+        elif line.startswith('LOAD'):
+            self.station_manager.load_map()
+            self.get_logger().info('Loaded map test')
         else:
             self.get_logger().warn(f'Received Unknown Serial Message From Front Panel: "{line}"')
 
@@ -219,32 +122,27 @@ class FrontPanel(Node):
         if station_id == 0:
             self.home()
         elif int(station_id) in self.stations:
+            # if self.battery_monitor.is_docked:
+            #     self.navigator.undockRobot('simple_dock')
+            # else:
+            #NOTE: NEEDS TO BE CHANGED SO UNDOCKING HAPPENS FIRST AND THEN NAV SO STATION DOESNT HAVE TO BE REQ'D TWICE
             self.get_logger().info(f'Sending navigation goal to Station {station_id}')
             self.cancel_task()
-            self.navigator.goToPose(self.stations[station_id].get_pose(self))
+            self.navigator.goToPose(self.station_manager.get_station_pose_from_id(station_id))
+            #NOTE: SHOULD CANCEL STAY IF THERE IS AN ERROR
             self.stay(duration)
         else:
             self.get_logger().warn(f'Requested station id "{station_id}" not in database')
 
     def home(self):
         self.cancel_task()
-        dock_pose = PoseStamped()
-        dock_pose.header.stamp = self.get_clock().now().to_msg()
-        dock_pose.header.frame_id = "map"
-        dock_pose.pose.position.x = 0.0
-        dock_pose.pose.position.y = 0.0
-        dock_pose.pose.position.z = 0.0
-        dock_pose.pose.orientation.x = 0.0
-        dock_pose.pose.orientation.y = 0.0
-        dock_pose.pose.orientation.z = 0.0
-        dock_pose.pose.orientation.w = 1.0
-        self.navigator.goToPose(dock_pose)
-        # self.navigator.dockRobot(dock_pose, dock_type="simple_dock")
+        dock_pose = self.station_manager.get_station_pose_from_id(0)
+        self.navigator.dockRobot(dock_pose, dock_type="simple_dock")
 
     def stay(self, duration: int = 30):
         #probably should make it so that stay timer doesn't start until navigation is finished
         # May need to handle what happens if another timer is already active
-        self.stay_timer = self.create_timer(duration*60, self.timer_finished)
+        self.stay_timer = self.create_timer(float(duration*60), self.timer_finished)
 
     def destroy_stay_timer(self):
         try:
@@ -258,33 +156,10 @@ class FrontPanel(Node):
         self.home()
 
     def init_params(self):
-        self.declare_parameter('station_database_file', '')
         self.declare_parameter('serial_port', 'None')
-        use_sim_time = self.get_parameter('use_sim_time')
-        if not use_sim_time.get_parameter_value().bool_value:
-            use_sim_time_param = Parameter('use_sim_time', Parameter.Type.BOOL, True)
-            self.set_parameters([use_sim_time_param])
-        self.station_database_file = self.get_parameter('station_database_file').get_parameter_value().string_value
         self.serial_port = self.get_parameter('serial_port').get_parameter_value().string_value
-        self.init_stations()
-        self.get_logger().info(f'Stations: {self.stations}')
-
-    def init_stations(self):
-        if self.station_database_file != '':
-            try:
-                with open(self.station_database_file, 'r') as file:
-                    stations_yaml = yaml.load(file, Loader=yaml.FullLoader)
-                    stations = stations_yaml['Stations']
-                    for station in stations:
-                        self.get_logger().info(f'Station ID: {type(station["id"])}')
-                        self.stations[station['id']] = Station(station['name'], station['id'], 
-                                                               station['global_pose'], station['global_orientation'])
-            except FileNotFoundError:
-                self.get_logger().warn(f'Unable to open file: "{self.station_database_file}". Does it exist?')
-                return
-            except PermissionError:
-                self.get_logger().warn(f'Unable to open file: "{self.station_database_file}". Insufficient permissions.')
-                return
+        if self.serial_port == 'None':
+            self.serial_port = None
             
     def cancel_task(self):
         self.navigator.cancelTask()
