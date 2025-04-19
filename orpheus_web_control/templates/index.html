@@ -145,6 +145,19 @@
             border-width: thick;
         }
 
+        .map-image {
+            width: 200px;
+        }
+
+        #map-zone {
+            margin-top: 40px;
+            width: 200px;
+            height: 200px;
+            margin-left: auto;
+            margin-right: auto;
+            position: relative;
+        }
+
         #joystick-zone {
             margin-top: 40px;
             width: 200px;
@@ -199,12 +212,29 @@
     <div id="tools-buttons" style="display: none;">
         <button class="command-btn back-btn" onclick="resetUI()">Back</button>
         <button class="command-btn create-station-btn" onclick="showCreateStation()">Create Station</button>
+        <button class="command-btn maps-btn" onclick="showMapTools()">Maps</button>
     </div>
 
     <div id="tools-station-buttons" style="display: none;">
         <button class="command-btn back-btn" onclick="showToolsMenu()">Back</button>
         <input id="tools-station-id-input" type="text" placeholder="0-5" 
                style="margin: 15px; width: 60px; font-size: 1.2rem; text-align: center;" />
+        <button class="command-btn confirm-btn" onclick="confirmStationCreation()">Confirm</button>
+    </div>
+
+    <div id="map-tools-zone" style="display: none;">
+        <button class="command-btn back-btn" onclick="showToolsMenu()">Back</button>
+        <select id="map-select" onchange="requestMap(this)">
+            <option value="">--Please choose an option--</option>
+            <option value="dog">Dog</option>
+            <option value="cat">Cat</option>
+            <option value="hamster">Hamster</option>
+            <option value="parrot">Parrot</option>
+            <option value="spider">Spider</option>
+            <option value="goldfish">Goldfish</option>
+        </select>
+        <!-- <input id="tools-station-id-input" type="text" placeholder="0-5" 
+               style="margin: 15px; width: 60px; font-size: 1.2rem; text-align: center;" /> -->
         <button class="command-btn confirm-btn" onclick="confirmStationCreation()">Confirm</button>
     </div>
 
@@ -218,6 +248,10 @@
     <div id="confirm-buttons" style="display: none;">
         <button class="command-btn back-btn" onclick="goBackToNumbers()">Back</button>
         <button class="command-btn confirm-btn" onclick="confirmNumber()">Confirm</button>
+    </div>
+
+    <div id="map-zone">
+        <img id="map-image" class="map-image" src="{{ url_for('static', filename='capstone_room_apr16.png') }}" alt="Image of Map.">
     </div>
 
     <!-- Joystick -->
@@ -304,6 +338,7 @@
         function showToolsMenu() {
             document.getElementById('command-buttons').style.display = 'none';
             document.getElementById('tools-station-buttons').style.display = 'none';
+            document.getElementById('map-tools-zone').style.display = 'none';
             document.getElementById('tools-buttons').style.display = 'flex';
             document.getElementById('tools-buttons').style.justifyContent = 'center';
             document.getElementById('tools-buttons').style.gap = '10px';
@@ -314,6 +349,18 @@
             document.getElementById('tools-station-buttons').style.display = 'flex';
             document.getElementById('tools-station-buttons').style.justifyContent = 'center';
             document.getElementById('tools-station-buttons').style.gap = '10px';
+        }
+
+        function showMapTools() {
+            document.getElementById('tools-buttons').style.display = 'none';
+            document.getElementById('map-tools-zone').style.display = 'flex';
+            document.getElementById('map-tools-zone').style.justifyContent = 'center';
+            document.getElementById('map-tools-zone').style.gap = '10px';
+        }
+
+        function requestMap(selectElement) {
+            const selectedMap = selectElement.value
+            socket.emit('request_image', { 'map_name':selectedMap });
         }
 
         function confirmStationCreation() {
@@ -398,6 +445,11 @@
             const batteryBar = document.getElementById('battery-level');
             batteryBar.style.width = level + '%';
             batteryBar.style.backgroundColor = level > 50 ? 'limegreen' : level > 20 ? 'orange' : 'red';
+        });
+
+        socket.on('image_data', (msg) => {
+            const img = document.getElementById('map-image');
+            img.src = 'data:image/png;base64,' + msg.data;
         });
     </script>
 </body>

@@ -3,16 +3,18 @@ import rclpy
 from geometry_msgs.msg import Twist
 from std_msgs.msg import String
 from sensor_msgs.msg import BatteryState
-from flask import Flask, render_template, redirect, url_for
+from flask import Flask, render_template, redirect, url_for, send_from_directory
 from flask_socketio import SocketIO, emit
 import threading
 from std_srvs.srv import Empty
+import base64
 
 import os
 from ament_index_python.packages import get_package_share_directory
 
 template_dir = os.path.join(get_package_share_directory('orpheus_web_control'), 'templates')
 static_dir = os.path.join(get_package_share_directory('orpheus_web_control'), 'static')
+image_dir = os.path.join(get_package_share_directory('orpheus_bringup'), 'maps')
 class OrpheusWebServer(Node):
     def __init__(self):
         super().__init__('orpheus_web_server')
@@ -28,12 +30,26 @@ class OrpheusWebServer(Node):
         @self.app.route('/')
         def index():
             return render_template('index.html')
+        
+        @self.app.route('/<path:filename>')
+        def serve_static(filename):
+            return send_from_directory(static_dir, filename)
 
         @self.socketio.on('joystick')
         def handle_joystick(data):
             linear = float(data.get('linear', 0))
             angular = float(data.get('angular', 0))
             self.publish_velocity(linear, angular)
+            # self.get_logger().info(f'src = doorway_sim_apr17.png')
+            # self.socketio.emit('image', {'src': f'doorway_sim_apr17.png'})
+
+        @self.socketio.on('request_image')
+        def send_image(data):
+            map_name = data.get('map_name', 0)
+            self.get_logger().info(f'Got map name: {map_name}')
+            with open(image_dir + f'/{map_name}' + f'/{map_name}.png', 'rb') as image_file:
+                encoded = base64.b64encode(image_file.read()).decode('utf-8')
+                emit('image_data', {'data': encoded})
 
         @self.socketio.on('command')
         def handle_command(data):

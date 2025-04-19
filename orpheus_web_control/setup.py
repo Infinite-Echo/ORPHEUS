@@ -11,6 +11,8 @@ setup(
             ['resource/' + package_name]),
         ('share/' + package_name, ['package.xml']),
         ('share/' + package_name + '/templates', ['templates/index.html']),
+        ('share/' + package_name + '/static', ['static/doorway_sim_apr17.png']),
+        ('share/' + package_name + '/static', ['static/capstone_room_apr16.png']),
         # ('share/' + package_name + '/static', ['static/style.css']),
     ],
     install_requires=['setuptools'],
