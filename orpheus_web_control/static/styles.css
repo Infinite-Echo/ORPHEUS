@@ -1,88 +1,167 @@
-* {
-    box-sizing: border-box;
+body {
+    background: fixed;
+    background-image: linear-gradient(#4A6F96, #1D2D44);
     font-family: Arial, sans-serif;
+    text-align: center;
     margin: 0;
     padding: 0;
 }
 
-body {
-    background: #f4f4f4;
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-}
-
-.header {
+#header {
+    background: fixed;
+    background-image: linear-gradient(45deg, BLACK, #1D2D44);
+    color: #F0EBD8;
+    padding: 10px;
     display: flex;
     justify-content: space-between;
-    padding: 20px;
-    background: #333;
-    color: white;
+    align-items: center;
 }
 
-.status {
-    font-size: 24px;
+#status {
+    font-size: 1.5rem;
+    margin-left: 20px;
 }
 
-.battery {
+#battery {
+    margin-right: 20px;
     display: flex;
     align-items: center;
 }
 
-.battery-bar {
-    width: 150px;
-    height: 25px;
-    background: #ccc;
-    border: 1px solid #aaa;
+#battery-bar {
+    width: 100px;
+    height: 20px;
+    border: 1px solid white;
     margin-left: 10px;
     position: relative;
-    overflow: hidden;
 }
 
 #battery-level {
+    background-color: limegreen;
     height: 100%;
-    background: #4caf50;
-    transition: width 0.3s;
+    width: 100%;
 }
 
-.content {
-    display: flex;
-    justify-content: space-around;
-    align-items: center;
-    flex: 1;
-}
-
-.buttons button {
+.command-btn {
     padding: 15px 30px;
-    font-size: 18px;
     margin: 10px;
-    cursor: pointer;
-    background: #007bff;
-    color: white;
+    font-size: 1.2rem;
     border: none;
-    transition: 0.3s;
+    border-radius: 8px;
+    color: white;
+    cursor: pointer;
 }
 
-.buttons button:hover {
-    background: #0056b3;
+.come-btn { 
+    background-color: green; 
+    border-color: darkslategray;
+    border-style: ridge;
+    border-width: thick;
+}
+.stay-btn { 
+    background-color: goldenrod; 
+    border-color: darkslategray;
+    border-style: ridge;
+    border-width: thick;
+}
+.home-btn { 
+    background-color: #7c0202; 
+    border-color: darkslategray;
+    border-style: ridge;
+    border-width: thick;
+}
+.localize-btn { 
+    background-color: #7a156d; 
+    border-color: darkslategray;
+    border-style: ridge;
+    border-width: thick;
+}
+.tools-btn { 
+    background-color: darkturquoise; 
+    border-color: darkslategray;
+    border-style: ridge;
+    border-width: thick;
+}
+.create-station-btn { 
+    background-color: darkturquoise; 
+    border-color: darkslategray;
+    border-style: ridge;
+    border-width: thick;
+}
+.back-btn { 
+    background-color: brown; 
+    border-color: darkslategray;
+    border-style: ridge;
+    border-width: thick;
+}
+.confirm-btn { 
+    background-color: forestgreen; 
+    border-color: darkslategray;
+    border-style: ridge;
+    border-width: thick;
+}
+.number-btn { 
+    background-color: #444; 
+    border-color: darkslategray;
+    border-style: ridge;
+    border-width: thick;
+}
+.number-btn1 { 
+    background-color: crimson; 
+    border-color: darkslategray;
+    border-style: ridge;
+    border-width: thick;
+}
+.number-btn2 { 
+    background-color: chocolate; 
+    border-color: darkslategray;
+    border-style: ridge;
+    border-width: thick;
+}
+.number-btn3 { 
+    background-color: goldenrod; 
+    border-color: darkslategray;
+    border-style: ridge;
+    border-width: thick;
+}
+.number-btn4 { 
+    background-color: seagreen; 
+    border-color: darkslategray;
+    border-style: ridge;
+    border-width: thick;
+}
+.number-btn5 { 
+    background-color: lightseagreen; 
+    border-color: darkslategray;
+    border-style: ridge;
+    border-width: thick;
 }
 
-.joystick-container {
-    width: 300px;
-    height: 300px;
-    background: #ddd;
-    border-radius: 50%;
-    display: flex;
-    justify-content: center;
-    align-items: center;
+.map-image {
+    width: 200px;
 }
 
-#joystick {
-    width: 100px;
-    height: 100px;
-    background: #007bff;
-    border-radius: 50%;
+#map-zone {
+    margin-top: 40px;
+    width: 200px;
+    height: 200px;
+    margin-left: auto;
+    margin-right: auto;
     position: relative;
-    align-self: center;
-    cursor: grab;
+}
+
+#joystick-zone {
+    margin-top: 40px;
+    width: 200px;
+    height: 200px;
+    margin-left: auto;
+    margin-right: auto;
+    position: relative;
+    color: #F0EBD8;
+    border-radius: 50%;
+    background-image: radial-gradient(#B2BCC2, #5f5a5a);
+}
+
+#command-buttons, #number-buttons, #confirm-buttons {
+    margin-top: 30px;
 }

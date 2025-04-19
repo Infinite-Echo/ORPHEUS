@@ -14,12 +14,13 @@ from ament_index_python.packages import get_package_share_directory
 
 template_dir = os.path.join(get_package_share_directory('orpheus_web_control'), 'templates')
 static_dir = os.path.join(get_package_share_directory('orpheus_web_control'), 'static')
-image_dir = os.path.join(get_package_share_directory('orpheus_bringup'), 'maps')
+map_dir = os.path.join(get_package_share_directory('orpheus_bringup'), 'maps')
 class OrpheusWebServer(Node):
     def __init__(self):
         super().__init__('orpheus_web_server')
         self.latest_status = 'INITIALIZING'
         self.latest_battery = 100
+        self.current_map = 'capstone_room_apr16'
         self.app = Flask(__name__, template_folder=template_dir, static_folder=static_dir)
         self.socketio = SocketIO(self.app)
         self.cmd_pub = self.create_publisher(String, 'commands', 10)
@@ -43,13 +44,15 @@ class OrpheusWebServer(Node):
             # self.get_logger().info(f'src = doorway_sim_apr17.png')
             # self.socketio.emit('image', {'src': f'doorway_sim_apr17.png'})
 
-        @self.socketio.on('request_image')
+        @self.socketio.on('request_map')
         def send_image(data):
             map_name = data.get('map_name', 0)
-            self.get_logger().info(f'Got map name: {map_name}')
-            with open(image_dir + f'/{map_name}' + f'/{map_name}.png', 'rb') as image_file:
-                encoded = base64.b64encode(image_file.read()).decode('utf-8')
-                emit('image_data', {'data': encoded})
+            self.send_map(map_name=map_name)
+            
+        @self.socketio.on('change_map')
+        def send_image(data):
+            map_name = data.get('map_name', 0)
+            self.current_map = map_name
 
         @self.socketio.on('command')
         def handle_command(data):
@@ -59,6 +62,15 @@ class OrpheusWebServer(Node):
         def handle_connect():
             self.socketio.emit('status', {'status': self.latest_status})
             self.socketio.emit('battery', {'percentage': self.latest_battery})
+            self.send_map(self.current_map)
+
+    def send_map(self, map_name):
+        self.send_image('map_data', map_dir + f'/{map_name}' + f'/{map_name}.png')
+
+    def send_image(self, socket_cmd, image_path):
+        with open(image_path, 'rb') as image_file:
+            encoded = base64.b64encode(image_file.read()).decode('utf-8')
+            emit(f'{socket_cmd}', {'data': encoded})
 
     def status_cb(self, status: String):
         # Display status on web page where placeholder is
