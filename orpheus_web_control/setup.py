@@ -13,6 +13,7 @@ setup(
         ('share/' + package_name + '/templates', ['templates/index.html']),
         ('share/' + package_name + '/static', ['static/doorway_sim_apr17.png']),
         ('share/' + package_name + '/static', ['static/capstone_room_apr16.png']),
+        ('share/' + package_name + '/static', ['static/overlay.png']),
         ('share/' + package_name + '/static', ['static/styles.css']),
         ('share/' + package_name + '/static', ['static/main.js']),
     ],

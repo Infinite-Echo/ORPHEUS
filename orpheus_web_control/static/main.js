@@ -93,10 +93,12 @@ function showCreateStation() {
 }
 
 function showMapTools() {
+    updateMapList();
     document.getElementById('tools-buttons').style.display = 'none';
     document.getElementById('map-tools-zone').style.display = 'flex';
     document.getElementById('map-tools-zone').style.justifyContent = 'center';
     document.getElementById('map-tools-zone').style.gap = '10px';
+    document.getElementById('command-buttons').style.display = 'none';
 }
 
 function requestMap(selectElement) {
@@ -104,11 +106,57 @@ function requestMap(selectElement) {
     socket.emit('request_map', { 'map_name':selectedMap });
 }
 
+function requestStationFile(selectElement) {
+    const selectedStationFile = selectElement.value;
+    socket.emit('request_station', { 'station_file_name':selectedStationFile });
+}
+
+
 function confirmMap() {
     const selectedMap = document.getElementById('map-select').value;
     socket.emit('change_map', {'map_name':selectedMap});
+    sessionStorage.setItem('current_map', selectedMap);
     resetUI();
 }
+
+function confirmStationFile() {
+    const selectedStationFile = document.getElementById('station-file-select').value;
+    socket.emit('change_station_file', {'station_file_name':selectedStationFile});
+    sessionStorage.setItem('current_station_file', selectedStationFile);
+    resetUI();
+}
+
+function syncSelectOptionsWithSession(selectId, sessionKey) {
+    const select = document.getElementById(selectId);
+    if (!select) {
+        console.warn(`Select element with ID '${selectId}' not found.`);
+        return;
+    }
+
+    console.log(sessionStorage.getItem(sessionKey)); 
+    const storedValues = JSON.parse(sessionStorage.getItem(sessionKey)) || [];
+
+    // Create a Set for faster lookup
+    const storedSet = new Set(storedValues);
+
+    // Remove options that aren't in the session values
+    for (let i = select.options.length - 1; i >= 0; i--) {
+        const option = select.options[i];
+        if (!storedSet.has(option.value)) {
+            select.remove(i);
+        }
+    }
+
+    // Add options that are in session but not in the select
+    const currentValues = new Set(Array.from(select.options).map(opt => opt.value));
+    storedValues.forEach(value => {
+        if (!currentValues.has(value)) {
+            const newOption = new Option(value, value);
+            select.add(newOption);
+        }
+    });
+}
+
 
 function confirmStationCreation() {
     let value = parseInt(document.getElementById('tools-station-id-input').value);
@@ -120,6 +168,14 @@ function confirmStationCreation() {
         document.getElementById('tools-station-id-input').value = '';
         resetUI();
     }
+}
+
+function updateStationList() {
+
+}
+
+function updateMapList() {
+    syncSelectOptionsWithSession('map-select', 'map_list')
 }
 
 // HOME
@@ -197,4 +253,13 @@ socket.on('battery', function (data) {
 socket.on('map_data', (msg) => {
     const img = document.getElementById('map-image');
     img.src = 'data:image/png;base64,' + msg.data;
+});
+
+socket.on('init', function (data) {
+    sessionStorage.setItem('status', data.status);
+    sessionStorage.setItem('battery_percentage', data.battery_percentage);
+    sessionStorage.setItem('current_map', data.current_map);
+    sessionStorage.setItem('current_station_file', data.current_station_file);
+    sessionStorage.setItem('map_list', JSON.stringify(data.map_list));
+    // sessionStorage.setItem('station_list', JSON.stringify(data.station_list));
 });

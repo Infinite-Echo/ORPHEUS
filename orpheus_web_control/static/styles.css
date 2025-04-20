@@ -88,6 +88,13 @@ body {
     border-style: ridge;
     border-width: thick;
 }
+.maps-btn { 
+    background-color: darkturquoise; 
+    border-color: darkslategray;
+    border-style: ridge;
+    border-width: thick;
+}
+
 .back-btn { 
     background-color: brown; 
     border-color: darkslategray;
@@ -139,6 +146,15 @@ body {
 
 .map-image {
     width: 200px;
+}
+
+.overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 10;
+    width: 200px;
+    visibility: hidden;  /* Hide the overlaid image by default */
 }
 
 #map-zone {

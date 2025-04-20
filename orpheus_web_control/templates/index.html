@@ -46,6 +46,14 @@
         <button class="command-btn maps-btn" onclick="showMapTools()">Maps</button>
     </div>
 
+    <div id="station-tools-zone" style="display: none;">
+        <button class="command-btn back-btn" onclick="showToolsMenu()">Back</button>
+        <select id="station-file-select" onchange="reqeustStationFile(this)">
+            <option value="">--Please choose an option--</option>
+        </select>
+        <button class="command-btn confirm-btn" onclick="confirmStationFile()">Confirm</button>
+    </div>
+
     <div id="tools-station-buttons" style="display: none;">
         <button class="command-btn back-btn" onclick="showToolsMenu()">Back</button>
         <input id="tools-station-id-input" type="text" placeholder="0-5" 
@@ -57,8 +65,6 @@
         <button class="command-btn back-btn" onclick="showToolsMenu()">Back</button>
         <select id="map-select" onchange="requestMap(this)">
             <option value="">--Please choose an option--</option>
-            <option value="doorway_sim_apr17">doorway_sim_apr17</option>
-            <option value="capstone_room_apr16">capstone_room_apr16</option>
         </select>
         <!-- <input id="tools-station-id-input" type="text" placeholder="0-5" 
                style="margin: 15px; width: 60px; font-size: 1.2rem; text-align: center;" /> -->
@@ -79,6 +85,8 @@
 
     <div id="map-zone">
         <img id="map-image" class="map-image" src="{{ url_for('static', filename='capstone_room_apr16.png') }}" alt="Image of Map.">
+        <img id="station-overlay-image" class="station-overlay-image" 
+            src="{{ url_for('static', filename='overlay.png') }}" alt="Station Overlay">
     </div>
 
     <!-- Joystick -->
