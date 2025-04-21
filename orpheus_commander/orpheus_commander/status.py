@@ -16,6 +16,7 @@ from builtin_interfaces.msg import Time as TimeMsg
 from rclpy.time import Time
 from nav2_msgs.action import NavigateThroughPoses, NavigateToPose
 from slam_toolbox.srv import DeserializePoseGraph
+from flask_socketio import SocketIO, emit
 
 WHITE = [50,50,50]
 RED = [50,0,0]
@@ -58,8 +59,9 @@ ROBOT_STATUS_LED2_LUT = {
 }
 
 class StatusManager():
-    def __init__(self, node: Node):
+    def __init__(self, node: Node, socketio: SocketIO):
         self.node = node
+        self.socketio = socketio
         self.last_status_sent = ''
         self.status = 'INIT'
         self.init_params()
@@ -84,6 +86,9 @@ class StatusManager():
     def init_params(self):
         pass
 
+    def get_status(self) -> str:
+        return self.status
+
     def set_status(self, status: str):
         self.status = status
 
@@ -92,6 +97,7 @@ class StatusManager():
             self.last_status_sent = self.status
             self.status_pub.publish(String(data=self.status))
             # uart_send_status(self.uart, self.status)
+            self.socketio.emit('status', {'status': self.status})
             if self.status in ROBOT_STATUS_LED1_LUT:
                 mode, color = ROBOT_STATUS_LED1_LUT[self.status]
                 self.node.RGB(1, mode, color[0], color[1], color[2])

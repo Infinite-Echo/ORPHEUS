@@ -6,6 +6,7 @@ from sensor_msgs.msg import BatteryState
 from serial import Serial
 import struct
 from orpheus_commander.uart_utils import *
+from flask_socketio import SocketIO, emit
 
 class BatteryMonitor():
     INA260_ADDRESS          = 0x41
@@ -20,9 +21,10 @@ class BatteryMonitor():
     INA260_VOLTAGE_LSB      = 1.25 #mV
     INA260_POWER_LSB        = 10 #mW
 
-    def __init__(self, node: Node, uart: Serial):
+    def __init__(self, node: Node, uart: Serial, socketio: SocketIO):
         self.node = node
         self.uart = uart
+        self.socketio = socketio
         self.i2c = SMBus(7)
         self.last_percentage_sent = 0.0
         self.batt_pub = self.node.create_publisher(BatteryState, '/battery_state', 10)
@@ -41,6 +43,7 @@ class BatteryMonitor():
         self.batt_pub.publish(self.battery_msg)
         if abs(self.battery_msg.percentage - self.last_percentage_sent) >= 0.01:
             self.last_percentage_sent = round(self.battery_msg.percentage, 2)
+            self.socketio.emit('battery', {'percentage': int(self.last_percentage_sent*100)})
             uart_send_batt(self.uart, self.last_percentage_sent)
 
     def get_battery_status(self):

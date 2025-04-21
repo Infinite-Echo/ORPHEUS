@@ -46,14 +46,6 @@
         <button class="command-btn maps-btn" onclick="showMapTools()">Maps</button>
     </div>
 
-    <div id="station-tools-zone" style="display: none;">
-        <button class="command-btn back-btn" onclick="showToolsMenu()">Back</button>
-        <select id="station-file-select" onchange="reqeustStationFile(this)">
-            <option value="">--Please choose an option--</option>
-        </select>
-        <button class="command-btn confirm-btn" onclick="confirmStationFile()">Confirm</button>
-    </div>
-
     <div id="tools-station-buttons" style="display: none;">
         <button class="command-btn back-btn" onclick="showToolsMenu()">Back</button>
         <input id="tools-station-id-input" type="text" placeholder="0-5" 
@@ -66,9 +58,15 @@
         <select id="map-select" onchange="requestMap(this)">
             <option value="">--Please choose an option--</option>
         </select>
-        <!-- <input id="tools-station-id-input" type="text" placeholder="0-5" 
-               style="margin: 15px; width: 60px; font-size: 1.2rem; text-align: center;" /> -->
         <button class="command-btn confirm-btn" onclick="confirmMap()">Confirm</button>
+    </div>
+
+    <div id="map-station-tools-zone" style="display: none;">
+        <button class="command-btn back-btn" onclick="showMapTools()">Back</button>
+        <select id="station-file-select" onchange="requestStationFile(this)">
+            <option value="">--Please choose an option--</option>
+        </select>
+        <button class="command-btn confirm-btn" onclick="confirmStationFile()">Confirm</button>
     </div>
 
     <!-- HOME: back/confirm -->

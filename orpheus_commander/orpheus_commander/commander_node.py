@@ -1,3 +1,4 @@
+# RCLPY
 import rclpy
 import rclpy.executors
 import rclpy.exceptions
@@ -5,43 +6,120 @@ import rclpy.callback_groups
 from rclpy import Parameter
 from rclpy.node import Node
 from rclpy.action import ActionClient
+
+# ROS MESSAGES
 from std_msgs.msg import String, UInt32, UInt8
-from geometry_msgs.msg import PoseStamped
 from sensor_msgs.msg import BatteryState
+from geometry_msgs.msg import Twist, PoseStamped, Pose2D, PoseWithCovarianceStamped, PoseWithCovariance
+from std_srvs.srv import Empty as EmptySrv
+from slam_toolbox.srv import DeserializePoseGraph
+
+# CUSTOM MODULES
 from orpheus_commander.battery_monitor import BatteryMonitor
 from orpheus_commander.orpheus_navigator import OrpheusNavigator
 from orpheus_commander.station import StationManager
 from orpheus_commander.status import StatusManager
+
+# UTILS
 from orpheus_commander.uart_utils import *
-from std_srvs.srv import Empty as EmptySrv
-from slam_toolbox.srv import DeserializePoseGraph
-from geometry_msgs.msg import Pose2D, PoseWithCovarianceStamped, PoseWithCovariance
 from transforms3d.euler import quat2euler
-import yaml
 import serial
 import numpy as np
+import yaml
+import base64
+import os
+from ament_index_python.packages import get_package_share_directory
+from PIL import Image, ImageDraw
+import threading
 
-class FrontPanel(Node):
+# WEB
+from flask import Flask, render_template, redirect, url_for, send_from_directory
+from flask_socketio import SocketIO, emit
+
+class Orchestrator(Node):
     def __init__(self, navigator_node: OrpheusNavigator):
-        super().__init__('front_panel_node')
+        super().__init__('orchestrator_node')
         self.stations = {}
         self.init_params()
+        self.static_dir = os.path.join(get_package_share_directory('orpheus_commander'), 'static')
+        self.template_dir = os.path.join(get_package_share_directory('orpheus_commander'), 'templates')
         self.uart_tx_buffer = []
         self.front_panel_ready_flag = True
         self.last_known_pose = PoseWithCovarianceStamped()
         self.navigator = navigator_node
-        self.status_manager = StatusManager(self)
+        self.app = Flask(__name__, template_folder=self.template_dir, static_folder=self.static_dir)
+        self.socketio = SocketIO(self.app)
+        self.status_manager = StatusManager(self, self.socketio)
         self.station_manager = StationManager(self)
         self.pose_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
         self.pose_sub = self.create_subscription(PoseWithCovarianceStamped, '/pose', self.pose_cb, 10, callback_group=self.pose_cb_group)
         # self.uart = serial.Serial(port=self.serial_port, baudrate=115200, parity=serial.PARITY_NONE, timeout=0.5)
-        # self.battery_monitor = BatteryMonitor(self, self.uart)
+        # self.battery_monitor = BatteryMonitor(self, self.uart, self.socketio)
         self.command_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
         self.command_sub = self.create_subscription(String, '/commands', self.parse_command, 10, callback_group=self.command_cb_group)
         self.ip_sub = self.create_subscription(String, '/ip', self.ip_cb, 10, callback_group=self.command_cb_group)
+        self.web_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
+        self.vel_pub = self.create_publisher(Twist, 'cmd_vel', 10, callback_group=self.web_cb_group)
         # self.uart_timer = self.create_timer(0.5, self.read_uart, self.command_cb_group)
         # uart_send_rgb(self.uart, 0, 0, 100, 0, 0) # Set Power LED
-        self.get_logger().info('Front Panel Node Intialized')
+        self.get_logger().info('Orchestrator Node Intialized')
+
+        @self.app.route('/')
+        def index():
+            return render_template('index.html')
+            
+        @self.app.route('/<path:filename>')
+        def serve_static(filename):
+            return send_from_directory(self.static_dir, filename)
+
+        @self.socketio.on('joystick')
+        def handle_joystick(data):
+            linear = float(data.get('linear', 0))
+            angular = float(data.get('angular', 0))
+            self.publish_velocity(linear, angular)
+
+        @self.socketio.on('request_map')
+        def send_image(data):
+            map_name = data.get('map_name', 0)
+            self.send_map(map_name=map_name)
+
+        @self.socketio.on('request_station')
+        def send_image(data):
+            station_file_name = data.get('station_file_name', 0)
+            self.send_station(station_file_name)
+            # Create transparent overlay
+            # self.send_map(map_name=station_file_name)
+            
+        @self.socketio.on('change_map')
+        def send_image(data):
+            map_name = data.get('map_name', 0)
+            self.station_manager.change_map(map_name)
+            
+
+        @self.socketio.on('update_station_list')
+        def update_station_list(data):
+            self.get_logger().info(f'Here')
+            map_name = data.get('map_name', 0)
+            self.socketio.emit('update_station_list', {
+                '_key': 'station_file_list',
+                '_value': self.station_manager.get_station_file_list_for_map(map_name)
+            })
+
+        @self.socketio.on('command')
+        def handle_command(data):
+            self.handle_button(data['command'])
+        
+        @self.socketio.on('connect')
+        def handle_connect():
+            self.socketio.emit('init', {
+                'status': self.status_manager.get_status(),
+                'current_map': self.station_manager.get_map_name(),
+                'current_station_file': self.station_manager.get_station_database_name(),
+                'map_list': self.station_manager.get_map_list(),
+                'station_file_list': self.station_manager.get_station_file_list_for_map(self.station_manager.get_map_name()),
+                                        })
+            # self.socketio.emit('battery', {'percentage': self.latest_battery})
+            self.send_map(self.station_manager.get_map_name())
 
     def ip_cb(self, msg: String):
         uart_send_ip(self.uart, msg.data)
@@ -84,6 +162,18 @@ class FrontPanel(Node):
             self.get_logger().debug(f'Received: {line}')
             msg = String(data=line.decode('ascii'))
             self.parse_command(msg=msg)
+
+    def handle_button(self, cmd: str):
+        self.get_logger().info(f'got {cmd}')
+        if cmd.startswith('COME'):
+            self.parse_command(String(data=cmd))
+            self.parse_command(String(data='TIME5'))
+        elif cmd.startswith('STAY'):
+            self.parse_command(String(data=f'TIME{int(cmd.removeprefix("STAY"))}'))
+        elif cmd == 'HOME':
+            self.parse_command(String(data=f'RETURN'))
+        else:
+            self.parse_command(String(data=f'{cmd}'))
 
     def parse_command(self, msg: String):
         line = msg.data
@@ -165,13 +255,161 @@ class FrontPanel(Node):
         self.navigator.cancelTask()
         self.destroy_stay_timer()
 
+    def send_map(self, map_name):
+        path = os.path.join(self.station_manager.get_map_dir(), map_name, f'{map_name}.png')
+        self.get_logger().info(f'Path: {path}')
+        self.send_image('map_data', path)
+
+    def send_station(self, station_file_name):
+        station_coords = self.station_manager.get_station_coords(station_file_name)
+        overlay_path = os.path.join(
+            self.station_manager.get_map_dir(),
+            self.station_manager.get_map_name(),
+            'stations',
+            'station_overlay.png'
+        )
+        self.create_overlay_from_map_yaml(
+            self.station_manager.get_map_file() + '.yaml',
+            station_coords,
+            overlay_path
+        )
+        self.send_image('station_overlay_data', overlay_path)
+    
+    def send_image(self, socket_cmd, image_path):
+        with open(image_path, 'rb') as image_file:
+            encoded = base64.b64encode(image_file.read()).decode('utf-8')
+            emit(f'{socket_cmd}', {'data': encoded})
+
+    def status_cb(self, status: String):
+        # Display status on web page where placeholder is
+        self.latest_status = status.data
+        self.get_logger().debug(f'Received status: {self.latest_status}')
+        
+
+    def display_confirm_screen(self):
+        self.socketio.emit('show_confirm', {})
+
+    def publish_velocity(self, linear_x, angular_z):
+        msg = Twist()
+        msg.linear.x = linear_x
+        msg.angular.z = angular_z
+        self.vel_pub.publish(msg)
+
+    def start_server(self):
+        self.get_logger().info('Starting web server...')
+        thread = threading.Thread(target=self.socketio.run, args=(self.app,), kwargs={'host': '0.0.0.0', 'port': 5000, 'debug': False,
+                                                                                      'log_output': False, 'allow_unsafe_werkzeug': True})
+        thread.daemon = True
+        thread.start()
+
+    def create_overlay_from_map_yaml(self, yaml_file, coordinates, output_png, radius=5, dot_colors=None):
+        """
+        Creates a transparent PNG overlay with colored dots placed at given 2D world coordinates
+        corresponding to a nav2 map. The overlay image will have the same size as the map image.
+        Up to 6 coordinates are supported.
+
+        Parameters:
+            yaml_file (str): Path to the nav2 map YAML file.
+            coordinates (list of tuple): List of (x, y) coordinates in world units. Only up to 6 coordinates allowed.
+            output_png (str): Path to save the transparent PNG.
+            radius (int): Radius in pixels for each dot (default is 5).
+            dot_colors (list of tuple): List of RGBA colors for each dot. This list must have the same length as
+                the coordinates list if provided. If not provided, the following defaults will be used in order:
+                    1. (255, 0, 0, 255)    - Red
+                    2. (0, 255, 0, 255)    - Green
+                    3. (0, 0, 255, 255)    - Blue
+                    4. (255, 255, 0, 255)  - Yellow
+                    5. (0, 255, 255, 255)  - Cyan
+                    6. (255, 0, 255, 255)  - Magenta
+
+        The nav2 YAML file must include at least the following keys:
+            - image: Path to the map image (relative or absolute).
+            - resolution: The map resolution in meters per pixel.
+            - origin: A list [origin_x, origin_y, yaw] with the world coordinate of the map origin.
+        
+        Note:
+            This function assumes the map has no rotation (i.e. yaw == 0). For maps with rotation,
+            a rotation transformation would be needed.
+        """
+        # Check that no more than 6 coordinates are provided
+        if len(coordinates) > 6:
+            raise ValueError("A maximum of 6 coordinates is supported, but {} were provided.".format(len(coordinates)))
+        
+        # Define default colors for up to 6 dots if no custom colors are provided
+        default_colors = [
+            (255, 0, 0, 255),    # Red
+            (0, 255, 0, 255),    # Green
+            (0, 0, 255, 255),    # Blue
+            (255, 255, 0, 255),  # Yellow
+            (0, 255, 255, 255),  # Cyan
+            (255, 0, 255, 255)   # Magenta
+        ]
+        
+        # Use default dot colors if none are provided; otherwise, validate the custom list
+        if dot_colors is not None:
+            if len(dot_colors) != len(coordinates):
+                raise ValueError("The dot_colors list must match the number of coordinates provided.")
+        else:
+            dot_colors = default_colors[:len(coordinates)]
+        
+        # Load YAML metadata
+        with open(yaml_file, 'r') as f:
+            map_metadata = yaml.safe_load(f)
+        
+        # Extract required map parameters
+        try:
+            map_image_rel_path = map_metadata['image']
+            resolution = float(map_metadata['resolution'])
+            origin = map_metadata['origin']  # Typically [origin_x, origin_y, yaw]
+            origin_x, origin_y = float(origin[0]), float(origin[1])
+        except KeyError as e:
+            raise KeyError(f"Missing required key in YAML: {e}")
+
+        # Resolve the map image path relative to the YAML file directory
+        yaml_dir = os.path.dirname(os.path.abspath(yaml_file))
+        map_image_path = os.path.join(yaml_dir, map_image_rel_path)
+
+        # Load the map image and obtain its dimensions
+        try:
+            base_image = Image.open(map_image_path)
+        except Exception as e:
+            raise IOError(f"Could not open map image from path {map_image_path}: {e}")
+        
+        width, height = base_image.size
+
+        # Create a new transparent image (RGBA) that matches the base map size
+        overlay = Image.new("RGBA", (width, height), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(overlay)
+
+        # Process each coordinate with its corresponding color.
+        # World-to-pixel conversion:
+        #   pixel_x = (world_x - origin_x) / resolution
+        #   pixel_y = height - ((world_y - origin_y) / resolution)
+        # (The y coordinate is inverted because PIL images have (0,0) at the top-left.)
+        for (world_coord, color) in zip(coordinates, dot_colors):
+            world_x, world_y = world_coord
+            pixel_x = (world_x - origin_x) / resolution
+            pixel_y = height - ((world_y - origin_y) / resolution)
+
+            pixel_x = int(round(pixel_x))
+            pixel_y = int(round(pixel_y))
+
+            bbox = [pixel_x - radius, pixel_y - radius,
+                    pixel_x + radius, pixel_y + radius]
+            draw.ellipse(bbox, fill=color)
+        
+        # Save the overlay as a transparent PNG file.
+        overlay.save(output_png)
+        print(f"Overlay saved as {output_png}")
+
 
 def main(args=None):
     rclpy.init(args=args)
     executor = rclpy.executors.MultiThreadedExecutor(4)
     navigator = OrpheusNavigator(node_name='orpheus_navigator')
-    node = FrontPanel(navigator_node=navigator)
+    node = Orchestrator(navigator_node=navigator)
     executor.add_node(node)
+    node.start_server()
     executor.spin()
     node.destroy_node()
     navigator.destroyNode()

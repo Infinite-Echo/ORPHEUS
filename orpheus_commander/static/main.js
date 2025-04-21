@@ -14,6 +14,7 @@ function resetUI() {
     document.getElementById('tools-buttons').style.display = 'none';
     document.getElementById('tools-station-buttons').style.display = 'none';
     document.getElementById('map-tools-zone').style.display = 'none';
+    document.getElementById('map-station-tools-zone').style.display = 'none';
 }
 
 // COME
@@ -94,11 +95,25 @@ function showCreateStation() {
 
 function showMapTools() {
     updateMapList();
+    const map_select = document.getElementById('map-select').value = sessionStorage.getItem('current_map')
     document.getElementById('tools-buttons').style.display = 'none';
     document.getElementById('map-tools-zone').style.display = 'flex';
     document.getElementById('map-tools-zone').style.justifyContent = 'center';
     document.getElementById('map-tools-zone').style.gap = '10px';
     document.getElementById('command-buttons').style.display = 'none';
+    document.getElementById('map-station-tools-zone').style.display = 'none';
+}
+
+function showMapStationSelection() {
+    console.log("About to update")
+    updateStationList();
+    document.getElementById('tools-buttons').style.display = 'none';
+    document.getElementById('map-tools-zone').style.display = 'none';
+    document.getElementById('command-buttons').style.display = 'none';
+    document.getElementById('station-overlay-image').style.visibility = 'visible';
+    document.getElementById('map-station-tools-zone').style.display = 'flex';
+    document.getElementById('map-station-tools-zone').style.justifyContent = 'center';
+    document.getElementById('map-station-tools-zone').style.gap = '10px';
 }
 
 function requestMap(selectElement) {
@@ -109,14 +124,14 @@ function requestMap(selectElement) {
 function requestStationFile(selectElement) {
     const selectedStationFile = selectElement.value;
     socket.emit('request_station', { 'station_file_name':selectedStationFile });
+    document.getElementById('station-overlay-image').style.visibility = 'visible';
 }
-
 
 function confirmMap() {
     const selectedMap = document.getElementById('map-select').value;
     socket.emit('change_map', {'map_name':selectedMap});
     sessionStorage.setItem('current_map', selectedMap);
-    resetUI();
+    socket.emit('update_station_list', {'map_name':selectedMap});
 }
 
 function confirmStationFile() {
@@ -171,11 +186,11 @@ function confirmStationCreation() {
 }
 
 function updateStationList() {
-
+    syncSelectOptionsWithSession('station-file-select', 'station_file_list');
 }
 
 function updateMapList() {
-    syncSelectOptionsWithSession('map-select', 'map_list')
+    syncSelectOptionsWithSession('map-select', 'map_list');
 }
 
 // HOME
@@ -255,11 +270,25 @@ socket.on('map_data', (msg) => {
     img.src = 'data:image/png;base64,' + msg.data;
 });
 
+socket.on('station_overlay_data', (msg) => {
+    const img = document.getElementById('station-overlay-image');
+    img.src = 'data:image/png;base64,' + msg.data;
+});
+
+socket.on('update_station_list', function (data) {
+    sessionStorage.setItem(data._key, JSON.stringify(data._value));
+    showMapStationSelection();
+})
+
+socket.on('update_storage', function (data) {
+    sessionStorage.setItem(data._key, JSON.stringify(data._value));
+})
+
 socket.on('init', function (data) {
     sessionStorage.setItem('status', data.status);
-    sessionStorage.setItem('battery_percentage', data.battery_percentage);
+    // sessionStorage.setItem('battery_percentage', data.battery_percentage);
     sessionStorage.setItem('current_map', data.current_map);
     sessionStorage.setItem('current_station_file', data.current_station_file);
     sessionStorage.setItem('map_list', JSON.stringify(data.map_list));
-    // sessionStorage.setItem('station_list', JSON.stringify(data.station_list));
+    sessionStorage.setItem('station_file_list', JSON.stringify(data.station_list));
 });

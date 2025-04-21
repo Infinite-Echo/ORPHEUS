@@ -52,7 +52,7 @@ def generate_launch_description():
     use_isaac_ros_localization = LaunchConfiguration('use_isaac_ros_localization')
     use_docking = LaunchConfiguration('use_docking')
     use_jetson_stats = LaunchConfiguration('use_jetson_stats')
-    use_web_server = LaunchConfiguration('use_web_server')
+    # use_web_server = LaunchConfiguration('use_web_server')
     front_panel_serial_port = LaunchConfiguration('front_panel_serial_port')
     grid_occupancy_image = LaunchConfiguration('grid_occupancy_image')
     map_dir = LaunchConfiguration('map_dir')
@@ -348,13 +348,13 @@ def generate_launch_description():
         condition=IfCondition(use_sim_time),
     )
 
-    web_server = Node(
-        package='orpheus_web_control',
-        executable='orpheus_web_server',
-        output='screen',
-        prefix=['taskset -c 0-1'],
-        condition=IfCondition(use_web_server)
-    )
+    # web_server = Node(
+    #     package='orpheus_web_control',
+    #     executable='orpheus_web_server',
+    #     output='screen',
+    #     prefix=['taskset -c 0-1'],
+    #     condition=IfCondition(use_web_server)
+    # )
 
     robot_description = Command(["xacro ", urdf])
     
@@ -487,7 +487,7 @@ def generate_launch_description():
     ld.add_action(declare_use_jetson_stats_cmd)
     ld.add_action(declare_controller_params_file_cmd)
     ld.add_action(declare_use_controller_params_file_cmd)
-    ld.add_action(declare_use_web_server_cmd)
+    # ld.add_action(declare_use_web_server_cmd)
     ld.add_action(declare_front_panel_serial_port_cmd)
     ld.add_action(declare_grid_occupancy_image_cmd)
     ld.add_action(declare_map_dir_cmd)
@@ -502,7 +502,7 @@ def generate_launch_description():
     ld.add_action(lidar_node)
     ld.add_action(front_panel_node)
     ld.add_action(commander_node)
-    ld.add_action(web_server)
+    # ld.add_action(web_server)
     ld.add_action(robot_localization_node)
     ld.add_action(bringup_cmd_group)
     ld.add_action(isaac_ros_localization)

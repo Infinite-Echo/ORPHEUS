@@ -31,6 +31,9 @@ class Station():
     def get_pose(self, node: Node) -> PoseStamped:
         self.pose_stamped.header.stamp = node.get_clock().now().to_msg()
         return self.pose_stamped
+    
+    def get_2d_coords(self):
+        return [self.pose_stamped.pose.position.x, self.pose_stamped.pose.position.y]
 
     def set_header_time(self, time):
         self.pose_stamped.header.stamp = time
@@ -64,16 +67,14 @@ class StationManager():
                                                         callback_group=self.station_cb_group)
         self.localize_sub = self.node.create_subscription(PoseWithCovarianceStamped, '/localization_result', self.localize_cb, 
                                                                 10, callback_group=self.station_cb_group)
-        self.node.add_on_set_parameters_callback(self.params_cb)
 
     def init_params(self):
-        self.node.declare_parameter('stations_dir', os.path.join(get_package_share_directory('orpheus_bringup'), 'stations'))
-        self.node.declare_parameter('station_database_name', '')
         self.node.declare_parameter('map_dir', os.path.join(get_package_share_directory('orpheus_bringup'), 'map'))
-        self.node.declare_parameter('map_name', '')
-
-    def params_cb(self, param_list: list[Parameter]):
-        self.node.get_logger().info(f'Params Callback')
+        self.node.declare_parameter('station_database_name', '')
+        self.node.declare_parameter('map_name', 'empty')
+        self.map_dir = self.node.get_parameter('map_dir').get_parameter_value().string_value
+        self.station_database_name = self.node.get_parameter('station_database_name').get_parameter_value().string_value
+        self.map_name = self.node.get_parameter('map_name').get_parameter_value().string_value
 
     def load_map(self):
         map_file = self.get_map_file()
@@ -92,15 +93,66 @@ class StationManager():
                 ]
                 self.grid_localizer_map_client.call_async(req)
 
-    def get_map_file(self):
-        filename = self.node.get_parameter('map_name').get_parameter_value().string_value
-        filepath = self.node.get_parameter('map_dir').get_parameter_value().string_value
+    def get_map_file(self) -> str:
+        '''
+        Returns the path to the map file but without an extension (aka .png, .yaml, etc)
+        '''
+        filename = self.get_map_name()
+        filepath = self.get_map_dir()
         return os.path.join(filepath, filename, filename)
     
+    def get_map_dir(self):
+        return self.map_dir
+
+    def get_map_name(self):
+        return self.map_name
+    
+    def get_map_list(self):
+        map_list = []
+        for entry in os.scandir(self.get_map_dir()):
+            if entry.is_dir():
+                if self.check_dir_for_map_files(entry.name, entry.path):
+                    map_list.append(entry.name)
+        return map_list
+    
+    def check_dir_for_map_files(self, map_name: str, path: str):
+        if not os.path.exists(os.path.join(path, f'{map_name}.yaml')):
+            return False
+        elif not os.path.exists(os.path.join(path, f'{map_name}.png')):
+            return False
+        elif not os.path.exists(os.path.join(path, f'{map_name}.posegraph')):
+            return False
+        elif not os.path.exists(os.path.join(path, f'{map_name}.data')):
+            return False
+        else:
+            return True
+        
+    def get_station_file_list_for_map(self, map_name: str):
+        station_files = []
+        for entry in os.scandir(os.path.join(self.get_map_dir(), map_name, 'stations')):
+            if entry.name.endswith('.yaml'):
+                station_files.append(entry.name.removesuffix('.yaml'))
+        self.node.get_logger().info(f'Stations: {station_files}')
+        return station_files
+    
+    def get_station_coords(self, station_file_name):
+        self.set_station_database_name(station_file_name)
+        self.set_stations_from_file()
+        station_coords = []
+        for i in range(0, 5):
+            coords = self.get_station_2d_coords_from_id(i)
+            if coords != False:
+                station_coords.append(coords)
+        if len(station_coords) <= 0:
+            self.node.get_logger().warn(f'No Stations Present in Selected Database "{station_file_name}"')
+        return station_coords
+    
     def set_map_params(self, map_name: str, map_dir: str):
-        map_name_param = Parameter('map_name', Parameter.Type.STRING, map_name)
-        map_dir_param = Parameter('map_dir', Parameter.Type.STRING, map_dir)
-        self.node.set_parameters([map_name_param, map_dir_param])
+        self.map_name = map_name
+        self.map_dir = map_dir
+
+    def change_map(self, map_name: str):
+        self.map_name = map_name
 
     def set_stations_from_file(self):
         self.clear_stations()
@@ -126,9 +178,19 @@ class StationManager():
         self.stations.clear()
 
     def get_station_database_file(self) -> str:
-        filename = self.node.get_parameter('station_database_name').get_parameter_value().string_value
-        filepath = self.node.get_parameter('stations_dir').get_parameter_value().string_value
-        return os.path.join(filepath, filename)
+        '''
+        Returns the full path to the station database file
+        '''
+        filename = self.get_station_database_name()
+        filepath = self.get_map_dir()
+        map_name = self.get_map_name()
+        return os.path.join(filepath, map_name, 'stations', f'{filename}.yaml')
+    
+    def get_station_database_name(self) -> str:
+        return self.station_database_name
+    
+    def set_station_database_name(self, station_database_name):
+        self.station_database_name = station_database_name
 
     def create_station_at_pose(self, pose: PoseWithCovarianceStamped, station_name: str = None, station_id: int = 1):
         if station_name == None:
@@ -166,10 +228,24 @@ class StationManager():
             self.node.get_logger().error(f'Unable to write to file: "{file}". Unknown Error.')
         
     def get_station_pose_from_id(self, station_id: int = 0):
-        if station_id in self.stations:
+        station = self.get_station_from_id(station_id=station_id)
+        if station != False:
             return self.stations[station_id].get_pose(self.node)
         else:
-            return None
+            return False
+        
+    def get_station_2d_coords_from_id(self, station_id: int = 0):
+        station = self.get_station_from_id(station_id=station_id)
+        if station != False:
+            return self.stations[station_id].get_2d_coords()
+        else:
+            return False
+        
+    def get_station_from_id(self, station_id: int = 0):
+        if station_id in self.stations:
+            return self.stations[station_id]
+        else:
+            return False
         
     def localize(self):
         if self.grid_search_client.service_is_ready():
