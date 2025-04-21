@@ -97,3 +97,4 @@ RUN echo "alias orpheus_build='cd /workspaces/orpheus/ && colcon build --symlink
 RUN echo "alias orpheus_clean='cd /workspaces/orpheus/ && sudo rm -r {install,build,log}'" | sudo tee --append /etc/bash.bashrc
 RUN echo "alias orpheus_permissions='orpheus_source && ./src/ORPHEUS/scripts/set_permissions.sh'" | sudo tee --append /etc/bash.bashrc
 RUN echo "alias orpheus_start='orpheus_source && ros2 launch orpheus_bringup bringup_launch.py'" | sudo tee --append /etc/bash.bashrc
+RUN echo "export FASTDDS_BUILTIN_TRANSPORTS=LARGE_DATA" | sudo tee --append /etc/bash.bashrc

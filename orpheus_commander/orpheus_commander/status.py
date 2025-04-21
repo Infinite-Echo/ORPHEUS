@@ -7,8 +7,9 @@ from rclpy.action import ActionClient
 from rclpy.node import Node
 from geometry_msgs.msg import PoseStamped
 from std_msgs.msg import String, UInt32, UInt8
-import serial
+from serial import Serial
 import numpy as np
+from orpheus_commander.uart_utils import *
 from action_msgs.msg import GoalStatusArray, GoalInfo, GoalStatus
 from std_msgs.msg import Empty as EmptyMsg
 from std_srvs.srv import Empty as EmptySrv
@@ -59,8 +60,9 @@ ROBOT_STATUS_LED2_LUT = {
 }
 
 class StatusManager():
-    def __init__(self, node: Node, socketio: SocketIO):
+    def __init__(self, node: Node, uart: Serial, socketio: SocketIO):
         self.node = node
+        self.uart = uart
         self.socketio = socketio
         self.last_status_sent = ''
         self.status = 'INIT'
@@ -96,7 +98,7 @@ class StatusManager():
         if self.status != self.last_status_sent:
             self.last_status_sent = self.status
             self.status_pub.publish(String(data=self.status))
-            # uart_send_status(self.uart, self.status)
+            uart_send_status(self.uart, self.status)
             self.socketio.emit('status', {'status': self.status})
             if self.status in ROBOT_STATUS_LED1_LUT:
                 mode, color = ROBOT_STATUS_LED1_LUT[self.status]

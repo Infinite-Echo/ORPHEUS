@@ -58,7 +58,7 @@ def generate_launch_description():
                 'loc_result_frame': 'map',
                 'map_yaml_path': map_file,
                 'image': grid_occupancy_image,
-                'origin': [-5.08, -5.03, 0.0],
+                'origin': [-5.9, -4.43, 0.0],
             }],
             # remappings=[('localization_result', '/initialpose')]
             )

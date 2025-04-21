@@ -239,7 +239,7 @@ def generate_launch_description():
     )
 
     declare_grid_occupancy_image_cmd = DeclareLaunchArgument(
-        'grid_occupancy_image', default_value='doorway_sim_new.png',
+        'grid_occupancy_image', default_value='capstone_room_apr16.png',
     )
 
     declare_map_dir_cmd = DeclareLaunchArgument(
@@ -247,7 +247,7 @@ def generate_launch_description():
     )
 
     declare_map_name_cmd = DeclareLaunchArgument(
-        'map_name', default_value='doorway_sim_new',
+        'map_name', default_value='capstone_room_apr16',
     )
 
     declare_stations_dir_cmd = DeclareLaunchArgument(
@@ -255,7 +255,7 @@ def generate_launch_description():
     )
 
     declare_station_database_name_cmd = DeclareLaunchArgument(
-        'station_database_name', default_value='doorway_sim_new',
+        'station_database_name', default_value='location_db',
     )
 
     vesc_bringup_cmd = IncludeLaunchDescription(
