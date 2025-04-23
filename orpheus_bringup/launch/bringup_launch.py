@@ -97,7 +97,7 @@ def generate_launch_description():
 
     declare_slam_map_file_cmd = DeclareLaunchArgument(
         'slam_map_file',
-        default_value=os.path.join(bringup_dir, 'maps', 'capstone_room', 'capstone_room_apr16'))
+        default_value=os.path.join(bringup_dir, 'maps', 'capstone_room_apr22', 'capstone_room_apr22'))
     
     declare_slam_mode_cmd = DeclareLaunchArgument(
         'slam_mode',
@@ -156,7 +156,7 @@ def generate_launch_description():
 
     declare_map_yaml_cmd = DeclareLaunchArgument(
         'map',
-        default_value=os.path.join(bringup_dir, 'maps', 'capstone_room', 'capstone_room_apr16.yaml'),
+        default_value=os.path.join(bringup_dir, 'maps', 'capstone_room_apr22', 'capstone_room_apr22.yaml'),
         description='Full path to map yaml file to load')
     
     declare_pub_odom_tf_cmd = DeclareLaunchArgument(
@@ -239,7 +239,7 @@ def generate_launch_description():
     )
 
     declare_grid_occupancy_image_cmd = DeclareLaunchArgument(
-        'grid_occupancy_image', default_value='capstone_room_apr16.png',
+        'grid_occupancy_image', default_value='capstone_room_apr22.png',
     )
 
     declare_map_dir_cmd = DeclareLaunchArgument(
@@ -247,7 +247,7 @@ def generate_launch_description():
     )
 
     declare_map_name_cmd = DeclareLaunchArgument(
-        'map_name', default_value='capstone_room_apr16',
+        'map_name', default_value='capstone_room_apr22',
     )
 
     declare_stations_dir_cmd = DeclareLaunchArgument(

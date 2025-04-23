@@ -102,7 +102,7 @@ def generate_launch_description():
             output='screen',
             respawn=use_respawn,
             respawn_delay=2.0,
-            prefix=['taskset -c 4'],
+            prefix=['taskset -c 5'],
             arguments=['--ros-args', '--log-level', log_level],
             parameters=[configured_params])
 
@@ -111,7 +111,7 @@ def generate_launch_description():
             executable='lifecycle_manager',
             name='lifecycle_manager_slam',
             output='screen',
-            prefix=['taskset -c 4'],
+            prefix=['taskset -c 5'],
             arguments=['--ros-args', '--log-level', log_level],
             parameters=[{'use_sim_time': use_sim_time},
                         {'autostart': autostart},

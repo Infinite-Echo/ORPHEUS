@@ -43,10 +43,10 @@ def generate_launch_description():
     
     declare_map_file_cmd = DeclareLaunchArgument(
         'map_file',
-        default_value=os.path.join(bringup_dir, 'maps', 'capstone_room', 'capstone_room_apr16.yaml'))
+        default_value=os.path.join(bringup_dir, 'maps', 'capstone_room_apr22', 'capstone_room_apr22.yaml'))
     
     declare_grid_occupancy_image_cmd = DeclareLaunchArgument(
-        'grid_occupancy_image', default_value='capstone_room_apr16.png',
+        'grid_occupancy_image', default_value='capstone_room_apr22.png',
     )
     
     occupancy_grid_localizer_node = ComposableNode(
@@ -58,7 +58,7 @@ def generate_launch_description():
                 'loc_result_frame': 'map',
                 'map_yaml_path': map_file,
                 'image': grid_occupancy_image,
-                'origin': [-5.9, -4.43, 0.0],
+                'origin': [-5.9, -6.11, 0.0],
             }],
             # remappings=[('localization_result', '/initialpose')]
             )
@@ -82,7 +82,7 @@ def generate_launch_description():
             occupancy_grid_localizer_node,
             laserscan_to_flatscan_node
         ],
-        prefix=['taskset -c 4'],
+        prefix=['taskset -c 5'],
         output='screen'
     )
 
