@@ -49,11 +49,11 @@ class Orchestrator(Node):
         self.navigator = navigator_node
         self.app = Flask(__name__, template_folder=self.template_dir, static_folder=self.static_dir)
         self.socketio = SocketIO(self.app)
+        # self.uart = serial.Serial(port=self.serial_port, baudrate=115200, parity=serial.PARITY_NONE, timeout=0.5)
         self.status_manager = StatusManager(self, self.socketio)
         self.station_manager = StationManager(self)
         self.pose_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
         self.pose_sub = self.create_subscription(PoseWithCovarianceStamped, '/pose', self.pose_cb, 10, callback_group=self.pose_cb_group)
-        # self.uart = serial.Serial(port=self.serial_port, baudrate=115200, parity=serial.PARITY_NONE, timeout=0.5)
         # self.battery_monitor = BatteryMonitor(self, self.uart, self.socketio)
         self.command_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
         self.command_sub = self.create_subscription(String, '/commands', self.parse_command, 10, callback_group=self.command_cb_group)
@@ -118,11 +118,12 @@ class Orchestrator(Node):
                 'map_list': self.station_manager.get_map_list(),
                 'station_file_list': self.station_manager.get_station_file_list_for_map(self.station_manager.get_map_name()),
                                         })
-            # self.socketio.emit('battery', {'percentage': self.latest_battery})
             self.send_map(self.station_manager.get_map_name())
+            self.status_manager.emit_status()
 
     def ip_cb(self, msg: String):
-        uart_send_ip(self.uart, msg.data)
+        # uart_send_ip(self.uart, msg.data)
+        pass
 
     def pose_cb(self, msg: PoseWithCovarianceStamped):
         self.last_known_pose = msg
@@ -211,16 +212,16 @@ class Orchestrator(Node):
     def navigate_to_station(self, station_id: int = 0, duration: int = 30):
         if station_id == 0:
             self.home()
-        elif int(station_id) in self.stations:
+        elif int(station_id) in self.station_manager.get_stations():
             # if self.battery_monitor.is_docked:
             #     self.navigator.undockRobot('simple_dock')
             # else:
-            #NOTE: NEEDS TO BE CHANGED SO UNDOCKING HAPPENS FIRST AND THEN NAV SO STATION DOESNT HAVE TO BE REQ'D TWICE
-            self.get_logger().info(f'Sending navigation goal to Station {station_id}')
-            self.cancel_task()
-            self.navigator.goToPose(self.station_manager.get_station_pose_from_id(station_id))
-            #NOTE: SHOULD CANCEL STAY IF THERE IS AN ERROR
-            self.stay(duration)
+                #NOTE: NEEDS TO BE CHANGED SO UNDOCKING HAPPENS FIRST AND THEN NAV SO STATION DOESNT HAVE TO BE REQ'D TWICE
+                self.get_logger().info(f'Sending navigation goal to Station {station_id}')
+                self.cancel_task()
+                self.navigator.goToPose(self.station_manager.get_station_pose_from_id(station_id))
+                #NOTE: SHOULD CANCEL STAY IF THERE IS AN ERROR
+                self.stay(duration)
         else:
             self.get_logger().warn(f'Requested station id "{station_id}" not in database')
 
@@ -279,12 +280,6 @@ class Orchestrator(Node):
         with open(image_path, 'rb') as image_file:
             encoded = base64.b64encode(image_file.read()).decode('utf-8')
             emit(f'{socket_cmd}', {'data': encoded})
-
-    def status_cb(self, status: String):
-        # Display status on web page where placeholder is
-        self.latest_status = status.data
-        self.get_logger().debug(f'Received status: {self.latest_status}')
-        
 
     def display_confirm_screen(self):
         self.socketio.emit('show_confirm', {})

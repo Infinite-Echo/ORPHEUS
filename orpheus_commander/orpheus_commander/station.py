@@ -75,6 +75,10 @@ class StationManager():
         self.map_dir = self.node.get_parameter('map_dir').get_parameter_value().string_value
         self.station_database_name = self.node.get_parameter('station_database_name').get_parameter_value().string_value
         self.map_name = self.node.get_parameter('map_name').get_parameter_value().string_value
+        self.set_stations_from_file()
+
+    def get_stations(self):
+        return self.stations
 
     def load_map(self):
         map_file = self.get_map_file()

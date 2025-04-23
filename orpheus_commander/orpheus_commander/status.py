@@ -48,6 +48,8 @@ ROBOT_STATUS_LED1_LUT = {
     'NAV FAILED'      : (STATIC, RED),
     'DOCKING FAILED'  : (FLASHING, RED),
     'UNDOCKING FAILED': (FLASHING, RED),
+    'STOPPING'        : (FLASHING, RED),
+    'USER STOPPED'    : (STATIC, WHITE),
     'MANUAL'          : (FLASHING, PURPLE),
 }
 
@@ -60,7 +62,7 @@ ROBOT_STATUS_LED2_LUT = {
 }
 
 class StatusManager():
-    def __init__(self, node: Node, uart: Serial, socketio: SocketIO):
+    def __init__(self, node: Node, socketio: SocketIO, uart: Serial = None):
         self.node = node
         self.uart = uart
         self.socketio = socketio
@@ -72,8 +74,8 @@ class StatusManager():
         self.status_timer_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
         self.status_pub = self.node.create_publisher(String, '/status', 10, callback_group=self.status_cb_group)
         self.status_timer = self.node.create_timer(1.0, self.status_cb, callback_group=self.status_timer_cb_group)
-        self.navigate_to_pose_status_sub = self.node.create_subscription(GoalStatusArray, '/follow_path/_action/status', 
-                                                               self.navigate_to_pose_status_cb, 10, callback_group=self.status_cb_group)
+        self.follow_path_status_sub = self.node.create_subscription(GoalStatusArray, '/follow_path/_action/status', 
+                                                               self.follow_path_status_cb, 10, callback_group=self.status_cb_group)
         self.dock_status_sub = self.node.create_subscription(GoalStatusArray, '/dock_robot/_action/status', 
                                                                self.dock_robot_status_cb, 10, callback_group=self.status_cb_group)
         self.undock_status_sub = self.node.create_subscription(GoalStatusArray, '/undock_robot/_action/status', 
@@ -94,20 +96,25 @@ class StatusManager():
     def set_status(self, status: str):
         self.status = status
 
+    def emit_status(self):
+        self.socketio.emit('status', {'status': self.get_status()})
+
     def status_cb(self):
-        if self.status != self.last_status_sent:
-            self.last_status_sent = self.status
-            self.status_pub.publish(String(data=self.status))
-            uart_send_status(self.uart, self.status)
-            self.socketio.emit('status', {'status': self.status})
-            if self.status in ROBOT_STATUS_LED1_LUT:
-                mode, color = ROBOT_STATUS_LED1_LUT[self.status]
+        status = self.get_status()
+        if status != self.last_status_sent:
+            self.last_status_sent = status
+            self.status_pub.publish(String(data=status))
+            if self.uart != None:
+                uart_send_status(self.uart, status)
+            self.socketio.emit('status', {'status': status})
+            if status in ROBOT_STATUS_LED1_LUT:
+                mode, color = ROBOT_STATUS_LED1_LUT[status]
                 self.node.RGB(1, mode, color[0], color[1], color[2])
-            if self.status in ROBOT_STATUS_LED2_LUT:
-                mode, color = ROBOT_STATUS_LED2_LUT[self.status]
+            if status in ROBOT_STATUS_LED2_LUT:
+                mode, color = ROBOT_STATUS_LED2_LUT[status]
                 self.node.RGB(2, mode, color[0], color[1], color[2])
 
-    def navigate_to_pose_status_cb(self, msg: GoalStatusArray):
+    def follow_path_status_cb(self, msg: GoalStatusArray):
         goal_info = msg.status_list.pop()
         goal_time = Time.from_msg(goal_info.goal_info.stamp)
         # self.get_logger().info(f'Status Time: {goal_time}')
@@ -119,6 +126,10 @@ class StatusManager():
                 self.status = 'SUCCESS'
             elif goal_info.status == GoalStatus.STATUS_ABORTED:
                 self.status = 'NAV FAILED'
+            elif goal_info.status == GoalStatus.STATUS_CANCELED:
+                self.status = 'USER STOPPED'
+            elif goal_info.status == GoalStatus.STATUS_CANCELING:
+                self.status = 'STOPPING'
                 #potentially send error
 
     def dock_robot_status_cb(self, msg: GoalStatusArray):
@@ -133,6 +144,10 @@ class StatusManager():
                 #NOTE: confirm charging with batt monitor in deployment
             elif goal_info.status == GoalStatus.STATUS_ABORTED:
                 self.status = 'DOCKING FAILED'
+            elif goal_info.status == GoalStatus.STATUS_CANCELED:
+                self.status = 'USER STOPPED'
+            elif goal_info.status == GoalStatus.STATUS_CANCELING:
+                self.status = 'STOPPING'
                 #potentially send error
 
     def undock_robot_status_cb(self, msg: GoalStatusArray):
@@ -147,6 +162,10 @@ class StatusManager():
                 #NOTE: Possibly need to relocalize after undocking (apriltag or occupancy grid)
             elif goal_info.status == GoalStatus.STATUS_ABORTED:
                 self.status = 'UNDOCKING FAILED'
+            elif goal_info.status == GoalStatus.STATUS_CANCELED:
+                self.status = 'USER STOPPED'
+            elif goal_info.status == GoalStatus.STATUS_CANCELING:
+                self.status = 'STOPPING'
                 #potentially send error
 
     def recovery_status_cb(self, msg: GoalStatusArray):
@@ -161,4 +180,8 @@ class StatusManager():
                 #NOTE: Possibly need to relocalize after undocking (apriltag or occupancy grid)
             elif goal_info.status == GoalStatus.STATUS_ABORTED:
                 self.status = 'RECOVER FAILED'
+            elif goal_info.status == GoalStatus.STATUS_CANCELED:
+                self.status = 'USER STOPPED'
+            elif goal_info.status == GoalStatus.STATUS_CANCELING:
+                self.status = 'STOPPING'
                 #potentially send error

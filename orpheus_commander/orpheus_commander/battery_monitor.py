@@ -32,6 +32,9 @@ class BatteryMonitor():
         self.battery_timer = self.node.create_timer(1.0, self.battery_cb)
         self.is_docked = False
 
+    def emit_battery_percentage(self):
+        self.socketio.emit('battery', {'percentage': int(self.last_percentage_sent * 100)})
+
     def battery_cb(self):
         self.battery_msg.voltage = self.get_bus_voltage()
         self.node.get_logger().debug(f'Battery Voltage: {self.battery_msg.voltage}V')
@@ -43,7 +46,7 @@ class BatteryMonitor():
         self.batt_pub.publish(self.battery_msg)
         if abs(self.battery_msg.percentage - self.last_percentage_sent) >= 0.01:
             self.last_percentage_sent = round(self.battery_msg.percentage, 2)
-            self.socketio.emit('battery', {'percentage': int(self.last_percentage_sent*100)})
+            self.emit_battery_percentage()
             uart_send_batt(self.uart, self.last_percentage_sent)
 
     def get_battery_status(self):
