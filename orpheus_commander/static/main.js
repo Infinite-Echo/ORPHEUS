@@ -12,7 +12,9 @@ function resetUI() {
     document.getElementById('stay-timer').style.display = 'none';
     document.getElementById('home-confirm').style.display = 'none';
     document.getElementById('tools-buttons').style.display = 'none';
-    document.getElementById('tools-station-buttons').style.display = 'none';
+    document.getElementById('station-creation-buttons').style.display = 'none';
+    document.getElementById('save-station-buttons').style.display = 'none';
+    document.getElementById('station-tools-zone').style.display = 'none';
     document.getElementById('map-tools-zone').style.display = 'none';
     document.getElementById('map-station-tools-zone').style.display = 'none';
 }
@@ -79,18 +81,36 @@ function confirmStay() {
 
 function showToolsMenu() {
     document.getElementById('command-buttons').style.display = 'none';
-    document.getElementById('tools-station-buttons').style.display = 'none';
+    document.getElementById('station-creation-buttons').style.display = 'none';
+    document.getElementById('station-tools-zone').style.display = 'none';
     document.getElementById('map-tools-zone').style.display = 'none';
     document.getElementById('tools-buttons').style.display = 'flex';
     document.getElementById('tools-buttons').style.justifyContent = 'center';
     document.getElementById('tools-buttons').style.gap = '10px';
 }
 
+function showStationTools() {
+    document.getElementById('tools-buttons').style.display = 'none';
+    document.getElementById('save-station-buttons').style.display = 'none';
+    document.getElementById('station-tools-zone').style.display = 'flex';
+    document.getElementById('station-tools-zone').style.justifyContent = 'center';
+    document.getElementById('station-tools-zone').style.gap = '10px';
+}
+
 function showCreateStation() {
     document.getElementById('tools-buttons').style.display = 'none';
-    document.getElementById('tools-station-buttons').style.display = 'flex';
-    document.getElementById('tools-station-buttons').style.justifyContent = 'center';
-    document.getElementById('tools-station-buttons').style.gap = '10px';
+    document.getElementById('station-tools-zone').style.display = 'none';
+    document.getElementById('station-creation-buttons').style.display = 'flex';
+    document.getElementById('station-creation-buttons').style.justifyContent = 'center';
+    document.getElementById('station-creation-buttons').style.gap = '10px';
+}
+
+function showSaveStations() {
+    document.getElementById('tools-buttons').style.display = 'none';
+    document.getElementById('station-tools-zone').style.display = 'none';
+    document.getElementById('save-station-buttons').style.display = 'flex';
+    document.getElementById('save-station-buttons').style.justifyContent = 'center';
+    document.getElementById('save-station-buttons').style.gap = '10px';
 }
 
 function showMapTools() {
@@ -107,6 +127,7 @@ function showMapTools() {
 function showMapStationSelection() {
     console.log("About to update")
     updateStationList();
+    const map_select = document.getElementById('station-file-select').value = sessionStorage.getItem('current_station_file')
     document.getElementById('tools-buttons').style.display = 'none';
     document.getElementById('map-tools-zone').style.display = 'none';
     document.getElementById('command-buttons').style.display = 'none';
@@ -179,10 +200,17 @@ function confirmStationCreation() {
         document.getElementById('tools-station-id-input').value = '1';
     }
     else {
-        sendCommand(`STATION${value}`);
+        sendCommand(`CREATESTATION${value}`);
         document.getElementById('tools-station-id-input').value = '';
         resetUI();
     }
+}
+
+function saveStations() {
+    let value = document.getElementById('station-filename-input').value;
+    sendCommand(`SAVESTATIONS${value}`);
+    document.getElementById('tools-station-id-input').value = '';
+    resetUI();
 }
 
 function updateStationList() {

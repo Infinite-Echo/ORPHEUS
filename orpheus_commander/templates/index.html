@@ -42,12 +42,25 @@
     <!-- TOOLS:  + back/confirm -->
     <div id="tools-buttons" style="display: none;">
         <button class="command-btn back-btn" onclick="resetUI()">Back</button>
-        <button class="command-btn create-station-btn" onclick="showCreateStation()">Create Station</button>
+        <button class="command-btn station-tools-btn" onclick="showStationTools()">Stations</button>
         <button class="command-btn maps-btn" onclick="showMapTools()">Maps</button>
     </div>
 
-    <div id="tools-station-buttons" style="display: none;">
+    <div id="station-tools-zone" style="display: none;">
         <button class="command-btn back-btn" onclick="showToolsMenu()">Back</button>
+        <button class="command-btn create-station-btn" onclick="showCreateStation()">Create Station</button>
+        <button class="command-btn save-station-btn" onclick="showSaveStations()">Save Stations</button>
+    </div>
+
+    <div id="save-station-buttons" style="display: none;">
+        <button class="command-btn back-btn" onclick="showStationTools()">Back</button>
+        <input id="station-filename-input" type="text" placeholder="" 
+               style="margin: 15px; width: 300px; font-size: 1.2rem; text-align: center;" />
+        <button class="command-btn confirm-btn" onclick="saveStations()">Save</button>
+    </div>
+
+    <div id="station-creation-buttons" style="display: none;">
+        <button class="command-btn back-btn" onclick="showStationTools()">Back</button>
         <input id="tools-station-id-input" type="text" placeholder="0-5" 
                style="margin: 15px; width: 60px; font-size: 1.2rem; text-align: center;" />
         <button class="command-btn confirm-btn" onclick="confirmStationCreation()">Confirm</button>

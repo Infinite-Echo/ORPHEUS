@@ -213,7 +213,7 @@ def generate_launch_description():
     )
 
     declare_station_database_name_cmd = DeclareLaunchArgument(
-        'station_database_name', default_value='location_db.yaml',
+        'station_database_name', default_value='location_db',
     )
 
     #possibly replace with ExecuteProcess later

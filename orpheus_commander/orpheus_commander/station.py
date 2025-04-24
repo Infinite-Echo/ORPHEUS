@@ -42,14 +42,14 @@ class Station():
         station_data = {
             'name': self.station_name,
             'id': self.station_id,
-            'global_pose': [self.pose_stamped.pose.position.x,
-                            self.pose_stamped.pose.position.y,
-                            self.pose_stamped.pose.position.z],
+            'global_pose': [round(self.pose_stamped.pose.position.x, 6),
+                            round(self.pose_stamped.pose.position.y, 6),
+                            round(self.pose_stamped.pose.position.z, 6)],
             'global_orientation': [
-                            self.pose_stamped.pose.orientation.x,
-                            self.pose_stamped.pose.orientation.y,
-                            self.pose_stamped.pose.orientation.z,
-                            self.pose_stamped.pose.orientation.w,],
+                            round(self.pose_stamped.pose.orientation.x, 6),
+                            round(self.pose_stamped.pose.orientation.y, 6),
+                            round(self.pose_stamped.pose.orientation.z, 6),
+                            round(self.pose_stamped.pose.orientation.w, 6),],
         }
         return station_data
 
@@ -79,6 +79,9 @@ class StationManager():
 
     def get_stations(self):
         return self.stations
+    
+    def set_stations_database_name(self, station_database_name):
+        self.station_database_name = station_database_name
 
     def load_map(self):
         map_file = self.get_map_file()
@@ -166,8 +169,8 @@ class StationManager():
                 with open(station_file, 'r') as file:
                     stations_yaml = yaml.load(file, Loader=yaml.FullLoader)
                     stations = stations_yaml['Stations']
-                    if stations_yaml['Map'] != '':
-                        self.set_map_params(stations_yaml['Map'], self.node.get_parameter('map_dir').get_parameter_value().string_value)
+                    # if stations_yaml['Map'] != '':
+                    #     self.set_map_params(stations_yaml['Map'], self.node.get_parameter('map_dir').get_parameter_value().string_value)
                     for station in stations:
                         self.stations[station['id']] = Station(station['name'], station['id'], 
                                                                 station['global_pose'], station['global_orientation'])
@@ -188,7 +191,8 @@ class StationManager():
         filename = self.get_station_database_name()
         filepath = self.get_map_dir()
         map_name = self.get_map_name()
-        return os.path.join(filepath, map_name, 'stations', f'{filename}.yaml')
+        value = os.path.join(filepath, map_name, 'stations', f'{filename}.yaml')
+        return value
     
     def get_station_database_name(self) -> str:
         return self.station_database_name
@@ -210,26 +214,27 @@ class StationManager():
             self.node.get_logger().warn(f'Overwriting the Existing Station ID "{station_id}" in Database.')
         self.stations[station_id] = new_station
 
-    def write_stations_to_file(self, filename: str = None):
-        if filename == None:
+    def write_stations_to_file(self, filename: str = ''):
+        if filename == '':
             file = self.get_station_database_file()
         else: 
-            file = os.path.join(self.node.get_parameter('stations_dir').get_parameter_value().string_value, filename)
-            station_list = []
-            for station in self.stations:
-                station_list.append(self.stations[station['id']].to_yaml())
-            station_yaml = {
-                        'Map': self.node.get_parameter('map_name').get_parameter_value().string_value,
-                        'Stations': station_list,
-                        }
+            file = os.path.join(self.get_map_dir(), self.get_map_name(), 'stations', filename)
+        station_list = []
+        stations = self.get_stations()
+        # self.node.get_logger().info(f'Stations: {self.get_stations()}')
+        for station in stations.values():
+            station_list.append(station.to_yaml())
+        station_yaml = {'Stations': station_list}
         try:
             with open(file, 'w') as f:
-                yaml.dump(station_yaml, f, Dumper=yaml.BaseDumper)
-                self.node.get_logger().info(f'Wrote Stations to {self.get_station_database_file()}')
+                yaml.dump(station_yaml, f)
+                self.node.get_logger().info(f'Wrote Stations to {file}')
         except PermissionError:
             self.node.get_logger().warn(f'Unable to write to file: "{file}". Insufficient permissions.')
-        except: 
-            self.node.get_logger().error(f'Unable to write to file: "{file}". Unknown Error.')
+        except Exception as err:
+            self.node.get_logger().warn(f'Failed to Write File: Unexpected {err=}, {type(err)=}')
+        # except: 
+        #     self.node.get_logger().error(f'Unable to write to file: "{file}". Unknown Error.')
         
     def get_station_pose_from_id(self, station_id: int = 0):
         station = self.get_station_from_id(station_id=station_id)

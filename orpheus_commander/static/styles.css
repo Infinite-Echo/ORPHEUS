@@ -88,6 +88,18 @@ body {
     border-style: ridge;
     border-width: thick;
 }
+.station-tools-btn { 
+    background-color: darkturquoise; 
+    border-color: darkslategray;
+    border-style: ridge;
+    border-width: thick;
+}
+.save-station-btn { 
+    background-color: darkturquoise; 
+    border-color: darkslategray;
+    border-style: ridge;
+    border-width: thick;
+}
 .maps-btn { 
     background-color: darkturquoise; 
     border-color: darkslategray;

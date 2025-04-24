@@ -1,5 +1,3 @@
-Map: '' # Path or name of slam map
-
 Stations:
   - name: 'Charger'
     id: 0
