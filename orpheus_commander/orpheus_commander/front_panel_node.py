@@ -77,6 +77,7 @@ class Orchestrator(Node):
             linear = float(data.get('linear', 0))
             angular = float(data.get('angular', 0))
             self.publish_velocity(linear, angular)
+            self.status_manager.set_status('MANUAL')
 
         @self.socketio.on('request_map')
         def send_image(data):
@@ -119,6 +120,7 @@ class Orchestrator(Node):
                 'station_file_list': self.station_manager.get_station_file_list_for_map(self.station_manager.get_map_name()),
                                         })
             self.send_map(self.station_manager.get_map_name())
+            self.battery_monitor.emit_battery_percentage()
             self.status_manager.emit_status()
 
     def ip_cb(self, msg: String):
@@ -200,9 +202,11 @@ class Orchestrator(Node):
             self.station_manager.localize()
         elif line.startswith('STATUS'):
             self.status_manager.set_status(line.removeprefix('STATUS'))
-        elif line.startswith('STATION'):
+        elif line.startswith('CREATESTATION'):
             self.station_manager.create_station_at_pose(self.last_known_pose,
-                                                        station_id=int(line.removeprefix('STATION')))
+                                                        station_id=int(line.removeprefix('CREATESTATION')))
+        elif line.startswith('SAVESTATIONS'):
+            self.station_manager.write_stations_to_file(line.removeprefix('SAVESTATIONS'))
         elif line.startswith('LOAD'):
             self.station_manager.load_map()
             self.get_logger().info('Loaded map test')

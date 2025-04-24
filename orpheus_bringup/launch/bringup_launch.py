@@ -136,6 +136,7 @@ def generate_launch_description():
 
     declare_nav_to_pose_bt_cmd = DeclareLaunchArgument(
         'nav_to_pose_bt',
+        # default_value=os.path.join(bringup_dir, 'params', 'nav_to_pose_recover_replan.xml')
         default_value=os.path.join(bringup_dir, 'params', 'navigate_recovery_and_replanning_if_invalid.xml')
     )
 
@@ -307,8 +308,7 @@ def generate_launch_description():
                     'serial_baudrate': 115200, 
                     'frame_id': 'head_link',
                     'inverted': False, 
-                    'angle_compensate': True, 
-                    'scan_mode': 'Boost'}],
+                    'angle_compensate': True, }],
         output='screen')
     
     robot_localization_node = Node(

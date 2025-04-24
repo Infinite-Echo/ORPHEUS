@@ -98,5 +98,5 @@ RUN echo "alias orpheus_clean='cd /workspaces/orpheus/ && sudo rm -r {install,bu
 RUN echo "alias orpheus_permissions='orpheus_source && ./src/ORPHEUS/scripts/set_permissions.sh'" | sudo tee --append /etc/bash.bashrc
 RUN echo "alias orpheus_start='orpheus_source && ros2 launch orpheus_bringup bringup_launch.py'" | sudo tee --append /etc/bash.bashrc
 RUN echo "export FASTDDS_BUILTIN_TRANSPORTS=LARGE_DATA" | sudo tee --append /etc/bash.bashrc
-RUN echo "export ROS_DISCOVERY_SERVER=100.75.134.71:42100" | sudo tee --append /etc/bash.bashrc
-RUN echo "alias orpheus_dds='fastdds discovery -i 0 -t 100.75.134.71 -q 42100'" | sudo tee --append /etc/bash.bashrc
+RUN echo "export ROS_DISCOVERY_SERVER=TCPv4:[100.75.134.71]:42100" | sudo tee --append /etc/bash.bashrc
+RUN echo "alias orpheus_dds='unset FASTDDS_BUILTIN_TRANSPORTS && fastdds discovery -i 0 -t 100.75.134.71 -q 42100'" | sudo tee --append /etc/bash.bashrc
