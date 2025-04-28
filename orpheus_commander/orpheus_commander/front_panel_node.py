@@ -50,7 +50,7 @@ class Orchestrator(Node):
         self.app = Flask(__name__, template_folder=self.template_dir, static_folder=self.static_dir)
         self.socketio = SocketIO(self.app)
         self.uart = serial.Serial(port=self.serial_port, baudrate=115200, parity=serial.PARITY_NONE, timeout=0.5)
-        self.status_manager = StatusManager(self, self.socketio)
+        self.status_manager = StatusManager(self, self.socketio, self.uart)
         self.station_manager = StationManager(self)
         self.pose_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
         self.pose_sub = self.create_subscription(PoseWithCovarianceStamped, '/pose', self.pose_cb, 10, callback_group=self.pose_cb_group)
