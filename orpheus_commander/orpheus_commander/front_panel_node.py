@@ -6,6 +6,7 @@ import rclpy.callback_groups
 from rclpy import Parameter
 from rclpy.node import Node
 from rclpy.action import ActionClient
+from rclpy.task import Future
 
 # ROS MESSAGES
 from std_msgs.msg import String, UInt32, UInt8
@@ -16,7 +17,7 @@ from slam_toolbox.srv import DeserializePoseGraph
 
 # CUSTOM MODULES
 from orpheus_commander.battery_monitor import BatteryMonitor
-from orpheus_commander.orpheus_navigator import OrpheusNavigator
+from orpheus_commander.orpheus_navigator import OrpheusNavigator, TaskResult
 from orpheus_commander.station import StationManager
 from orpheus_commander.status import StatusManager
 
@@ -31,15 +32,28 @@ import os
 from ament_index_python.packages import get_package_share_directory
 from PIL import Image, ImageDraw
 import threading
+from enum import Enum
+import subprocess
+import json
+import re
 
 # WEB
 from flask import Flask, render_template, redirect, url_for, send_from_directory
 from flask_socketio import SocketIO, emit
 
+
+class TaskID(Enum):
+    IDLE = 0
+    NAV_TO_POSE = 1
+    DOCK = 2
+    UNDOCK = 3
+
 class Orchestrator(Node):
     def __init__(self, navigator_node: OrpheusNavigator):
         super().__init__('orchestrator_node')
         self.stations = {}
+        self.current_task_future = None
+        self.prev_task = TaskID.IDLE
         self.init_params()
         self.static_dir = os.path.join(get_package_share_directory('orpheus_commander'), 'static')
         self.template_dir = os.path.join(get_package_share_directory('orpheus_commander'), 'templates')
@@ -55,13 +69,17 @@ class Orchestrator(Node):
         self.pose_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
         self.pose_sub = self.create_subscription(PoseWithCovarianceStamped, '/pose', self.pose_cb, 10, callback_group=self.pose_cb_group)
         self.battery_monitor = BatteryMonitor(self, self.uart, self.socketio)
-        self.command_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
+        self.command_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup() # This may need to be reentrant for front panel
         self.command_sub = self.create_subscription(String, '/commands', self.parse_command, 10, callback_group=self.command_cb_group)
         self.ip_sub = self.create_subscription(String, '/ip', self.ip_cb, 10, callback_group=self.command_cb_group)
         self.web_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
         self.vel_pub = self.create_publisher(Twist, 'cmd_vel', 10, callback_group=self.web_cb_group)
         self.uart_timer = self.create_timer(0.5, self.read_uart, self.command_cb_group)
+        self.stats_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
+        self.stats_timer = self.create_timer(0.5, self.stats_cb, self.stats_cb_group)
         uart_send_rgb(self.uart, 0, 0, 100, 0, 0) # Set Power LED
+        uart_send_ip(self.uart, self.get_tailscale_ip())
+        uart_send_wifi(self.uart, 3)
         self.get_logger().info('Orchestrator Node Intialized')
 
         @self.app.route('/')
@@ -122,6 +140,10 @@ class Orchestrator(Node):
             self.send_map(self.station_manager.get_map_name())
             self.battery_monitor.emit_battery_percentage()
             self.status_manager.emit_status()
+
+    def stats_cb(self):
+        uart_send_wifi(self.uart, 3)
+        uart_send_time(self.uart, 0)
 
     def ip_cb(self, msg: String):
         uart_send_ip(self.uart, msg.data)
@@ -217,17 +239,35 @@ class Orchestrator(Node):
         if station_id == 0:
             self.home()
         elif int(station_id) in self.station_manager.get_stations():
-            if self.battery_monitor.is_docked:
-                self.navigator.undockRobot('simple_dock')
+            self.cancel_task()
+            if self.undock() != TaskResult.SUCCEEDED:
+                self.get_logger().warn(f'Undocking did not succeed')
+                return
             else:
-                #NOTE: NEEDS TO BE CHANGED SO UNDOCKING HAPPENS FIRST AND THEN NAV SO STATION DOESNT HAVE TO BE REQ'D TWICE
                 self.get_logger().info(f'Sending navigation goal to Station {station_id}')
-                self.cancel_task()
-                self.navigator.goToPose(self.station_manager.get_station_pose_from_id(station_id))
-                #NOTE: SHOULD CANCEL STAY IF THERE IS AN ERROR
-                self.stay(duration)
+                if self.navigator.goToPose(self.station_manager.get_station_pose_from_id(station_id)):
+                    self.get_logger().info(f'Request Accepted. Beginning Navigation to Station {station_id}...')
+                    result = self.wait_for_task()
+                    self.get_logger().info(f'Result: {result}')
+                    if result == TaskResult.SUCCEEDED:
+                        self.get_logger().info(f'Stay timer made')
+                        self.stay(duration)
         else:
             self.get_logger().warn(f'Requested station id "{station_id}" not in database')
+
+    def wait_for_task(self):
+        while not self.navigator.isTaskComplete():
+            pass
+        result = self.navigator.getResult()
+        return result
+    
+    def undock(self):
+        if self.battery_monitor.is_docked:
+            self.navigator.undockRobot('simple_dock')
+            result = self.wait_for_task()
+            return result
+        else:
+            return TaskResult.SUCCEEDED
 
     def home(self):
         self.cancel_task()
@@ -237,6 +277,7 @@ class Orchestrator(Node):
     def stay(self, duration: int = 30):
         #probably should make it so that stay timer doesn't start until navigation is finished
         # May need to handle what happens if another timer is already active
+        self.destroy_stay_timer()
         self.stay_timer = self.create_timer(float(duration*60), self.timer_finished)
 
     def destroy_stay_timer(self):
@@ -258,6 +299,7 @@ class Orchestrator(Node):
             
     def cancel_task(self):
         self.navigator.cancelTask()
+        self.wait_for_task()
         self.destroy_stay_timer()
 
     def send_map(self, map_name):
@@ -399,8 +441,23 @@ class Orchestrator(Node):
         
         # Save the overlay as a transparent PNG file.
         overlay.save(output_png)
-        print(f"Overlay saved as {output_png}")
-
+        self.get_logger().info(f"Overlay saved as {output_png}")
+    
+    def get_tailscale_ip(self):
+        result = subprocess.run(["tailscale", "status", "--json"], capture_output=True, text=True)
+        data = json.loads(result.stdout)
+        self_info = data.get("Self", {})
+        return self_info.get("TailscaleIPs", [None])[0]  # returns first Tailscale IP (usually IPv4)
+    
+    def get_signal_strength_iw(self, interface="wlo1"):
+        try:
+            output = subprocess.check_output(["iw", interface, "link"], text=True)
+            match = re.search(r"signal: (-?\d+) dBm", output)
+            if match:
+                return int(match.group(1))
+        except subprocess.CalledProcessError:
+            self.get_logger().warn("Failed to get signal strength")
+        return None
 
 def main(args=None):
     rclpy.init(args=args)

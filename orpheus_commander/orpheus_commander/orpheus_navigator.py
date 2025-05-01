@@ -616,7 +616,7 @@ class OrpheusNavigator(Node):
         return
 
     def _feedbackCallback(self, msg):
-        self.get_logger().info(f'Received action feedback message')
+        self.get_logger().debug(f'Received action feedback message')
         self.feedback = msg.feedback
         return
 
