@@ -52,8 +52,6 @@ class Orchestrator(Node):
     def __init__(self, navigator_node: OrpheusNavigator):
         super().__init__('orchestrator_node')
         self.stations = {}
-        self.current_task_future = None
-        self.prev_task = TaskID.IDLE
         self.init_params()
         self.static_dir = os.path.join(get_package_share_directory('orpheus_commander'), 'static')
         self.template_dir = os.path.join(get_package_share_directory('orpheus_commander'), 'templates')
@@ -76,10 +74,9 @@ class Orchestrator(Node):
         self.vel_pub = self.create_publisher(Twist, 'cmd_vel', 10, callback_group=self.web_cb_group)
         self.uart_timer = self.create_timer(0.5, self.read_uart, self.command_cb_group)
         self.stats_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
-        self.stats_timer = self.create_timer(0.5, self.stats_cb, self.stats_cb_group)
+        self.stats_timer = self.create_timer(15.0, self.stats_cb, self.stats_cb_group)
         uart_send_rgb(self.uart, 0, 0, 100, 0, 0) # Set Power LED
-        uart_send_ip(self.uart, self.get_tailscale_ip())
-        uart_send_wifi(self.uart, 3)
+        uart_send_ip(self.uart, self.get_ip_from_interface_ip_cmd('tailscale0'))
         self.get_logger().info('Orchestrator Node Intialized')
 
         @self.app.route('/')
@@ -114,7 +111,6 @@ class Orchestrator(Node):
             map_name = data.get('map_name', 0)
             self.station_manager.change_map(map_name)
             
-
         @self.socketio.on('update_station_list')
         def update_station_list(data):
             self.get_logger().info(f'Here')
@@ -141,9 +137,28 @@ class Orchestrator(Node):
             self.battery_monitor.emit_battery_percentage()
             self.status_manager.emit_status()
 
+    def get_remaining_stay_time(self):
+        try:
+            stay_timer = self.stay_timer
+            time_left = stay_timer.time_until_next_call() #returns time left in nanoseconds
+            time_left = int(np.floor(time_left / (6e10))) #convert to minutes
+            self.get_logger().info(f'Time Left: {time_left}')
+            return time_left
+        except:
+            return 0
+
     def stats_cb(self):
-        uart_send_wifi(self.uart, 3)
-        uart_send_time(self.uart, 0)
+        signal_strength = self.get_signal_strength_iw()
+        if signal_strength > -60:
+            wifi_bars = 3
+        elif signal_strength > -80:
+            wifi_bars = 2
+        elif signal_strength > -100:
+            wifi_bars = 1
+        else:
+            wifi_bars = 0
+        uart_send_wifi(self.uart, wifi_bars)
+        uart_send_time(self.uart, self.get_remaining_stay_time())
 
     def ip_cb(self, msg: String):
         uart_send_ip(self.uart, msg.data)
@@ -279,6 +294,7 @@ class Orchestrator(Node):
         # May need to handle what happens if another timer is already active
         self.destroy_stay_timer()
         self.stay_timer = self.create_timer(float(duration*60), self.timer_finished)
+        self.get_remaining_stay_time()
 
     def destroy_stay_timer(self):
         try:
@@ -442,14 +458,18 @@ class Orchestrator(Node):
         # Save the overlay as a transparent PNG file.
         overlay.save(output_png)
         self.get_logger().info(f"Overlay saved as {output_png}")
-    
-    def get_tailscale_ip(self):
-        result = subprocess.run(["tailscale", "status", "--json"], capture_output=True, text=True)
-        data = json.loads(result.stdout)
-        self_info = data.get("Self", {})
-        return self_info.get("TailscaleIPs", [None])[0]  # returns first Tailscale IP (usually IPv4)
-    
-    def get_signal_strength_iw(self, interface="wlo1"):
+        
+    def get_ip_from_interface_ip_cmd(self, interface):
+        try:
+            output = subprocess.check_output(["ip", "addr", "show", interface], text=True)
+            match = re.search(r'inet (\d+\.\d+\.\d+\.\d+)/', output)
+            if match:
+                return match.group(1)
+        except subprocess.CalledProcessError:
+            self.get_logger().warn(f"Interface {interface} not found or no IP assigned.")
+        return None
+        
+    def get_signal_strength_iw(self, interface="wlP1p1s0"):
         try:
             output = subprocess.check_output(["iw", interface, "link"], text=True)
             match = re.search(r"signal: (-?\d+) dBm", output)

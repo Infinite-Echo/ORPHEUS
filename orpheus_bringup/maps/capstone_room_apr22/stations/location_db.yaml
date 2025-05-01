@@ -1,31 +1,67 @@
 Stations:
-  - name: 'Charger'
-    id: 0
-    global_pose: [0.16, 0.02, 0.0]
-    global_orientation: [0.0, 0.0, -0.3908, 0.92047]
-    use_docking: True
-  - name: 'Station 1'
-    id: 1
-    global_pose: [4.086804513017227, 0.9209472015489453, 0.0] #x, y, yaw (yaw being the direction the robot should end in)
-    global_orientation: [0.0, 0.0, -0.29182805019479513, 0.9564707988848923]
-    use_docking: False #maybe implement dock database instead of this
-  - name: 'Station 2'
-    id: 2
-    global_pose: [2.38768470600299, -0.8083888311133758, 0.0]
-    global_orientation: [0.0, 0.0, -0.43212312027852445, 0.901814620041587]
-    use_docking: False
-  - name: 'Station 3'
-    id: 3
-    global_pose: [1.0519915797588093, -2.553434495245887, 0.0]
-    global_orientation: [0.0, 0.0, -0.37745995516032055, 0.9260259079801001]
-    use_docking: False
-  - name: 'Station 4'
-    id: 4
-    global_pose: [0.0, 0.0, 0.0]
-    global_orientation: [0.0, 0.0, 0.0, 1.0]
-    use_docking: False
-  - name: 'Station 5'
-    id: 5
-    global_pose: [0.0, 0.0, 0.0]
-    global_orientation: [0.0, 0.0, 0.0, 1.0]
-    use_docking: False
+- global_orientation:
+  - 0.0
+  - 0.0
+  - -0.354863
+  - 0.934918
+  global_pose:
+  - 1.179101
+  - 0.02871
+  - 0.0
+  id: 0
+  name: Station 0
+- global_orientation:
+  - 0.0
+  - 0.0
+  - -0.34921
+  - 0.937045
+  global_pose:
+  - 4.171639
+  - 0.831921
+  - 0.0
+  id: 1
+  name: Station 1
+- global_orientation:
+  - 0.0
+  - 0.0
+  - -0.376592
+  - 0.926379
+  global_pose:
+  - 2.585479
+  - -0.547123
+  - 0.0
+  id: 2
+  name: Station 2
+- global_orientation:
+  - 0.0
+  - 0.0
+  - -0.294376
+  - 0.95569
+  global_pose:
+  - 0.93142
+  - -2.432938
+  - 0.0
+  id: 3
+  name: Station 3
+- global_orientation:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  global_pose:
+  - 0.0
+  - 0.0
+  - 0.0
+  id: 4
+  name: Station 4
+- global_orientation:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  global_pose:
+  - 0.0
+  - 0.0
+  - 0.0
+  id: 5
+  name: Station 5

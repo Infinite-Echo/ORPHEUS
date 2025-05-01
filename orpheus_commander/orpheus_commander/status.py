@@ -67,7 +67,7 @@ class StatusManager():
         self.uart = uart
         self.socketio = socketio
         self.last_status_sent = ''
-        self.status = 'INIT'
+        self.status = 'INITIALIZING'
         self.init_params()
         self.status_time = self.node.get_clock().now()
         self.status_cb_group = rclpy.callback_groups.ReentrantCallbackGroup()
