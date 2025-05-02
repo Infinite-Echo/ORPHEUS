@@ -105,3 +105,4 @@ RUN echo "alias orpheus_start='orpheus_source && ros2 launch orpheus_bringup bri
 RUN echo "export FASTDDS_BUILTIN_TRANSPORTS=LARGE_DATA" | sudo tee --append /etc/bash.bashrc
 RUN echo "export ROS_DISCOVERY_SERVER=TCPv4:[100.75.134.71]:42100" | sudo tee --append /etc/bash.bashrc
 RUN echo "alias orpheus_dds='unset FASTDDS_BUILTIN_TRANSPORTS && fastdds discovery -i 0 -t 100.75.134.71 -q 42100'" | sudo tee --append /etc/bash.bashrc
+RUN echo "orpheus_permissions" | sudo tee --append /etc/bash.bashrc
