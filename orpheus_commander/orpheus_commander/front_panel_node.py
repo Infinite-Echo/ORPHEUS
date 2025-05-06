@@ -75,6 +75,7 @@ class Orchestrator(Node):
         self.uart_timer = self.create_timer(0.5, self.read_uart, self.command_cb_group)
         self.stats_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
         self.stats_timer = self.create_timer(15.0, self.stats_cb, self.stats_cb_group)
+        self.last_time_sent = 0
         uart_send_rgb(self.uart, 0, 0, 100, 0, 0) # Set Power LED
         uart_send_ip(self.uart, self.get_ip_from_interface_ip_cmd('tailscale0'))
         self.get_logger().info('Orchestrator Node Intialized')
@@ -142,23 +143,20 @@ class Orchestrator(Node):
             stay_timer = self.stay_timer
             time_left = stay_timer.time_until_next_call() #returns time left in nanoseconds
             time_left = int(np.floor(time_left / (6e10))) #convert to minutes
-            self.get_logger().info(f'Time Left: {time_left}')
-            return time_left
+            self.get_logger().debug(f'Time Left: {time_left}')
+            return time_left + 1
         except:
             return 0
+        
+    def send_remaining_stay_time(self):
+        time_remaining = self.get_remaining_stay_time()
+        if time_remaining != self.last_time_sent:
+            self.last_time_sent = time_remaining
+            uart_send_time(self.uart, self.last_time_sent)
 
     def stats_cb(self):
-        signal_strength = self.get_signal_strength_iw()
-        if signal_strength > -60:
-            wifi_bars = 3
-        elif signal_strength > -80:
-            wifi_bars = 2
-        elif signal_strength > -100:
-            wifi_bars = 1
-        else:
-            wifi_bars = 0
-        uart_send_wifi(self.uart, wifi_bars)
-        uart_send_time(self.uart, self.get_remaining_stay_time())
+        uart_send_wifi(self.uart, self.get_wifi_bars())
+        self.send_remaining_stay_time()
 
     def ip_cb(self, msg: String):
         uart_send_ip(self.uart, msg.data)
@@ -283,11 +281,26 @@ class Orchestrator(Node):
             return result
         else:
             return TaskResult.SUCCEEDED
+        
+    def dock(self):
+        if not self.battery_monitor.is_docked:
+            dock_pose = self.station_manager.get_station_pose_from_id(0)
+            self.navigator.dockRobot(dock_pose, dock_type="simple_dock")
+            self.status_manager.set_status('DOCKING')
+            result = self.wait_for_task()
+        else:
+            return TaskResult.SUCCEEDED
 
     def home(self):
         self.cancel_task()
-        dock_pose = self.station_manager.get_station_pose_from_id(0)
-        self.navigator.dockRobot(dock_pose, dock_type="simple_dock")
+        result = self.dock()
+        if result == TaskResult.SUCCEEDED:
+            self.status_manager.set_status('CHARGING')
+        elif result == TaskResult.FAILED:
+            self.status_manager.set_status('DOCK FAILED')
+        elif result == TaskResult.CANCELED:
+            self.status_manager.set_status('CANCELED')
+
 
     def stay(self, duration: int = 30):
         #probably should make it so that stay timer doesn't start until navigation is finished
@@ -478,6 +491,19 @@ class Orchestrator(Node):
         except subprocess.CalledProcessError:
             self.get_logger().warn("Failed to get signal strength")
         return None
+    
+    def get_wifi_bars(self):
+        signal_strength = self.get_signal_strength_iw()
+        if signal_strength > -60:
+            wifi_bars = 3
+        elif signal_strength > -80:
+            wifi_bars = 2
+        elif signal_strength > -100:
+            wifi_bars = 1
+        else:
+            wifi_bars = 0
+        return wifi_bars
+
 
 def main(args=None):
     rclpy.init(args=args)

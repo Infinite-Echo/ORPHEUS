@@ -56,6 +56,7 @@ class BatteryMonitor():
             self.is_docked = True
             return BatteryState.POWER_SUPPLY_STATUS_CHARGING
         elif self.battery_msg.current < 0.0:
+            self.is_docked = False
             return BatteryState.POWER_SUPPLY_STATUS_DISCHARGING
         elif self.battery_msg.current == 0.0:
             return BatteryState.POWER_SUPPLY_STATUS_NOT_CHARGING #Probably will never be this status
