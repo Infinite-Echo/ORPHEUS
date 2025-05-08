@@ -1,0 +1,13 @@
+[Unit]
+Description=Send UART message once SSHD is up
+After=sshd.service
+Wants=sshd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/ssh_uart_startup.sh
+
+[Install]
+# run this as part of normal multi-user startup (sshd is in there),
+# but because of After=sshd.service it won’t fire until sshd is active.
+WantedBy=multi-user.target

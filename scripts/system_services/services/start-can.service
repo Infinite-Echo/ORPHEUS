@@ -1,0 +1,11 @@
+[Unit]
+Description=Bring up CAN0
+After=network.target docker.service
+Wants=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/start-can.sh
+
+[Install]
+WantedBy=multi-user.target

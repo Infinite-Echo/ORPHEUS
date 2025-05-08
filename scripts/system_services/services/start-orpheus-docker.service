@@ -1,0 +1,13 @@
+[Unit]
+Description=Start ORPHEUS Docker
+Wants=network-online.target docker.service start-can.service
+After=network-online.target docker.service start-can.service multi-user.target
+
+[Service]
+Type=idle
+ExecStart=/usr/local/bin/start-orpheus-docker.sh
+WorkingDirectory=/home/orpheus
+User=orpheus
+
+[Install]
+WantedBy=multi-user.target
