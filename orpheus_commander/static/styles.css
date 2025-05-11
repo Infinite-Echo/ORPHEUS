@@ -76,6 +76,12 @@ body {
     border-style: ridge;
     border-width: thick;
 }
+.cancel-btn { 
+    background-color: crimson; 
+    border-color: darkslategray;
+    border-style: ridge;
+    border-width: thick;
+}
 .tools-btn { 
     background-color: darkturquoise; 
     border-color: darkslategray;

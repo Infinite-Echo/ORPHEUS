@@ -33,6 +33,9 @@ from ament_index_python.packages import get_package_share_directory
 from PIL import Image, ImageDraw
 import threading
 from enum import Enum
+import subprocess
+import json
+import re
 
 # WEB
 from flask import Flask, render_template, redirect, url_for, send_from_directory
@@ -49,8 +52,6 @@ class Orchestrator(Node):
     def __init__(self, navigator_node: OrpheusNavigator):
         super().__init__('orchestrator_node')
         self.stations = {}
-        self.current_task_future = None
-        self.prev_task = TaskID.IDLE
         self.init_params()
         self.static_dir = os.path.join(get_package_share_directory('orpheus_commander'), 'static')
         self.template_dir = os.path.join(get_package_share_directory('orpheus_commander'), 'templates')
@@ -61,7 +62,7 @@ class Orchestrator(Node):
         self.app = Flask(__name__, template_folder=self.template_dir, static_folder=self.static_dir)
         self.socketio = SocketIO(self.app)
         # self.uart = serial.Serial(port=self.serial_port, baudrate=115200, parity=serial.PARITY_NONE, timeout=0.5)
-        self.status_manager = StatusManager(self, self.socketio)
+        self.status_manager = StatusManager(self, self.socketio, None)
         self.station_manager = StationManager(self)
         self.pose_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
         self.pose_sub = self.create_subscription(PoseWithCovarianceStamped, '/pose', self.pose_cb, 10, callback_group=self.pose_cb_group)
@@ -72,7 +73,11 @@ class Orchestrator(Node):
         self.web_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
         self.vel_pub = self.create_publisher(Twist, 'cmd_vel', 10, callback_group=self.web_cb_group)
         # self.uart_timer = self.create_timer(0.5, self.read_uart, self.command_cb_group)
+        self.stats_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
+        # self.stats_timer = self.create_timer(15.0, self.stats_cb, self.stats_cb_group)
+        self.last_time_sent = 0
         # uart_send_rgb(self.uart, 0, 0, 100, 0, 0) # Set Power LED
+        # uart_send_ip(self.uart, self.get_ip_from_interface_ip_cmd('tailscale0'))
         self.get_logger().info('Orchestrator Node Intialized')
 
         @self.app.route('/')
@@ -107,10 +112,8 @@ class Orchestrator(Node):
             map_name = data.get('map_name', 0)
             self.station_manager.change_map(map_name)
             
-
         @self.socketio.on('update_station_list')
         def update_station_list(data):
-            self.get_logger().info(f'Here')
             map_name = data.get('map_name', 0)
             self.socketio.emit('update_station_list', {
                 '_key': 'station_file_list',
@@ -133,6 +136,26 @@ class Orchestrator(Node):
             self.send_map(self.station_manager.get_map_name())
             # self.battery_monitor.emit_battery_percentage()
             self.status_manager.emit_status()
+
+    def get_remaining_stay_time(self):
+        try:
+            stay_timer = self.stay_timer
+            time_left = stay_timer.time_until_next_call() #returns time left in nanoseconds
+            time_left = int(np.floor(time_left / (6e10))) #convert to minutes
+            self.get_logger().debug(f'Time Left: {time_left}')
+            return time_left + 1
+        except:
+            return 0
+        
+    def send_remaining_stay_time(self):
+        time_remaining = self.get_remaining_stay_time()
+        if time_remaining != self.last_time_sent:
+            self.last_time_sent = time_remaining
+            # uart_send_time(self.uart, self.last_time_sent)
+
+    def stats_cb(self):
+        uart_send_wifi(self.uart, self.get_wifi_bars())
+        self.send_remaining_stay_time()
 
     def ip_cb(self, msg: String):
         # uart_send_ip(self.uart, msg.data)
@@ -205,6 +228,8 @@ class Orchestrator(Node):
             self.buzz(0,1)
             self.home()
             #send HOME command
+        elif line.startswith('CANCEL'):
+            self.cancel_task()
         elif line.startswith('READY'):
             self.front_panel_ready_flag = True
         elif line.startswith('CLEAR'):
@@ -230,6 +255,7 @@ class Orchestrator(Node):
         elif int(station_id) in self.station_manager.get_stations():
             self.cancel_task()
             if self.undock() != TaskResult.SUCCEEDED:
+                self.dock()
                 self.get_logger().warn(f'Undocking did not succeed')
                 return
             else:
@@ -251,23 +277,51 @@ class Orchestrator(Node):
         return result
     
     def undock(self):
-        # if self.battery_monitor.is_docked:
-        #     self.navigator.undockRobot('simple_dock')
-        #     result = self.wait_for_task()
-        #     return result
-        # else:
+        try:
+            if self.battery_monitor.is_docked:
+                self.navigator.undockRobot('simple_dock')
+                result = self.wait_for_task()
+                return result
+            else:
+                return TaskResult.SUCCEEDED
+        except:
+            return TaskResult.SUCCEEDED
+
+    def dock(self):
+        try:
+            if not self.battery_monitor.is_docked:
+                dock_pose = self.station_manager.get_station_pose_from_id(0)
+                self.navigator.dockRobot(dock_pose, dock_type="simple_dock")
+                self.status_manager.set_status('DOCKING')
+                result = self.wait_for_task()
+                if result == TaskResult.SUCCEEDED:
+                    self.status_manager.set_status('CHARGING')
+                elif result == TaskResult.FAILED: 
+                    self.status_manager.set_status('DOCKING FAILED')
+                elif result == TaskResult.CANCELED:
+                    self.status_manager.set_status('CANCELED')
+            else:
+                return TaskResult.SUCCEEDED
+        except:
             return TaskResult.SUCCEEDED
 
     def home(self):
         self.cancel_task()
-        dock_pose = self.station_manager.get_station_pose_from_id(0)
-        self.navigator.dockRobot(dock_pose, dock_type="simple_dock")
+        result = self.dock()
+        if result == TaskResult.SUCCEEDED:
+            self.status_manager.set_status('CHARGING')
+        elif result == TaskResult.FAILED:
+            self.status_manager.set_status('DOCK FAILED')
+        elif result == TaskResult.CANCELED:
+            self.status_manager.set_status('CANCELED')
+
 
     def stay(self, duration: int = 30):
         #probably should make it so that stay timer doesn't start until navigation is finished
         # May need to handle what happens if another timer is already active
         self.destroy_stay_timer()
         self.stay_timer = self.create_timer(float(duration*60), self.timer_finished)
+        self.send_remaining_stay_time()
 
     def destroy_stay_timer(self):
         try:
@@ -292,7 +346,10 @@ class Orchestrator(Node):
         self.destroy_stay_timer()
 
     def send_map(self, map_name):
-        path = os.path.join(self.station_manager.get_map_dir(), map_name, f'{map_name}.png')
+        if map_name != '':
+            path = os.path.join(self.station_manager.get_map_dir(), map_name, f'{map_name}.png')
+        else:
+            path = os.path.join(self.station_manager.get_map_dir(), 'empty', f'empty.png')
         self.get_logger().info(f'Path: {path}')
         self.send_image('map_data', path)
 
@@ -430,7 +487,39 @@ class Orchestrator(Node):
         
         # Save the overlay as a transparent PNG file.
         overlay.save(output_png)
-        print(f"Overlay saved as {output_png}")
+        self.get_logger().info(f"Overlay saved as {output_png}")
+        
+    def get_ip_from_interface_ip_cmd(self, interface):
+        try:
+            output = subprocess.check_output(["ip", "addr", "show", interface], text=True)
+            match = re.search(r'inet (\d+\.\d+\.\d+\.\d+)/', output)
+            if match:
+                return match.group(1)
+        except subprocess.CalledProcessError:
+            self.get_logger().warn(f"Interface {interface} not found or no IP assigned.")
+        return None
+        
+    def get_signal_strength_iw(self, interface="wlP1p1s0"):
+        try:
+            output = subprocess.check_output(["iw", interface, "link"], text=True)
+            match = re.search(r"signal: (-?\d+) dBm", output)
+            if match:
+                return int(match.group(1))
+        except subprocess.CalledProcessError:
+            self.get_logger().warn("Failed to get signal strength")
+        return None
+    
+    def get_wifi_bars(self):
+        signal_strength = self.get_signal_strength_iw()
+        if signal_strength > -60:
+            wifi_bars = 3
+        elif signal_strength > -80:
+            wifi_bars = 2
+        elif signal_strength > -100:
+            wifi_bars = 1
+        else:
+            wifi_bars = 0
+        return wifi_bars
 
 
 def main(args=None):

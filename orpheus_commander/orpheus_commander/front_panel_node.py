@@ -114,7 +114,6 @@ class Orchestrator(Node):
             
         @self.socketio.on('update_station_list')
         def update_station_list(data):
-            self.get_logger().info(f'Here')
             map_name = data.get('map_name', 0)
             self.socketio.emit('update_station_list', {
                 '_key': 'station_file_list',
@@ -229,6 +228,8 @@ class Orchestrator(Node):
             self.buzz(0,1)
             self.home()
             #send HOME command
+        elif line.startswith('CANCEL'):
+            self.cancel_task()
         elif line.startswith('READY'):
             self.front_panel_ready_flag = True
         elif line.startswith('CLEAR'):
@@ -254,6 +255,7 @@ class Orchestrator(Node):
         elif int(station_id) in self.station_manager.get_stations():
             self.cancel_task()
             if self.undock() != TaskResult.SUCCEEDED:
+                self.dock()
                 self.get_logger().warn(f'Undocking did not succeed')
                 return
             else:
@@ -275,20 +277,32 @@ class Orchestrator(Node):
         return result
     
     def undock(self):
-        if self.battery_monitor.is_docked:
-            self.navigator.undockRobot('simple_dock')
-            result = self.wait_for_task()
-            return result
-        else:
+        try:
+            if self.battery_monitor.is_docked:
+                self.navigator.undockRobot('simple_dock')
+                result = self.wait_for_task()
+                return result
+            else:
+                return TaskResult.SUCCEEDED
+        except:
             return TaskResult.SUCCEEDED
-        
+
     def dock(self):
-        if not self.battery_monitor.is_docked:
-            dock_pose = self.station_manager.get_station_pose_from_id(0)
-            self.navigator.dockRobot(dock_pose, dock_type="simple_dock")
-            self.status_manager.set_status('DOCKING')
-            result = self.wait_for_task()
-        else:
+        try:
+            if not self.battery_monitor.is_docked:
+                dock_pose = self.station_manager.get_station_pose_from_id(0)
+                self.navigator.dockRobot(dock_pose, dock_type="simple_dock")
+                self.status_manager.set_status('DOCKING')
+                result = self.wait_for_task()
+                if result == TaskResult.SUCCEEDED:
+                    self.status_manager.set_status('CHARGING')
+                elif result == TaskResult.FAILED: 
+                    self.status_manager.set_status('DOCKING FAILED')
+                elif result == TaskResult.CANCELED:
+                    self.status_manager.set_status('CANCELED')
+            else:
+                return TaskResult.SUCCEEDED
+        except:
             return TaskResult.SUCCEEDED
 
     def home(self):
@@ -307,7 +321,7 @@ class Orchestrator(Node):
         # May need to handle what happens if another timer is already active
         self.destroy_stay_timer()
         self.stay_timer = self.create_timer(float(duration*60), self.timer_finished)
-        self.get_remaining_stay_time()
+        self.send_remaining_stay_time()
 
     def destroy_stay_timer(self):
         try:
@@ -332,7 +346,10 @@ class Orchestrator(Node):
         self.destroy_stay_timer()
 
     def send_map(self, map_name):
-        path = os.path.join(self.station_manager.get_map_dir(), map_name, f'{map_name}.png')
+        if map_name != '':
+            path = os.path.join(self.station_manager.get_map_dir(), map_name, f'{map_name}.png')
+        else:
+            path = os.path.join(self.station_manager.get_map_dir(), 'empty', f'empty.png')
         self.get_logger().info(f'Path: {path}')
         self.send_image('map_data', path)
 

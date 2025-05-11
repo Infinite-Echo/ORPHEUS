@@ -87,10 +87,13 @@ function showToolsMenu() {
     document.getElementById('tools-buttons').style.display = 'flex';
     document.getElementById('tools-buttons').style.justifyContent = 'center';
     document.getElementById('tools-buttons').style.gap = '10px';
+    document.getElementById('map-select').value = sessionStorage.getItem('current_map');
+    requestMap(document.getElementById('map-select'));
 }
 
 function showStationTools() {
     document.getElementById('tools-buttons').style.display = 'none';
+    document.getElementById('station-creation-buttons').style.display = 'none';
     document.getElementById('save-station-buttons').style.display = 'none';
     document.getElementById('station-tools-zone').style.display = 'flex';
     document.getElementById('station-tools-zone').style.justifyContent = 'center';
@@ -125,7 +128,7 @@ function showMapTools() {
 }
 
 function showMapStationSelection() {
-    console.log("About to update")
+    console.log("About to update");
     updateStationList();
     const map_select = document.getElementById('station-file-select').value = sessionStorage.getItem('current_station_file')
     document.getElementById('tools-buttons').style.display = 'none';
