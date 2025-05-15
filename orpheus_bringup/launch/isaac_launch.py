@@ -88,6 +88,20 @@ def generate_launch_description():
             ('image_raw', '/image_raw'),],
     )
 
+    encoder_node = ComposableNode(
+        name='encoder_node',
+        package='isaac_ros_h264_encoder',
+        plugin='nvidia::isaac_ros::h264_encoder::EncoderNode',
+        parameters=[{
+            'input_width': 1280,
+            'input_height': 720,
+        }],
+        remappings=[
+            ('image_raw', '/image_rect'),
+            ('image_compressed', '/image_compressed')
+        ]
+    )
+
     argus_mono_container = ComposableNodeContainer(
         name='argus_mono_container',
         package='rclcpp_components',

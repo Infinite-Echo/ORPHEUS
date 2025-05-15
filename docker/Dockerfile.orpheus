@@ -37,6 +37,8 @@ RUN --mount=type=cache,target=/var/cache/apt \
     ros-humble-isaac-ros-nitros-point-cloud-type=3.1.0-0jammy \
     ros-humble-isaac-ros-nitros-tensor-list-type=3.1.0-0jammy \
     ros-humble-isaac-ros-tensor-list-interfaces=3.1.0-0jammy \
+    ros-humble-isaac-ros-h264-encoder=3.1.0-0jammy \
+    ros-humble-isaac-ros-h264-decoder=3.1.0-0jammy \
     ros-humble-isaac-ros-apriltag=3.1.0-0jammy \
     ros-humble-gxf-isaac-fiducials=3.1.0-0jammy \
     ros-humble-isaac-ros-apriltag=3.1.0-0jammy \

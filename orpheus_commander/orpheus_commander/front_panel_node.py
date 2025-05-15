@@ -510,17 +510,20 @@ class Orchestrator(Node):
         return None
     
     def get_wifi_bars(self):
-        signal_strength = self.get_signal_strength_iw()
-        if signal_strength > -60:
-            wifi_bars = 3
-        elif signal_strength > -80:
-            wifi_bars = 2
-        elif signal_strength > -100:
-            wifi_bars = 1
-        else:
+        try:
+            signal_strength = self.get_signal_strength_iw()
             wifi_bars = 0
-        return wifi_bars
-
+            if signal_strength > -60:
+                wifi_bars = 3
+            elif signal_strength > -80:
+                wifi_bars = 2
+            elif signal_strength > -100:
+                wifi_bars = 1
+            else:
+                wifi_bars = 0
+            return wifi_bars
+        except: 
+            return 0
 
 def main(args=None):
     rclpy.init(args=args)

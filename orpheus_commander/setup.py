@@ -16,6 +16,7 @@ setup(
         ('share/' + package_name + '/static', ['static/overlay.png']),
         ('share/' + package_name + '/static', ['static/styles.css']),
         ('share/' + package_name + '/static', ['static/main.js']),
+        ('share/' + package_name + '/launch/', ['launch/front_panel.launch.py']),
     ],
     install_requires=['setuptools'],
     zip_safe=True,
