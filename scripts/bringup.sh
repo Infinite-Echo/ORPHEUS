@@ -4,6 +4,8 @@ set -e
 # Source ROS 2 and your workspace
 source /opt/ros/humble/setup.bash
 
+sudo rm -rf /tmp/isaac_ros_nitros/
+
 unset FASTDDS_BUILTIN_TRANSPORTS
 fastdds discovery -i 0 -t 100.75.134.71 -q 42100 &
 FASTDDS_PID=$!
