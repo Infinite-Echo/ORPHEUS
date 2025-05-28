@@ -93,8 +93,10 @@ class StatusManager():
     def get_status(self) -> str:
         return self.status
 
-    def set_status(self, status: str):
+    def set_status(self, status: str, update_now = False):
         self.status = status
+        if update_now:
+            self.status_cb()
 
     def emit_status(self):
         self.socketio.emit('status', {'status': self.get_status()})

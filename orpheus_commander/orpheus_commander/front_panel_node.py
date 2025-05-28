@@ -13,6 +13,8 @@ from std_msgs.msg import String, UInt32, UInt8
 from sensor_msgs.msg import BatteryState
 from geometry_msgs.msg import Twist, PoseStamped, Pose2D, PoseWithCovarianceStamped, PoseWithCovariance
 from std_srvs.srv import Empty as EmptySrv
+from std_srvs.srv import SetBool
+from nav2_msgs.srv import ManageLifecycleNodes
 from slam_toolbox.srv import DeserializePoseGraph
 
 # CUSTOM MODULES
@@ -24,6 +26,7 @@ from orpheus_commander.status import StatusManager
 # UTILS
 from orpheus_commander.uart_utils import *
 from transforms3d.euler import quat2euler
+import Jetson.GPIO as GPIO
 import serial
 import numpy as np
 import yaml
@@ -41,6 +44,9 @@ import re
 from flask import Flask, render_template, redirect, url_for, send_from_directory
 from flask_socketio import SocketIO, emit
 
+RIGHT_BUMPSTOP_PIN = 29
+LEFT_BUMPSTOP_PIN = 31
+BACK_BUMPSTOP_PIN = 33
 
 class TaskID(Enum):
     IDLE = 0
@@ -59,6 +65,10 @@ class Orchestrator(Node):
         self.front_panel_ready_flag = True
         self.last_known_pose = PoseWithCovarianceStamped()
         self.navigator = navigator_node
+        GPIO.setmode(GPIO.BOARD)  # BCM pin-numbering scheme
+        GPIO.setup(RIGHT_BUMPSTOP_PIN, GPIO.IN)
+        GPIO.setup(LEFT_BUMPSTOP_PIN, GPIO.IN)
+        GPIO.setup(BACK_BUMPSTOP_PIN, GPIO.IN)
         self.app = Flask(__name__, template_folder=self.template_dir, static_folder=self.static_dir)
         self.socketio = SocketIO(self.app)
         self.uart = serial.Serial(port=self.serial_port, baudrate=115200, parity=serial.PARITY_NONE, timeout=0.5)
@@ -67,15 +77,21 @@ class Orchestrator(Node):
         self.pose_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
         self.pose_sub = self.create_subscription(PoseWithCovarianceStamped, '/pose', self.pose_cb, 10, callback_group=self.pose_cb_group)
         self.battery_monitor = BatteryMonitor(self, self.uart, self.socketio)
+        self.enable_motors_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
+        self.enable_motors_client = self.create_client(SetBool, '/enable_motors', 
+                                                        callback_group=self.enable_motors_cb_group)
         self.command_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup() # This may need to be reentrant for front panel
+        self.manage_nav_lifecycle_client = self.create_client(ManageLifecycleNodes, '/lifecycle_manager_navigation/manage_nodes', 
+                                                              callback_group=self.command_cb_group)
         self.command_sub = self.create_subscription(String, '/commands', self.parse_command, 10, callback_group=self.command_cb_group)
         self.ip_sub = self.create_subscription(String, '/ip', self.ip_cb, 10, callback_group=self.command_cb_group)
         self.web_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
         self.vel_pub = self.create_publisher(Twist, 'cmd_vel', 10, callback_group=self.web_cb_group)
         self.uart_timer = self.create_timer(0.5, self.read_uart, self.command_cb_group)
         self.stats_cb_group = rclpy.callback_groups.MutuallyExclusiveCallbackGroup()
-        self.stats_timer = self.create_timer(15.0, self.stats_cb, self.stats_cb_group)
+        self.stats_timer = self.create_timer(0.5, self.stats_cb, self.stats_cb_group)
         self.last_time_sent = 0
+        self.prev_bumpstop_values = self.get_bumpstop_values()
         uart_send_rgb(self.uart, 0, 0, 100, 0, 0) # Set Power LED
         uart_send_ip(self.uart, self.get_ip_from_interface_ip_cmd('tailscale0'))
         self.get_logger().info('Orchestrator Node Intialized')
@@ -137,6 +153,42 @@ class Orchestrator(Node):
             self.battery_monitor.emit_battery_percentage()
             self.status_manager.emit_status()
 
+    def gpio_cb(self):
+        # self.get_logger().info(f'Channel {channel} is {GPIO.input(channel)}')
+        values = self.get_bumpstop_values()
+        motor_req = SetBool.Request()
+        nav_req = ManageLifecycleNodes.Request()
+        if self.prev_bumpstop_values != values:
+            self.prev_bumpstop_values = values
+            if 1 in values:
+                # STOP SYSTEM
+                motor_req.data = False
+                nav_req.command = ManageLifecycleNodes.Request.PAUSE
+                # self.enable_motors_client.call_async(motor_req)
+                self.status_manager.set_status('COLLISION DETECTED', update_now=True)
+                result_future = self.manage_nav_lifecycle_client.call_async(nav_req)
+                while not result_future:
+                    pass
+                uart_send_error(self.uart, 1)
+            else:
+                # ALL CLEAR
+                motor_req.data = True
+                nav_req.command = ManageLifecycleNodes.Request.RESUME
+                self.enable_motors_client.call_async(motor_req)
+                self.status_manager.set_status('RESTARTING NAV', update_now=True)
+                result_future = self.manage_nav_lifecycle_client.call_async(nav_req)
+                while not result_future:
+                    pass
+                self.status_manager.set_status('IDLE', update_now=True)
+                uart_send_error(self.uart, 0)
+
+    def get_bumpstop_values(self):
+        values = []
+        values.append(GPIO.input(RIGHT_BUMPSTOP_PIN))
+        values.append(GPIO.input(LEFT_BUMPSTOP_PIN))
+        values.append(GPIO.input(BACK_BUMPSTOP_PIN))
+        return values 
+    
     def get_remaining_stay_time(self):
         try:
             stay_timer = self.stay_timer
@@ -154,6 +206,7 @@ class Orchestrator(Node):
             uart_send_time(self.uart, self.last_time_sent)
 
     def stats_cb(self):
+        self.gpio_cb()
         uart_send_wifi(self.uart, self.get_wifi_bars())
         self.send_remaining_stay_time()
 
@@ -201,7 +254,7 @@ class Orchestrator(Node):
             self.parse_command(msg=msg)
 
     def handle_button(self, cmd: str):
-        self.get_logger().info(f'got {cmd}')
+        self.get_logger().debug(f'got {cmd}')
         if cmd.startswith('COME'):
             self.parse_command(String(data=cmd))
             self.parse_command(String(data='TIME5'))
@@ -215,7 +268,7 @@ class Orchestrator(Node):
     def parse_command(self, msg: String):
         line = msg.data
         command = ''
-        self.get_logger().info(f'Got Command: {line}')
+        self.get_logger().debug(f'Got Command: {line}')
         if line.startswith('COME'):
             command = line.removeprefix('COME')
             command = int(command)
@@ -245,7 +298,7 @@ class Orchestrator(Node):
             self.station_manager.write_stations_to_file(line.removeprefix('SAVESTATIONS'))
         elif line.startswith('LOAD'):
             self.station_manager.load_map()
-            self.get_logger().info('Loaded map test')
+            self.get_logger().debug('Loaded map test')
         else:
             self.get_logger().warn(f'Received Unknown Serial Message From Front Panel: "{line}"')
 
@@ -256,7 +309,7 @@ class Orchestrator(Node):
             self.cancel_task()
             if self.undock() != TaskResult.SUCCEEDED:
                 self.dock()
-                self.get_logger().warn(f'Undocking did not succeed')
+                self.get_logger().error(f'Undocking did not succeed')
                 return
             else:
                 self.get_logger().info(f'Sending navigation goal to Station {station_id}')
@@ -265,7 +318,6 @@ class Orchestrator(Node):
                     result = self.wait_for_task()
                     self.get_logger().info(f'Result: {result}')
                     if result == TaskResult.SUCCEEDED:
-                        self.get_logger().info(f'Stay timer made')
                         self.stay(duration)
         else:
             self.get_logger().warn(f'Requested station id "{station_id}" not in database')
@@ -279,6 +331,7 @@ class Orchestrator(Node):
     def undock(self):
         try:
             if self.battery_monitor.is_docked:
+                self.status_manager.set_status('UNDOCKING', update_now=True)
                 self.navigator.undockRobot('simple_dock')
                 result = self.wait_for_task()
                 return result
@@ -292,14 +345,9 @@ class Orchestrator(Node):
             if not self.battery_monitor.is_docked:
                 dock_pose = self.station_manager.get_station_pose_from_id(0)
                 self.navigator.dockRobot(dock_pose, dock_type="simple_dock")
-                self.status_manager.set_status('DOCKING')
+                self.status_manager.set_status('DOCKING', update_now=True)
                 result = self.wait_for_task()
-                if result == TaskResult.SUCCEEDED:
-                    self.status_manager.set_status('CHARGING')
-                elif result == TaskResult.FAILED: 
-                    self.status_manager.set_status('DOCKING FAILED')
-                elif result == TaskResult.CANCELED:
-                    self.status_manager.set_status('CANCELED')
+                return result
             else:
                 return TaskResult.SUCCEEDED
         except:
@@ -309,12 +357,11 @@ class Orchestrator(Node):
         self.cancel_task()
         result = self.dock()
         if result == TaskResult.SUCCEEDED:
-            self.status_manager.set_status('CHARGING')
+            self.status_manager.set_status('CHARGING', update_now=True)
         elif result == TaskResult.FAILED:
-            self.status_manager.set_status('DOCK FAILED')
+            self.status_manager.set_status('DOCK FAILED', update_now=True)
         elif result == TaskResult.CANCELED:
-            self.status_manager.set_status('CANCELED')
-
+            self.status_manager.set_status('CANCELED', update_now=True)
 
     def stay(self, duration: int = 30):
         #probably should make it so that stay timer doesn't start until navigation is finished
@@ -327,7 +374,7 @@ class Orchestrator(Node):
         try:
             result = self.destroy_timer(self.stay_timer)
             if not result:
-                self.get_logger().warn('Failed to destroy stay timer')
+                self.get_logger().error('Failed to destroy stay timer')
         except:
             self.get_logger().warn('Failed to Destroy Stay Timer. No Stay Timer Exists.')
 
@@ -535,6 +582,7 @@ def main(args=None):
     executor.spin()
     node.destroy_node()
     navigator.destroyNode()
+    GPIO.cleanup(RIGHT_BUMPSTOP_PIN, LEFT_BUMPSTOP_PIN, BACK_BUMPSTOP_PIN)
     executor.shutdown()
     rclpy.shutdown()
 
