@@ -1,12 +1,10 @@
 # ORPHEUS
 
-Example of ORPHEUS navigating autonomously and stopping for dynamic obstacle:
+ORPHEUS is a low-cost autonomous delivery robot developed as part of my team's undergraduate senior capstone project at the University of Nebraska-Lincoln. The robot runs ROS 2 on an NVIDIA Jetson Orin Nano and supports autonomous navigation, obstacle avoidance, docking and charging, and remote operation through a web interface. The robot was tested with payloads up to 50 lbs.
 
-https://github.com/user-attachments/assets/c1b3a7f0-7ee2-4022-a235-49d52edcd8fb
-
-ORPHEUS is a low-cost autonomous delivery robot developed as part of my undergraduate senior capstone project at the University of Nebraska-Lincoln.
-
-The robot runs ROS 2 on an NVIDIA Jetson Orin Nano and supports autonomous navigation, obstacle avoidance, docking and charging, and remote operation through a web interface. The robot was tested with payloads up to 50 lbs.
+| Autonomous Navigation | Autonomous Docking and Charging |
+| :---: | :---: |
+| https://github.com/user-attachments/assets/c1b3a7f0-7ee2-4022-a235-49d52edcd8fb | https://github.com/user-attachments/assets/01453729-8f40-441e-bf6e-f16260216bd1 |
 
 ## Software
 
