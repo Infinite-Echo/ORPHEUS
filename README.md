@@ -1,8 +1,8 @@
 # ORPHEUS
 
-<video src="docs/media/orpheus_demo.mp4" controls></video>
+Example of ORPHEUS navigating autonomously and stopping for dynamic obstacle:
 
-Example of ORPHEUS navigating autonomously and stopping for dynamic obstacle
+https://github.com/user-attachments/assets/c1b3a7f0-7ee2-4022-a235-49d52edcd8fb
 
 ORPHEUS is a low-cost autonomous delivery robot developed as part of my undergraduate senior capstone project at the University of Nebraska-Lincoln.
 
