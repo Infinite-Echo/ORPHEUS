@@ -1,0 +1,34 @@
+Stations:
+- global_orientation:
+  - 0.0
+  - 0.0
+  - -0.001295
+  - 0.999999
+  global_pose:
+  - -0.008452
+  - 0.00016
+  - 0.0
+  id: 1
+  name: Station 1
+- global_orientation:
+  - 0.0
+  - 0.0
+  - 0.04143
+  - 0.999141
+  global_pose:
+  - -2.019917
+  - -0.104087
+  - 0.0
+  id: 2
+  name: Station 2
+- global_orientation:
+  - 0.0
+  - 0.0
+  - -0.001295
+  - 0.999999
+  global_pose:
+  - -0.008231
+  - -6.0e-06
+  - 0.0
+  id: 0
+  name: Station 0

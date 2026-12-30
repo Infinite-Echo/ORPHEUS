@@ -37,6 +37,8 @@ RUN --mount=type=cache,target=/var/cache/apt \
     ros-humble-isaac-ros-nitros-point-cloud-type=3.1.0-0jammy \
     ros-humble-isaac-ros-nitros-tensor-list-type=3.1.0-0jammy \
     ros-humble-isaac-ros-tensor-list-interfaces=3.1.0-0jammy \
+    ros-humble-isaac-ros-h264-encoder=3.1.0-0jammy \
+    ros-humble-isaac-ros-h264-decoder=3.1.0-0jammy \
     ros-humble-isaac-ros-apriltag=3.1.0-0jammy \
     ros-humble-gxf-isaac-fiducials=3.1.0-0jammy \
     ros-humble-isaac-ros-apriltag=3.1.0-0jammy \
@@ -64,7 +66,12 @@ RUN --mount=type=cache,target=/var/cache/apt \
     ros-humble-slam-toolbox \
     ros-humble-xacro \
     ros-humble-robot-localization \
+    ros-humble-teleop-twist-keyboard \
+    ros-humble-teleop-twist-joy \
+    iproute2 \
     htop \
+    iw \
+    net-tools \
     nano
 
 RUN python3 -m pip install --upgrade pip
@@ -75,6 +82,8 @@ RUN sudo python3 -m pip install --ignore-installed -U\
     Flask \
     Flask-SocketIO \
     jetson-stats \
+    transforms3d \
+    Jetson.GPIO \
     pyserial
 
 # RUN --mount=type=cache,target=/var/cache/apt \
@@ -96,3 +105,7 @@ RUN echo "alias orpheus_build='cd /workspaces/orpheus/ && colcon build --symlink
 RUN echo "alias orpheus_clean='cd /workspaces/orpheus/ && sudo rm -r {install,build,log}'" | sudo tee --append /etc/bash.bashrc
 RUN echo "alias orpheus_permissions='orpheus_source && ./src/ORPHEUS/scripts/set_permissions.sh'" | sudo tee --append /etc/bash.bashrc
 RUN echo "alias orpheus_start='orpheus_source && ros2 launch orpheus_bringup bringup_launch.py'" | sudo tee --append /etc/bash.bashrc
+RUN echo "export FASTDDS_BUILTIN_TRANSPORTS=LARGE_DATA" | sudo tee --append /etc/bash.bashrc
+RUN echo "export ROS_DISCOVERY_SERVER=TCPv4:[100.75.134.71]:42100" | sudo tee --append /etc/bash.bashrc
+RUN echo "alias orpheus_dds='unset FASTDDS_BUILTIN_TRANSPORTS && fastdds discovery -i 0 -t 100.75.134.71 -q 42100'" | sudo tee --append /etc/bash.bashrc
+RUN echo "orpheus_permissions" | sudo tee --append /etc/bash.bashrc

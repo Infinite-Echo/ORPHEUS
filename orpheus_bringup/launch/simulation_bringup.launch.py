@@ -48,13 +48,17 @@ def generate_launch_description():
     slam_map_file = LaunchConfiguration('slam_map_file')
     slam_mode = LaunchConfiguration('slam_mode')
     use_navigation = LaunchConfiguration('use_navigation')
-    station_database_file = LaunchConfiguration('station_database_file')
     use_docking = LaunchConfiguration('use_docking')
     use_isaac_ros_argus = LaunchConfiguration('use_isaac_ros_argus')
     use_isaac_ros_apriltag = LaunchConfiguration('use_isaac_ros_apriltag')
     use_jetson_stats = LaunchConfiguration('use_jetson_stats')
     use_isaac_ros_localization = LaunchConfiguration('use_isaac_ros_localization')
     front_panel_serial_port = LaunchConfiguration('front_panel_serial_port')
+    grid_occupancy_image = LaunchConfiguration('grid_occupancy_image')
+    map_dir = LaunchConfiguration('map_dir')
+    map_name = LaunchConfiguration('map_name')
+    stations_dir = LaunchConfiguration('stations_dir')
+    station_database_name = LaunchConfiguration('station_database_name')
 
     remappings = [('/tf', 'tf'),
                   ('/tf_static', 'tf_static')]
@@ -70,7 +74,7 @@ def generate_launch_description():
     declare_map_yaml_cmd = DeclareLaunchArgument(
         'map',
         default_value=os.path.join(
-            bringup_dir, 'maps', 'doorway_sim/doorway_sim.yaml'),
+            bringup_dir, 'maps', 'doorway_sim/doorway_sim_apr17.yaml'),
         description='Full path to map file to load')
 
     declare_use_sim_time_cmd = DeclareLaunchArgument(
@@ -158,14 +162,10 @@ def generate_launch_description():
     declare_use_navigation_cmd = DeclareLaunchArgument(
         'use_navigation', default_value='True'
     )
-    
-    declare_station_database_file_cmd = DeclareLaunchArgument(
-        'station_database_file', default_value=os.path.join(bringup_dir, 'data', 'location_db.yaml')
-    )
 
     declare_slam_map_file_cmd = DeclareLaunchArgument(
         'slam_map_file',
-        default_value=os.path.join(bringup_dir, 'maps', 'doorway_sim', 'nope'))
+        default_value=os.path.join(bringup_dir, 'maps', 'doorway_sim', 'doorway_sim_apr17'))
     
     declare_slam_mode_cmd = DeclareLaunchArgument(
         'slam_mode',
@@ -189,11 +189,31 @@ def generate_launch_description():
     )
 
     declare_use_isaac_ros_localization_cmd = DeclareLaunchArgument(
-        'use_isaac_ros_localization', default_value='False',
+        'use_isaac_ros_localization', default_value='True',
     )
 
     declare_front_panel_serial_port_cmd = DeclareLaunchArgument(
         'front_panel_serial_port', default_value='/dev/pts/3',
+    )
+
+    declare_grid_occupancy_image_cmd = DeclareLaunchArgument(
+        'grid_occupancy_image', default_value='doorway_sim_apr17.png',
+    )
+
+    declare_map_dir_cmd = DeclareLaunchArgument(
+        'map_dir', default_value=os.path.join(bringup_dir, 'maps'),
+    )
+
+    declare_map_name_cmd = DeclareLaunchArgument(
+        'map_name', default_value='empty',
+    )
+
+    declare_stations_dir_cmd = DeclareLaunchArgument(
+        'stations_dir', default_value=os.path.join(bringup_dir, 'stations'),
+    )
+
+    declare_station_database_name_cmd = DeclareLaunchArgument(
+        'station_database_name', default_value='location_db',
     )
 
     #possibly replace with ExecuteProcess later
@@ -276,13 +296,17 @@ def generate_launch_description():
                           'slam_map_file': slam_map_file,
                           'slam_mode': slam_mode,
                           'use_navigation': use_navigation,
-                          'station_database_file': station_database_file,
                           'use_docking': use_docking,
                           'use_isaac_ros_argus': use_isaac_ros_argus,
                           'use_isaac_ros_apriltag': use_isaac_ros_apriltag,
                           'use_isaac_ros_localization': use_isaac_ros_localization,
                           'use_jetson_stats': use_jetson_stats,
                           'front_panel_serial_port': front_panel_serial_port,
+                          'grid_occupancy_image': grid_occupancy_image,
+                          'map_dir': map_dir,
+                          'map_name': map_name,
+                          'stations_dir': stations_dir,
+                          'station_database_name': station_database_name,
                           'use_respawn': use_respawn}.items())
 
     # Create the launch description and populate
@@ -314,11 +338,15 @@ def generate_launch_description():
     ld.add_action(declare_use_vesc_cmd)
     ld.add_action(declare_nav_to_pose_bt_cmd)
     ld.add_action(declare_use_navigation_cmd)
-    ld.add_action(declare_station_database_file_cmd)
     ld.add_action(declare_slam_map_file_cmd)
     ld.add_action(declare_slam_mode_cmd)
     ld.add_action(declare_use_isaac_ros_argus_cmd)
     ld.add_action(declare_use_isaac_ros_apriltag_cmd)
+    ld.add_action(declare_grid_occupancy_image_cmd)
+    ld.add_action(declare_map_dir_cmd)
+    ld.add_action(declare_map_name_cmd)
+    ld.add_action(declare_stations_dir_cmd)
+    ld.add_action(declare_station_database_name_cmd)
 
     # Add any conditioned actions
     ld.add_action(gz_sim)

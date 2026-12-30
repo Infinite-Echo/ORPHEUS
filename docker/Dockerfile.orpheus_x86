@@ -76,6 +76,7 @@ RUN sudo python3 -m pip install --ignore-installed -U\
     smbus2 \
     Flask \
     Flask-SocketIO \
+    transforms3d \
     pyserial
 
 RUN echo "alias orpheus_source='cd /workspaces/capstone/ && source install/setup.bash'" | sudo tee --append /etc/bash.bashrc

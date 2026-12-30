@@ -47,14 +47,18 @@ def generate_launch_description():
     slam_map_file = LaunchConfiguration('slam_map_file')
     slam_mode = LaunchConfiguration('slam_mode')
     use_navigation = LaunchConfiguration('use_navigation')
-    station_database_file = LaunchConfiguration('station_database_file')
     use_isaac_ros_argus = LaunchConfiguration('use_isaac_ros_argus')
     use_isaac_ros_apriltag = LaunchConfiguration('use_isaac_ros_apriltag')
     use_isaac_ros_localization = LaunchConfiguration('use_isaac_ros_localization')
     use_docking = LaunchConfiguration('use_docking')
     use_jetson_stats = LaunchConfiguration('use_jetson_stats')
-    use_web_server = LaunchConfiguration('use_web_server')
+    # use_web_server = LaunchConfiguration('use_web_server')
     front_panel_serial_port = LaunchConfiguration('front_panel_serial_port')
+    grid_occupancy_image = LaunchConfiguration('grid_occupancy_image')
+    map_dir = LaunchConfiguration('map_dir')
+    map_name = LaunchConfiguration('map_name')
+    stations_dir = LaunchConfiguration('stations_dir')
+    station_database_name = LaunchConfiguration('station_database_name')
 
     # Map fully qualified names to relative ones so the node's namespace can be prepended.
     # In case of the transforms (tf), currently, there doesn't seem to be a better alternative
@@ -93,7 +97,7 @@ def generate_launch_description():
 
     declare_slam_map_file_cmd = DeclareLaunchArgument(
         'slam_map_file',
-        default_value=os.path.join(bringup_dir, 'maps', 'capstone_room', 'capstone_room_apr14_1403'))
+        default_value=os.path.join(bringup_dir, 'maps', 'capstone_room_apr22', 'capstone_room_apr22'))
     
     declare_slam_mode_cmd = DeclareLaunchArgument(
         'slam_mode',
@@ -132,6 +136,7 @@ def generate_launch_description():
 
     declare_nav_to_pose_bt_cmd = DeclareLaunchArgument(
         'nav_to_pose_bt',
+        # default_value=os.path.join(bringup_dir, 'params', 'nav_to_pose_recover_replan.xml')
         default_value=os.path.join(bringup_dir, 'params', 'navigate_recovery_and_replanning_if_invalid.xml')
     )
 
@@ -152,7 +157,7 @@ def generate_launch_description():
 
     declare_map_yaml_cmd = DeclareLaunchArgument(
         'map',
-        default_value=os.path.join(bringup_dir, 'maps', 'capstone_room', 'capstone_room_apr14_1403.yaml'),
+        default_value=os.path.join(bringup_dir, 'maps', 'capstone_room_apr22', 'capstone_room_apr22.yaml'),
         description='Full path to map yaml file to load')
     
     declare_pub_odom_tf_cmd = DeclareLaunchArgument(
@@ -197,10 +202,6 @@ def generate_launch_description():
     declare_use_navigation_cmd = DeclareLaunchArgument(
         'use_navigation', default_value='True'
     )
-    
-    declare_station_database_file_cmd = DeclareLaunchArgument(
-        'station_database_file', default_value=os.path.join(bringup_dir, 'data', 'location_db.yaml')
-    )
 
     declare_use_isaac_ros_argus_cmd = DeclareLaunchArgument(
         'use_isaac_ros_argus', default_value='True',
@@ -236,6 +237,26 @@ def generate_launch_description():
 
     declare_front_panel_serial_port_cmd = DeclareLaunchArgument(
         'front_panel_serial_port', default_value='/dev/ttyTHS1',
+    )
+
+    declare_grid_occupancy_image_cmd = DeclareLaunchArgument(
+        'grid_occupancy_image', default_value='capstone_room_apr22.png',
+    )
+
+    declare_map_dir_cmd = DeclareLaunchArgument(
+        'map_dir', default_value=os.path.join(bringup_dir, 'maps'),
+    )
+
+    declare_map_name_cmd = DeclareLaunchArgument(
+        'map_name', default_value='capstone_room_apr22',
+    )
+
+    declare_stations_dir_cmd = DeclareLaunchArgument(
+        'stations_dir', default_value=os.path.join(bringup_dir, 'stations'),
+    )
+
+    declare_station_database_name_cmd = DeclareLaunchArgument(
+        'station_database_name', default_value='location_db',
     )
 
     vesc_bringup_cmd = IncludeLaunchDescription(
@@ -287,8 +308,7 @@ def generate_launch_description():
                     'serial_baudrate': 115200, 
                     'frame_id': 'head_link',
                     'inverted': False, 
-                    'angle_compensate': True, 
-                    'scan_mode': 'Boost'}],
+                    'angle_compensate': True, }],
         output='screen')
     
     robot_localization_node = Node(
@@ -298,6 +318,7 @@ def generate_launch_description():
          output='screen',
          prefix=['taskset -c 2'],
          parameters=[configured_params],
+         remappings=[('/odometry/filtered', '/odom')],
          condition=UnlessCondition(pub_odom_tf)
     )
 
@@ -306,17 +327,34 @@ def generate_launch_description():
         executable='front_panel_node',
         output='screen',
         prefix=['taskset -c 0-1'],
-        parameters=[{'station_database_file': station_database_file,
-                     'serial_port': front_panel_serial_port}],
+        parameters=[{'serial_port': front_panel_serial_port,
+                     'map_dir': map_dir,
+                     'map_name': map_name,
+                     'stations_dir': stations_dir,
+                     'station_database_name': station_database_name,}],
+        condition=UnlessCondition(use_sim_time),
     )
 
-    web_server = Node(
-        package='orpheus_web_control',
-        executable='orpheus_web_server',
-        output='screen',
-        prefix=['taskset -c 0-1'],
-        condition=IfCondition(use_web_server)
+    commander_node = Node(
+        package='orpheus_commander',
+        executable='commander_node',
+        output=['screen'],
+        parameters=[{'serial_port': front_panel_serial_port,
+                     'use_sim_time': use_sim_time,
+                     'map_dir': map_dir,
+                     'map_name': map_name,
+                     'stations_dir': stations_dir,
+                     'station_database_name': station_database_name,}],
+        condition=IfCondition(use_sim_time),
     )
+
+    # web_server = Node(
+    #     package='orpheus_web_control',
+    #     executable='orpheus_web_server',
+    #     output='screen',
+    #     prefix=['taskset -c 0-1'],
+    #     condition=IfCondition(use_web_server)
+    # )
 
     robot_description = Command(["xacro ", urdf])
     
@@ -337,6 +375,16 @@ def generate_launch_description():
         parameters=[{'robot_description': robot_description}],
         condition=UnlessCondition(use_sim_time)
     )
+
+    isaac_ros_localization = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(bringup_dir, 'launch',
+                                                    'isaac_localization_launch.py')),
+        condition=IfCondition(use_isaac_ros_localization),
+        launch_arguments={'map_file': map_yaml_file,
+                            'use_sim_time': use_sim_time,
+                            'params_file': params_file,
+                            'grid_occupancy_image': grid_occupancy_image,
+                            'use_composition': use_composition,}.items())
 
     # Specify the actions
     bringup_cmd_group = GroupAction([
@@ -432,7 +480,6 @@ def generate_launch_description():
     ld.add_action(declare_pub_odom_tf_cmd)
     ld.add_action(declare_urdf_cmd)
     ld.add_action(declare_use_navigation_cmd)
-    ld.add_action(declare_station_database_file_cmd)
     ld.add_action(declare_use_isaac_ros_argus_cmd)
     ld.add_action(declare_use_isaac_ros_apriltag_cmd)
     ld.add_action(declare_use_isaac_ros_localization_cmd)
@@ -440,8 +487,13 @@ def generate_launch_description():
     ld.add_action(declare_use_jetson_stats_cmd)
     ld.add_action(declare_controller_params_file_cmd)
     ld.add_action(declare_use_controller_params_file_cmd)
-    ld.add_action(declare_use_web_server_cmd)
+    # ld.add_action(declare_use_web_server_cmd)
     ld.add_action(declare_front_panel_serial_port_cmd)
+    ld.add_action(declare_grid_occupancy_image_cmd)
+    ld.add_action(declare_map_dir_cmd)
+    ld.add_action(declare_map_name_cmd)
+    ld.add_action(declare_stations_dir_cmd)
+    ld.add_action(declare_station_database_name_cmd)
 
     # Add the actions to launch all of the navigation nodes
     ld.add_action(joint_state_publisher_node)
@@ -449,9 +501,11 @@ def generate_launch_description():
     ld.add_action(vesc_bringup_cmd)
     ld.add_action(lidar_node)
     ld.add_action(front_panel_node)
-    ld.add_action(web_server)
+    ld.add_action(commander_node)
+    # ld.add_action(web_server)
     ld.add_action(robot_localization_node)
     ld.add_action(bringup_cmd_group)
+    ld.add_action(isaac_ros_localization)
     ld.add_action(apriltag_bringup_cmd)
     ld.add_action(isaac_ros_bringup_cmd)
     ld.add_action(jetson_stats_bringup_cmd)

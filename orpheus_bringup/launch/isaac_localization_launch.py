@@ -21,6 +21,7 @@ def generate_launch_description():
     use_composition = LaunchConfiguration('use_composition')
     log_level = LaunchConfiguration('log_level')
     map_file = LaunchConfiguration('map_file')
+    grid_occupancy_image = LaunchConfiguration('grid_occupancy_image')
     
     declare_use_sim_time_cmd = DeclareLaunchArgument(
         'use_sim_time',
@@ -42,7 +43,11 @@ def generate_launch_description():
     
     declare_map_file_cmd = DeclareLaunchArgument(
         'map_file',
-        default_value=os.path.join(bringup_dir, 'maps', 'capstone_room', 'capstone_room_apr14_1403.yaml'))
+        default_value=os.path.join(bringup_dir, 'maps', 'capstone_room_apr22', 'capstone_room_apr22.yaml'))
+    
+    declare_grid_occupancy_image_cmd = DeclareLaunchArgument(
+        'grid_occupancy_image', default_value='capstone_room_apr22.png',
+    )
     
     occupancy_grid_localizer_node = ComposableNode(
             package='isaac_ros_occupancy_grid_localizer',
@@ -52,14 +57,19 @@ def generate_launch_description():
                 'use_sim_time': use_sim_time,
                 'loc_result_frame': 'map',
                 'map_yaml_path': map_file,
-                'image': 'capstone_room_apr14_1403.png'
+                'image': grid_occupancy_image,
+                'origin': [-5.9, -6.11, 0.0],
             }],
-            remappings=[('localization_result', '/initialpose')])
+            # remappings=[('localization_result', '/initialpose')]
+            )
 
     laserscan_to_flatscan_node = ComposableNode(
         package='isaac_ros_pointcloud_utils',
         plugin='nvidia::isaac_ros::pointcloud_utils::LaserScantoFlatScanNode',
         name='laserscan_to_flatscan',
+        parameters=[{
+                'use_sim_time': use_sim_time,
+        }],
         # remappings=[('flatscan', '/flatscan_localization')],
         )
 
@@ -72,6 +82,7 @@ def generate_launch_description():
             occupancy_grid_localizer_node,
             laserscan_to_flatscan_node
         ],
+        prefix=['taskset -c 5'],
         output='screen'
     )
 
@@ -82,6 +93,7 @@ def generate_launch_description():
     ld.add_action(declare_use_composition_cmd)
     ld.add_action(declare_log_level_cmd)
     ld.add_action(declare_map_file_cmd)
+    ld.add_action(declare_grid_occupancy_image_cmd)
     ld.add_action(occupancy_grid_localizer_container)
 
     return ld

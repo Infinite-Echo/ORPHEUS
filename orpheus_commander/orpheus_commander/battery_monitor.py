@@ -6,6 +6,7 @@ from sensor_msgs.msg import BatteryState
 from serial import Serial
 import struct
 from orpheus_commander.uart_utils import *
+from flask_socketio import SocketIO, emit
 
 class BatteryMonitor():
     INA260_ADDRESS          = 0x41
@@ -20,14 +21,19 @@ class BatteryMonitor():
     INA260_VOLTAGE_LSB      = 1.25 #mV
     INA260_POWER_LSB        = 10 #mW
 
-    def __init__(self, node: Node, uart: Serial):
+    def __init__(self, node: Node, uart: Serial, socketio: SocketIO):
         self.node = node
         self.uart = uart
+        self.socketio = socketio
         self.i2c = SMBus(7)
         self.last_percentage_sent = 0.0
         self.batt_pub = self.node.create_publisher(BatteryState, '/battery_state', 10)
         self.init_battery_monitor()
         self.battery_timer = self.node.create_timer(1.0, self.battery_cb)
+        self.is_docked = False
+
+    def emit_battery_percentage(self):
+        self.socketio.emit('battery', {'percentage': int(self.last_percentage_sent * 100)})
 
     def battery_cb(self):
         self.battery_msg.voltage = self.get_bus_voltage()
@@ -40,14 +46,17 @@ class BatteryMonitor():
         self.batt_pub.publish(self.battery_msg)
         if abs(self.battery_msg.percentage - self.last_percentage_sent) >= 0.01:
             self.last_percentage_sent = round(self.battery_msg.percentage, 2)
+            self.emit_battery_percentage()
             uart_send_batt(self.uart, self.last_percentage_sent)
 
     def get_battery_status(self):
         if self.battery_msg.percentage >= 1.0 and self.battery_msg.voltage >= 13.6:
             return BatteryState.POWER_SUPPLY_STATUS_FULL
         elif self.battery_msg.current > 0.0:
+            self.is_docked = True
             return BatteryState.POWER_SUPPLY_STATUS_CHARGING
         elif self.battery_msg.current < 0.0:
+            self.is_docked = False
             return BatteryState.POWER_SUPPLY_STATUS_DISCHARGING
         elif self.battery_msg.current == 0.0:
             return BatteryState.POWER_SUPPLY_STATUS_NOT_CHARGING #Probably will never be this status

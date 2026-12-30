@@ -1,4 +1,3 @@
-
 <!--
   This Behavior Tree replans the global path only if the path becomes invalid and it also has
   recovery actions specific to planning / control as well as general system issues.
@@ -22,7 +21,7 @@
             <ClearEntireCostmap name="ClearGlobalCostmap-Context" service_name="global_costmap/clear_entirely_global_costmap"/>
           </RecoveryNode>
         </RateController>
-        <RecoveryNode number_of_retries="1" name="RecoveryFollowPath">
+        <RecoveryNode number_of_retries="2" name="RecoveryFollowPath">
           <FollowPath path="{path}" controller_id="FollowPath"/>
           <ClearEntireCostmap name="ClearLocalCostmap-Context" service_name="local_costmap/clear_entirely_local_costmap"/>
         </RecoveryNode>
@@ -30,13 +29,15 @@
       <ReactiveFallback name="FallbackRecoveries">
         <GoalUpdated/>
         <RoundRobin name="RecoveryActions">
-          <!-- <Sequence name="ClearingActions">
-            <ClearEntireCostmap name="ClearLocalCostmap-Subtree" service_name="local_costmap/clear_entirely_local_costmap"/>
-            <ClearEntireCostmap name="ClearGlobalCostmap-Subtree" service_name="global_costmap/clear_entirely_global_costmap"/>
-          </Sequence> -->
-          <!-- <Spin name="SpinRecovery" spin_dist="1.57"/> -->
-          <Wait name="WaitRecovery" wait_duration="2"/>
-          <!-- <BackUp name="BackUpRecovery" backup_dist="0.30" backup_speed="0.15"/> -->
+          <Wait name="WaitRecovery" wait_duration="1"/>
+          <Sequence name="RecomputePathRecovery">
+            <ComputePathToPose goal="{goal}" path="{path}" planner_id="GridBased"/>
+            <Wait name="WaitAfterRecompute" wait_duration="1"/>
+          </Sequence>
+          <Sequence name="BackupAndWait">
+            <BackUp name="BackUpRecovery" backup_dist="0.30" backup_speed="0.3"/>
+            <Wait name="WaitRecovery" wait_duration="2"/>
+          </Sequence>
         </RoundRobin>
       </ReactiveFallback>
     </RecoveryNode>

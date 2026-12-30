@@ -1,0 +1,3 @@
+CONFIG_IMAGE_KEY=ros2_humble.orpheus
+CONFIG_DOCKER_SEARCH_DIRS=(~/workspaces/orpheus/src/ORPHEUS/docker)
+#BASE_DOCKER_REGISTRY_NAMES=("nvcr.io/isaac/ros" "nvcr.io/nvidia/isaac-ros/ros")

@@ -41,6 +41,7 @@ def generate_launch_description():
     use_respawn = LaunchConfiguration('use_respawn')
     log_level = LaunchConfiguration('log_level')
     controller_params_file = LaunchConfiguration('controller_params_file')
+    lattice_file = LaunchConfiguration('lattice_filepath')
     use_controller_params_file = LaunchConfiguration('controller_params_file')
 
     lifecycle_nodes = ['controller_server',
@@ -63,6 +64,7 @@ def generate_launch_description():
     param_substitutions = {
         'use_sim_time': use_sim_time,
         'autostart': autostart,
+        'lattice_filepath': lattice_file,
         'default_nav_to_pose_bt_xml': nav_to_pose_bt}
 
     configured_params = ParameterFile(
@@ -122,6 +124,10 @@ def generate_launch_description():
 
     declare_use_controller_params_file_cmd = DeclareLaunchArgument(
         'use_controller_params_file', default_value='False',
+    )
+
+    declare_lattice_filepath_cmd = DeclareLaunchArgument(
+        'lattice_filepath', default_value=os.path.join(bringup_dir, 'params', 'lattice_test.json'),
     )
 
     has_controller_params = HasNodeParams(source_file=controller_params_file,
@@ -251,6 +257,7 @@ def generate_launch_description():
 
     # Declare the launch options
     ld.add_action(declare_namespace_cmd)
+    ld.add_action(declare_lattice_filepath_cmd)
     ld.add_action(declare_nav_to_pose_bt_cmd)
     ld.add_action(declare_use_sim_time_cmd)
     ld.add_action(declare_params_file_cmd)

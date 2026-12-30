@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Robot Control Interface</title>
+    <script src="https://cdn.socket.io/4.4.1/socket.io.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/nipplejs/0.8.7/nipplejs.min.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+</head>
+<body>
+
+    <div id="header">
+        <div id="status">STATUS:</div>
+        <div id="battery">
+            <span>100%</span>
+            <div id="battery-bar">
+                <div id="battery-level"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main command buttons -->
+    <div id="command-buttons">
+        <button class="command-btn come-btn" onclick="showNumberButtons()">COME</button>
+        <button class="command-btn stay-btn" onclick="showStayTimer()">STAY</button>
+        <button class="command-btn home-btn" onclick="showHomeConfirm()">RETURN</button>
+        <button class="command-btn localize-btn" onclick="sendCommand('LOCALIZE')">LOCALIZE</button>
+        <button class="command-btn cancel-btn" onclick="sendCommand('CANCEL')">CANCEL</button>
+        <button class="command-btn tools-btn" onclick="showToolsMenu()">TOOLS</button>
+    </div>
+
+    <!-- COME number buttons 1–5 + Back -->
+    <div id="number-buttons" style="display: none;"></div>
+
+    <!-- STAY: timer input + back/confirm -->
+    <div id="stay-timer" style="display: none;">
+        <button class="command-btn back-btn" onclick="resetUI()">Back</button>
+        <input id="stay-time-input" type="text" placeholder="1-60" style="margin: 15px; width: 60px; font-size: 1.2rem; text-align: center;" />
+        <button class="command-btn confirm-btn" onclick="confirmStay()">Confirm</button>
+    </div>
+
+    <!-- TOOLS:  + back/confirm -->
+    <div id="tools-buttons" style="display: none;">
+        <button class="command-btn back-btn" onclick="resetUI()">Back</button>
+        <button class="command-btn station-tools-btn" onclick="showStationTools()">Stations</button>
+        <button class="command-btn maps-btn" onclick="showMapTools()">Maps</button>
+    </div>
+
+    <div id="station-tools-zone" style="display: none;">
+        <button class="command-btn back-btn" onclick="showToolsMenu()">Back</button>
+        <button class="command-btn create-station-btn" onclick="showCreateStation()">Create Station</button>
+        <button class="command-btn save-station-btn" onclick="showSaveStations()">Save Stations</button>
+    </div>
+
+    <div id="save-station-buttons" style="display: none;">
+        <button class="command-btn back-btn" onclick="showStationTools()">Back</button>
+        <input id="station-filename-input" type="text" placeholder="" 
+               style="margin: 15px; width: 300px; font-size: 1.2rem; text-align: center;" />
+        <button class="command-btn confirm-btn" onclick="saveStations()">Save</button>
+    </div>
+
+    <div id="station-creation-buttons" style="display: none;">
+        <button class="command-btn back-btn" onclick="showStationTools()">Back</button>
+        <input id="tools-station-id-input" type="text" placeholder="0-5" 
+               style="margin: 15px; width: 60px; font-size: 1.2rem; text-align: center;" />
+        <button class="command-btn confirm-btn" onclick="confirmStationCreation()">Confirm</button>
+    </div>
+
+    <div id="map-tools-zone" style="display: none;">
+        <button class="command-btn back-btn" onclick="showToolsMenu()">Back</button>
+        <select id="map-select" onchange="requestMap(this)">
+            <option value="">--Please choose an option--</option>
+        </select>
+        <button class="command-btn confirm-btn" onclick="confirmMap()">Confirm</button>
+    </div>
+
+    <div id="map-station-tools-zone" style="display: none;">
+        <button class="command-btn back-btn" onclick="showMapTools()">Back</button>
+        <select id="station-file-select" onchange="requestStationFile(this)">
+            <option value="">--Please choose an option--</option>
+        </select>
+        <button class="command-btn confirm-btn" onclick="confirmStationFile()">Confirm</button>
+    </div>
+
+    <!-- HOME: back/confirm -->
+    <div id="home-confirm" style="display: none;">
+        <button class="command-btn back-btn" onclick="resetUI()">Back</button>
+        <button class="command-btn confirm-btn" onclick="confirmHome()">Confirm</button>
+    </div>
+
+    <!-- COME confirmation buttons -->
+    <div id="confirm-buttons" style="display: none;">
+        <button class="command-btn back-btn" onclick="goBackToNumbers()">Back</button>
+        <button class="command-btn confirm-btn" onclick="confirmNumber()">Confirm</button>
+    </div>
+
+    <div id="map-zone">
+        <img id="map-image" class="map-image" src="{{ url_for('static', filename='capstone_room_apr16.png') }}" alt="Image of Map.">
+        <img id="station-overlay-image" class="station-overlay-image" 
+            src="{{ url_for('static', filename='overlay.png') }}" alt="Station Overlay">
+    </div>
+
+    <!-- Joystick -->
+    <div id="joystick-zone"></div>
+
+    <script src="{{ url_for('static', filename='main.js') }}"></script>
+</body>
+</html>

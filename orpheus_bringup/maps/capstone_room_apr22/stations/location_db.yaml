@@ -1,0 +1,67 @@
+Stations:
+- global_orientation:
+  - 0.0
+  - 0.0
+  - -0.354863
+  - 0.934918
+  global_pose:
+  - 1.179101
+  - 0.02871
+  - 0.0
+  id: 0
+  name: Station 0
+- global_orientation:
+  - 0.0
+  - 0.0
+  - -0.34921
+  - 0.937045
+  global_pose:
+  - 4.171639
+  - 0.831921
+  - 0.0
+  id: 1
+  name: Station 1
+- global_orientation:
+  - 0.0
+  - 0.0
+  - -0.376592
+  - 0.926379
+  global_pose:
+  - 2.585479
+  - -0.547123
+  - 0.0
+  id: 2
+  name: Station 2
+- global_orientation:
+  - 0.0
+  - 0.0
+  - -0.294376
+  - 0.95569
+  global_pose:
+  - 0.93142
+  - -2.432938
+  - 0.0
+  id: 3
+  name: Station 3
+- global_orientation:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  global_pose:
+  - 0.0
+  - 0.0
+  - 0.0
+  id: 4
+  name: Station 4
+- global_orientation:
+  - 0.0
+  - 0.0
+  - 0.0
+  - 1.0
+  global_pose:
+  - 0.0
+  - 0.0
+  - 0.0
+  id: 5
+  name: Station 5
